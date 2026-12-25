@@ -12,7 +12,7 @@ const cardClass = (score: Score) =>
   score == null ? "w-12 justify-between text-score" : "w-12 text-[2.75rem]";
 
 /** The pad's cards: the score being played, the next two teams, or the winner. */
-const PadCards = ({ pad }: { pad: Pad }) => {
+export const PadCards = ({ pad }: { pad: Pad }) => {
   if (pad.champion) {
     return (
       <MiniCard color={colorOf(pad.champion)} tone="won" className="w-14" hidden>
@@ -78,7 +78,7 @@ export const TournamentPad = ({
         <PadCards pad={pad} />
       </div>
     </div>
-    <div aria-hidden="true" className="flex h-3 overflow-hidden rounded-b-card">
+    <div aria-hidden="true" className="flex h-2 overflow-hidden rounded-b-card">
       {pad.colors.map((color, i) => (
         <span key={i} className="flex-1" style={{ background: color }} />
       ))}

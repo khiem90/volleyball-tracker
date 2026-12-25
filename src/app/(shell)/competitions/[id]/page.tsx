@@ -80,11 +80,8 @@ const TournamentConsole = () => {
   const rotation = isRotationFormat(tournament.format);
   const bracket = isBracketFormat(tournament.format);
   const winner = tournament.winnerId ? page.team(tournament.winnerId) : null;
-  // A completed tournament is listed in History, not Tournaments.
-  const back =
-    tournament.status === "completed"
-      ? { href: "/summaries", label: "History" }
-      : { href: "/competitions", label: "Tournaments" };
+  // The Tournaments tab stays lit here and lists a finished tournament too, so the way back is always there.
+  const back = { href: "/competitions", label: "Tournaments" };
   const latest = latestResults(page.schedule);
   const notice = page.actionError ?? page.staleNotice;
 

@@ -171,12 +171,15 @@ export const ScoringScreen = ({
         </div>
         {canScore ? (
           <div className="flex flex-1 gap-3 *:flex-1">
-            {/* Only once there is a point to take back. Each card has its own minus either way. */}
-            {canUndo && (
-              <button type="button" onClick={onUndo} className="btn btn-fill min-h-12 px-2">
-                Take back point
-              </button>
-            )}
+            {/* Both keep their place from the first point on, so nothing moves under a thumb. */}
+            <button
+              type="button"
+              onClick={onUndo}
+              disabled={!canUndo}
+              className="btn btn-fill min-h-12 px-2"
+            >
+              Take back point
+            </button>
             <button
               type="button"
               onClick={onOpenCompleteDialog}

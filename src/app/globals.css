@@ -294,6 +294,11 @@
     color: var(--ink);
     pointer-events: none;
   }
+  /* With the game won, Finish is the next thing to tap, so the pluses go white. */
+  :has(> .flip-card-won) > .flip-card .flip-plus,
+  :has(> * > .flip-card-won) > * > .flip-card .flip-plus {
+    background: var(--surface);
+  }
   .flip-plus svg {
     stroke: currentColor;
     stroke-width: 14;

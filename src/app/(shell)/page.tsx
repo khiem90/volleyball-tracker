@@ -12,14 +12,13 @@ import {
   CardError,
   Icon,
   PageLoadingSpinner,
-  TournamentPad,
+  ResultRow,
+  TournamentRow,
 } from "@/components/shared";
 import { CourtBoard, CourtStrip, FlipCard, MatchScorer, teamPaint } from "@/components/match";
 import { AccountListsCard } from "@/components/rsvpList/AccountListsCard";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { GUEST_AWAY_TEAM, GUEST_HOME_TEAM } from "@/constants/guestTeams";
-import { MatchRow } from "@/components/console/MatchRow";
-import { teamLookup } from "@/components/console/teamRefs";
 import { shortDate, todayLine } from "@/lib/dates";
 import { playedIn } from "@/lib/history";
 import {
@@ -130,12 +129,10 @@ const ResultsCard = ({ results, error }: { results: RecentResult[]; error: strin
       <ul className="divide-y divide-line">
         {results.map((result) => (
           <li key={result.match.id}>
-            <MatchRow
-              match={result.match}
-              team={teamLookup([result.home, result.away])}
-              label={`${playedIn(result)}, ${whenLabel(result.match.completedAt)}`}
-              href={result.href}
-            />
+            <ResultRow match={result.match} home={result.home} away={result.away} href={result.href}>
+              <span className="line-clamp-2 font-semibold wrap-anywhere">{playedIn(result)}</span>
+              {whenLabel(result.match.completedAt)}
+            </ResultRow>
           </li>
         ))}
       </ul>
@@ -150,17 +147,16 @@ const ResultsCard = ({ results, error }: { results: RecentResult[]; error: strin
   </Card>
 );
 
-const Pads = ({ title, pads }: { title: string; pads: Pad[] }) => (
-  <section aria-label={title}>
-    <h2 className={SECTION}>{title}</h2>
-    <ul className="mt-6 grid gap-x-6 gap-y-8">
+const LiveCard = ({ title, pads }: { title: string; pads: Pad[] }) => (
+  <Card title={title} className="h-auto">
+    <ul className="divide-y divide-line">
       {pads.map((pad) => (
         <li key={pad.id}>
-          <TournamentPad pad={pad} />
+          <TournamentRow pad={pad} />
         </li>
       ))}
     </ul>
-  </section>
+  </Card>
 );
 
 const ToolsLink = () => (
@@ -334,7 +330,7 @@ export default function HomePage() {
           {listRows.length > 0 && <AccountListsCard title="Your RSVPs" lists={listRows} />}
         </div>
 
-        {alsoLive.length > 0 && <Pads title={table ? "Also live" : "Live"} pads={alsoLive} />}
+        {alsoLive.length > 0 && <LiveCard title={table ? "Also live" : "Live"} pads={alsoLive} />}
         <div className="flex min-w-0 flex-col gap-8">
           <ResultsCard results={results} error={tournamentsError} />
           <ToolsLink />

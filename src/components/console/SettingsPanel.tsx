@@ -238,8 +238,8 @@ export const SettingsPanel = ({
   return (
     <div className={cn("grid grid-cols-1 items-start gap-x-6 gap-y-8", (links || hasActions) && "lg:grid-cols-2")}>
       <Card title="Settings" className="h-auto">
-        <div className="flex items-center gap-4 border-b border-line p-4">
-          <FormatPicture format={tournament.format} className="w-28" />
+        <div className="flex items-center gap-4 border-b border-line px-4 py-3">
+          <FormatPicture format={tournament.format} className="w-20" />
           <p className="text-section font-extrabold leading-tight">{formatLabel(tournament.format)}</p>
         </div>
         {access.canRename && <RenameForm name={tournament.name} onRename={onRename} />}

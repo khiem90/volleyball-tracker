@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { matchLine, type ScoreSide } from "@/lib/scoreLine";
 import type { Team } from "@/lib/teamShapes";
+import { cn } from "@/lib/utils";
 import type { Match } from "@/types/game";
 import { TeamMark } from "./TeamMark";
 
@@ -18,6 +19,7 @@ export const ResultRow = ({
   children,
   href,
   onClick,
+  narrow = false,
 }: {
   match: Match;
   home: Team;
@@ -26,6 +28,8 @@ export const ResultRow = ({
   children: ReactNode;
   href?: string;
   onClick?: () => void;
+  /** What stands at the end is a word or two, such as "Court 1", so the names get the room. */
+  narrow?: boolean;
 }) => {
   const { homeScore, awayScore, winner, decidedBy } = matchLine(match);
   const side = (which: ScoreSide, team: Team) => {
@@ -57,8 +61,12 @@ export const ResultRow = ({
       <span className="min-w-0 text-caption leading-snug text-ink-soft">{children}</span>
     </>
   );
-  const look =
-    "grid w-full grid-cols-[minmax(0,1fr)_7.75rem] items-center gap-3 px-4 py-3 text-left sm:grid-cols-[minmax(0,1fr)_10rem]";
+  const look = cn(
+    "grid w-full items-center gap-3 px-4 py-3 text-left",
+    narrow
+      ? "grid-cols-[minmax(0,1fr)_5.5rem]"
+      : "grid-cols-[minmax(0,1fr)_7.75rem] sm:grid-cols-[minmax(0,1fr)_10rem]",
+  );
   const tappable = `${look} cursor-pointer transition-colors hover:bg-fill focus-visible:-outline-offset-2`;
   if (href) {
     return (

@@ -1,6 +1,6 @@
 import { Card } from "@/components/shared/Card";
+import { ResultRow } from "@/components/shared/ResultRow";
 import type { ScheduleRow } from "@/lib/console";
-import { MatchRow } from "./MatchRow";
 import type { TeamLookup } from "./teamRefs";
 
 /** The tournament's latest results as a card, beside its courts and its standings. Nothing until one is in. */
@@ -17,7 +17,16 @@ export const LatestResults = ({
     <Card title="Latest results" className={className}>
       <div className="divide-y divide-line">
         {results.map(({ match, label }) => (
-          <MatchRow key={match.id} match={match} team={team} label={label} />
+          <ResultRow
+            key={match.id}
+            match={match}
+            home={team(match.homeTeamId)}
+            away={team(match.awayTeamId)}
+            narrow
+          >
+            <span className="font-semibold">{label}</span>
+            {match.forfeitedBy && <span className="block">Forfeit</span>}
+          </ResultRow>
         ))}
       </div>
     </Card>

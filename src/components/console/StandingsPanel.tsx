@@ -23,6 +23,16 @@ const Place = ({ index }: { index: number }) => (
  */
 const FIGURE = "px-1 text-center tabular-nums sm:px-3 xl:px-5";
 
+/** A column's name: in full where there is room, a letter or two on a phone. */
+const Head = ({ short, full }: { short: string; full: string }) => (
+  <>
+    <span aria-hidden="true" className="sm:hidden">
+      {short}
+    </span>
+    <span className="max-sm:sr-only">{full}</span>
+  </>
+);
+
 const TeamCell = ({
   teamId,
   team,
@@ -120,13 +130,13 @@ export const StandingsPanel = ({
                         <span className="sr-only">Place</span>
                       </th>
                       <th>Team</th>
-                      <th className={FIGURE}>P</th>
-                      <th className={FIGURE}>W</th>
-                      <th className={FIGURE}>L</th>
-                      <th className={`${FIGURE} max-sm:hidden`}>PF</th>
-                      <th className={`${FIGURE} max-sm:hidden`}>PA</th>
-                      <th className={FIGURE}>PD</th>
-                      <th className="pl-1 pr-4 text-center">Pts</th>
+                      <th className={FIGURE}><Head short="P" full="Played" /></th>
+                      <th className={FIGURE}><Head short="W" full="Won" /></th>
+                      <th className={FIGURE}><Head short="L" full="Lost" /></th>
+                      <th className={`${FIGURE} max-sm:hidden`}>For</th>
+                      <th className={`${FIGURE} max-sm:hidden`}>Against</th>
+                      <th className={FIGURE}><Head short="+/−" full="Difference" /></th>
+                      <th className="pl-1 pr-4 text-center"><Head short="Pts" full="Points" /></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -191,9 +201,9 @@ export const StandingsPanel = ({
                         <span className="sr-only">Place</span>
                       </th>
                       <th>Team</th>
-                      <th className="text-center">P</th>
-                      <th className="text-center">W</th>
-                      <th className="text-center max-sm:pr-4">L</th>
+                      <th className="text-center"><Head short="P" full="Played" /></th>
+                      <th className="text-center"><Head short="W" full="Won" /></th>
+                      <th className="text-center max-sm:pr-4"><Head short="L" full="Lost" /></th>
                       <th className="pr-4 text-right max-sm:hidden">Where</th>
                     </tr>
                   </thead>

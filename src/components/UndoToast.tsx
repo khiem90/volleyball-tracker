@@ -15,9 +15,8 @@ const toastVariants = {
 /**
  * What a result on a rotation court led to, and the offer to take it back:
  * who won, who plays there next, Undo, and an X, on an ink bar. The bar is
- * yellow, with a card that says 1st, when the winner is now champion. On a
- * phone it hangs at the top, where it covers the page's name and not the
- * court to start next. From a tablet up it floats at the foot. It renders
+ * yellow, with a card that says 1st, when the winner is now champion. It sits at
+ * the foot of the page, above a phone's tab bar. It renders
  * outside the page, on <body>, so it sets the body font itself.
  */
 export const UndoToast = memo(
@@ -68,13 +67,19 @@ export const UndoToast = memo(
         >
           <div className="flex items-center gap-2">
           {champion && (
-            <MiniCard className="mr-1.5 mt-1 w-13" hidden>
+            <MiniCard className="mini-card-small mr-1 mt-1" hidden>
               1st
             </MiniCard>
           )}
-          {/* A long team name is cut at two rows, so the bar stays shorter than the header it covers. */}
-          <span className="line-clamp-2 min-w-0 flex-1 text-title font-extrabold leading-tight wrap-break-word">
-            {entry.description}
+          {/* The result on one row and what it led to under it, so the bar covers little of the page. */}
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="block truncate font-extrabold">{entry.description}</span>
+            {(champion || entry.news?.next) && (
+              <span className="line-clamp-2 text-caption font-semibold wrap-break-word">
+                {champion && "Champions! "}
+                {entry.news?.next && `Next: ${entry.news.next}`}
+              </span>
+            )}
           </span>
 
           <button
@@ -100,13 +105,6 @@ export const UndoToast = memo(
             <Icon id="close" size={20} />
           </button>
           </div>
-          {/* Who plays there next has the bar's whole width, so both names are read. */}
-          {(champion || entry.news?.next) && (
-            <p className="line-clamp-2 pb-1 pr-3 pt-1 font-semibold leading-snug">
-              {champion && "Champions! "}
-              {entry.news?.next && `Next: ${entry.news.next}`}
-            </p>
-          )}
         </div>
       </motion.div>
     );
