@@ -53,7 +53,7 @@ export const FinalScore = ({
   /** The side that won. With none, neither card is marked. */
   winner: Side | null;
 }) => (
-  <div className="scorer mb-3 px-4 pb-5 pt-7">
+  <div className="scorer scorer-flat mb-3 px-4 pb-5 pt-7">
     <div className="grid grid-cols-2 gap-3">
       <FlipCard
         name={home.name}

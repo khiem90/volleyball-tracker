@@ -64,8 +64,8 @@ export const ResultRow = ({
   const look = cn(
     "grid w-full items-center justify-between gap-3 px-4 py-3 text-left",
     narrow
-      ? "grid-cols-[minmax(0,1fr)_6.25rem] sm:grid-cols-[minmax(0,19rem)_6.25rem]"
-      : "grid-cols-[minmax(0,1fr)_7.75rem] sm:grid-cols-[minmax(0,19rem)_minmax(0,14rem)]",
+      ? "grid-cols-[minmax(0,1fr)_6.25rem] sm:grid-cols-[minmax(0,16rem)_6.25rem]"
+      : "grid-cols-[minmax(0,1fr)_7.75rem] sm:grid-cols-[minmax(0,16rem)_minmax(0,14rem)]",
   );
   const tappable = `${look} cursor-pointer transition-colors hover:bg-fill focus-visible:-outline-offset-2`;
   if (href) {

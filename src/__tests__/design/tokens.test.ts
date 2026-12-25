@@ -134,7 +134,7 @@ describe("the role tokens", () => {
     ["on-ground-soft", "#d6e8e5"],
     ["surface", "#fdfdf9"],
     ["ink", "#141a1a"],
-    ["ink-soft", "#485251"],
+    ["ink-soft", "#3d4746"],
     ["line", "#d9dcd6"],
     ["fill", "#eceee7"],
     ["mark", "#ffcf3f"],

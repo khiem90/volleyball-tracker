@@ -137,6 +137,7 @@ describe("the standing of a match", () => {
     expect(standingLine({ home: 0, away: 0 }, names)).toBe("No points yet");
     expect(standingLine({ home: 11, away: 11 }, names)).toBe("Level at 11");
     expect(standingLine({ home: 4, away: 9 }, names)).toBe("Blockers lead by 5");
+    expect(standingLine({ home: 21, away: 18 }, names)).toBe("Aces lead by 3. Game over?");
     expect(standingLine({ home: 25, away: 24 }, names)).toBe("Aces lead by 1");
     expect(standingLine({ home: 25, away: 18 }, names)).toBe("Aces have won it");
   });

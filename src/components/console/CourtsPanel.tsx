@@ -84,7 +84,7 @@ const SwapButton = ({
       className={
         controls.swapping
           ? `${ROW_BUTTON} ${starting ? "btn-ink" : "btn-fill"}`
-          : "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-tile px-2 font-bold hover:bg-line disabled:opacity-40"
+          : `${ROW_BUTTON} btn-fill`
       }
     >
       {starting ? "Cancel" : controls.swapping ? "Swap here" : "Swap"}

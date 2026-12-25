@@ -467,7 +467,7 @@ const PEOPLE_WORDING: ListWording = {
       `Every spot in ${listName} is taken, so you join the waitlist and move up on your own when a spot frees. Everyone on the list sees your name.`,
     edit: "Change your name or note. You keep your place on the list.",
     withdraw: (listName) =>
-      `You come off the list for ${listName}, and the first person waiting takes your place. If you RSVP again, you go to the back of the line.`,
+      `You come off the list for ${listName}. If anyone is waiting, the first in line takes your place. If you RSVP again, you go to the back of the line.`,
     keep: "Keep my place",
   },
   heldSpot: {

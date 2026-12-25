@@ -200,7 +200,9 @@ export const standingLine = (score: Score, names: { home: string; away: string }
   const lead = score.home - score.away;
   if (lead === 0) return score.home === 0 ? "No points yet" : `Level at ${score.home}`;
   if (gameWonBy(score)) return `${lead > 0 ? names.home : names.away} have won it`;
-  return `${lead > 0 ? names.home : names.away} lead by ${Math.abs(lead)}`;
+  const line = `${lead > 0 ? names.home : names.away} lead by ${Math.abs(lead)}`;
+  // Some games go to 21 and some to 25, so from 21 on it asks.
+  return looksFinished(score) ? `${line}. Game over?` : line;
 };
 
 /**
