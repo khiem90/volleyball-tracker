@@ -41,6 +41,7 @@ export const CourtBoard = ({
   startClass = "btn-action",
   heightClass = "h-48 sm:h-60",
   headClass,
+  labelClass,
   children,
   className,
 }: CourtStripProps & {
@@ -48,6 +49,8 @@ export const CourtBoard = ({
   heightClass?: string;
   /** The height of the head, where the scorer beside this one has to line up. */
   headClass?: string;
+  /** Hides the label where the button above already names the court. */
+  labelClass?: string;
 }) => {
   const side = (team: Team | null, { action }: StripSide) => (
     <div className="flex min-w-0 flex-col">
@@ -63,7 +66,7 @@ export const CourtBoard = ({
     <section aria-label={label} className={cn("scorer px-3.5 pb-4 pt-2.5", className)}>
       {/* The same head, cards and foot as a match being played, so two courts side by side line up. */}
       <h2 className={cn("flex min-h-11 flex-col pl-1 text-title font-extrabold leading-tight", headClass)}>
-        {label}
+        <span className={labelClass}>{label}</span>
         <span className="text-label font-bold leading-snug">{onStart ? "Ready to start" : "Not started"}</span>
         {notes.length > 0 && (
           <span className="text-label font-medium leading-snug">{notes.join(". ")}</span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { MiniCard } from "@/components/shared/MiniCard";
 import { cn } from "@/lib/utils";
 import { Suspense } from "react";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
@@ -109,7 +110,19 @@ function NewTournamentContent() {
 
         {/* The two ways to finish sit on a card, with what is still missing said above them. */}
         <div className="card gap-3 p-4">
-          {alert && <CardError message={alert} className="" />}
+          {alert ? (
+            <CardError message={alert} className="" />
+          ) : (
+            <p className="flex items-center gap-3.5 pt-1.5 font-semibold">
+              <MiniCard className="w-14 text-[2.75rem]">{page.enteredCount}</MiniCard>
+              <span className="min-w-0">
+                {page.enteredCount === 1 ? "team" : "teams"} in
+                {page.missing && (
+                  <span className="block text-caption font-medium text-ink-soft">{page.missing}</span>
+                )}
+              </span>
+            </p>
+          )}
           <div className="flex flex-col-reverse gap-2 sm:flex-row">
             <button
               type="button"
@@ -123,8 +136,8 @@ function NewTournamentContent() {
             <button
               type="button"
               onClick={() => page.create("start")}
-              disabled={page.busy !== null}
-              className={cn("btn sm:flex-1", setup.format && "max-lg:hidden", page.ready ? "btn-action" : "btn-fill")}
+              disabled={page.busy !== null || page.missing !== null}
+              className={cn("btn sm:flex-1", setup.format && "max-lg:hidden", !page.missing ? "btn-action" : "btn-fill")}
             >
               <Icon id="live" size={18} />
               {page.busy === "start" ? "Starting..." : "Create and start"}
@@ -146,8 +159,8 @@ function NewTournamentContent() {
         <button
           type="button"
           onClick={() => page.create("start")}
-          disabled={page.busy !== null}
-          className={cn("btn shrink-0", page.ready ? "btn-action" : "btn-fill")}
+          disabled={page.busy !== null || page.missing !== null}
+          className={cn("btn shrink-0", !page.missing ? "btn-action" : "btn-fill")}
         >
           {page.busy === "start" ? "Starting..." : "Create and start"}
         </button>

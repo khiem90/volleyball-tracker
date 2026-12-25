@@ -182,6 +182,7 @@ const CourtCard = ({
         note={notes.length > 0 ? notes.join(". ") : undefined}
         heightClass={heightClass}
         headClass="md:min-h-17"
+        labelClass={alone ? undefined : "max-md:sr-only"}
       >
         {instantWin}
       </MatchScorer>
@@ -218,6 +219,7 @@ const CourtCard = ({
     <CourtBoard
       {...waiting}
       headClass="md:min-h-17"
+        labelClass={alone ? undefined : "max-md:sr-only"}
       heightClass={cn(heightClass, "max-sm:h-36")}
     />
   );

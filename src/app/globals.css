@@ -367,7 +367,7 @@
   .flip-strip-tall {
     --strip: max(3.75rem, 15cqh);
     /* Wider than the minus, since it is the one tapped most. */
-    --plus: clamp(5.25rem, 24cqw, 10rem);
+    --plus: clamp(6.75rem, 29cqw, 11rem);
   }
   .flip-strip-tall .flip-name {
     --strip-room: calc(var(--plus) + 5.6rem);
@@ -557,6 +557,45 @@
     .bracket-cell[data-many]::before,
     .bracket-cell[data-many]::after {
       display: none;
+    }
+  }
+  /*
+   * The grand final beside the two sides that lead to it. Each side sends a
+   * line from its last round to the other's, and the final joins in between.
+   * --head is half the height of the headings over the rounds.
+   */
+  @variant xl {
+    .bracket-side,
+    .bracket-end {
+      --head: 2.1rem;
+      position: relative;
+    }
+    .bracket-side::after,
+    .bracket-end::before {
+      content: "";
+      position: absolute;
+      border: 0 solid var(--ink);
+    }
+    .bracket-side::after {
+      right: 0;
+      width: 1.875rem;
+      border-right-width: 2px;
+    }
+    .bracket-side:nth-child(1)::after {
+      top: calc(50% + var(--head));
+      bottom: 0;
+      border-top-width: 2px;
+    }
+    .bracket-side:nth-child(2)::after {
+      top: 0;
+      bottom: calc(50% - var(--head));
+      border-bottom-width: 2px;
+    }
+    .bracket-end::before {
+      left: 0;
+      top: calc(50% + 1.1rem);
+      width: 3.125rem;
+      border-top-width: 2px;
     }
   }
   /* A blank card that turns over and over while a page loads. */

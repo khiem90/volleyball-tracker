@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { DateTile, NoDateTile } from "@/components/shared";
+import { DateTile, MiniCard, NoDateTile } from "@/components/shared";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { deviceZone, type TimeLabel } from "@/lib/rsvp";
 import { cn } from "@/lib/utils";
@@ -54,6 +54,15 @@ export const ListHeader = ({
   const [zone] = useState(deviceZone);
   const { split, wording } = view;
   const at = list.scheduledAt ?? null;
+  // Who is in, then what is left: the open spots, or the line once there are none.
+  const counts: [string, number][] = split
+    ? [
+        ["in", split.confirmed.length],
+        split.waitlisted.length > 0
+          ? ["waiting", split.waitlisted.length]
+          : ["open", Math.max(0, list.capacity - split.confirmed.length)],
+      ]
+    : [];
 
   return (
     <PageHeader
@@ -75,17 +84,20 @@ export const ListHeader = ({
           )}
         </div>
 
-        <div className="flex flex-col gap-2">
-          <p className="text-title font-bold tabular-nums">
+        <div className="flex flex-col gap-4">
+          <p className="sr-only">
             {split
-              ? `${split.confirmed.length} in, room for ${wording.count(list.capacity)}`
+              ? `${split.confirmed.length} in, room for ${wording.count(list.capacity)}, ${split.waitlisted.length} waiting`
               : `Room for ${wording.count(list.capacity)}`}
-            {split && split.waitlisted.length > 0 && (
-              <span className="font-medium text-on-ground-soft">
-                , {split.waitlisted.length} waiting
-              </span>
-            )}
           </p>
+          <div aria-hidden="true" className="flex gap-5">
+            {counts.map(([label, count]) => (
+              <div key={label} className="flex items-center gap-2.5">
+                <MiniCard className="w-15 text-[3rem]">{count}</MiniCard>
+                <span className="text-title font-bold">{label}</span>
+              </div>
+            ))}
+          </div>
           <Pips taken={split?.confirmed.length ?? 0} capacity={list.capacity} />
         </div>
       </div>

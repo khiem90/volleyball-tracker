@@ -260,3 +260,7 @@ tint and a teal edge when chosen.
 ## A phone on its side
 
 The `short:` variant covers a phone in landscape. There the back link, title and status share one row, the tab bar puts each label beside its glyph, and the score cards are lower, so both scores stay above the tab bar. Give any new score card a `short:` height.
+
+## Counts
+
+A count that a page is about hangs on a `MiniCard`: who is in on an RSVP list, the teams entered in a tournament being set up, the rules in Settings.

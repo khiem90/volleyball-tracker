@@ -162,7 +162,11 @@ export const ScoringScreen = ({
       <footer className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-4 pb-4 sm:px-6 [@media(orientation:landscape)_and_(max-height:480px)]:flex-row [@media(orientation:landscape)_and_(max-height:480px)]:items-center [@media(orientation:landscape)_and_(max-height:480px)]:pb-2">
         <div className="min-w-0 flex-1 text-center">
           <p aria-live="polite" className="text-section font-extrabold">
-            {winnerName ? `${winnerName} won` : standingLine(score, { home: home.name, away: away.name })}
+            {winnerName
+              ? `${winnerName} won`
+              : canScore && score.home + score.away === 0
+                ? "Tap a card to add a point"
+                : standingLine(score, { home: home.name, away: away.name })}
           </p>
           {notice && (
             <p role="status" className="mt-1 text-caption text-on-ground-soft">

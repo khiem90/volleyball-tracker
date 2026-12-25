@@ -29,6 +29,7 @@ export const MatchScorer = ({
   note,
   heightClass = "h-60",
   headClass,
+  labelClass,
   children,
   className,
 }: {
@@ -44,6 +45,8 @@ export const MatchScorer = ({
   heightClass?: string;
   /** The height of the head, where the scorer beside this one has to line up. */
   headClass?: string;
+  /** Hides the label where the button above already names the court. */
+  labelClass?: string;
   /** Further controls under the scorer's own, such as the instant wins. */
   children?: ReactNode;
   className?: string;
@@ -81,7 +84,7 @@ export const MatchScorer = ({
     >
       <header className={cn("flex items-start justify-between gap-3 pl-1", headClass)}>
         <div className="min-w-0">
-          <h2 className="text-title font-extrabold leading-tight wrap-anywhere">{label}</h2>
+          <h2 className={cn("text-title font-extrabold leading-tight wrap-anywhere", labelClass)}>{label}</h2>
           {series.isSeries && (
             <span className="block text-caption font-medium text-ink-soft">
               Game {series.gameNumber} of {series.seriesLength}, games {series.homeWins} to{" "}

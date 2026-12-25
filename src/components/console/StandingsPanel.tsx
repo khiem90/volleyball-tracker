@@ -42,7 +42,7 @@ const TeamCell = ({
   teamId: string;
   team: TeamLookup;
   withdrawn: boolean;
-  /** What a phone has no column for: its court or place in the queue, or its points. */
+  /** What a phone has no column for: its court or place in the queue, or nothing. */
   where?: string;
 }) => (
   <td className={`${TEAM_CELL} ${withdrawn ? "opacity-60" : ""}`}>
@@ -143,7 +143,7 @@ export const StandingsPanel = ({
                     {view.rows.map((row, i) => (
                       <tr key={row.teamId}>
                         <Place index={i} />
-                        <TeamCell teamId={row.teamId} team={team} withdrawn={withdrawn.has(row.teamId)} where={`${row.pointsFor} for, ${row.pointsAgainst} against`} />
+                        <TeamCell teamId={row.teamId} team={team} withdrawn={withdrawn.has(row.teamId)} />
                         <td className={`figure ${FIGURE}`}>{row.played}</td>
                         <Tally count={row.won} byForfeit={row.forfeitWins} />
                         <Tally count={row.lost} byForfeit={row.forfeitLosses} />

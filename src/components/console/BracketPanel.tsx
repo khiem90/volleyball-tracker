@@ -20,6 +20,8 @@ const joins = (count: number, next: number | undefined): "pair" | "straight" | u
 
 type Round = BracketView["sections"][number]["rounds"][number];
 
+const GRAND_FINAL = "Grand Final";
+
 /** The side of a double elimination a round is on, which its heading already says. */
 const SIDE = /^(Winners|Losers) /;
 
@@ -99,7 +101,7 @@ const Rounds = ({
             <p className={cn(
                 "mx-3.5 border-b-2 border-ink pb-1.5 font-extrabold max-md:mx-0",
                 // The grand final is a side of one match, and its heading has said so.
-                label === "Grand Final" && "hidden",
+                label === GRAND_FINAL && "hidden",
                 many ? "max-lg:hidden" : rounds.length > 1 && "max-md:hidden",
               )}>
               {round.label.replace(SIDE, "")}
@@ -165,9 +167,24 @@ export const BracketPanel = ({
       {tournament.status === "draft" || !drawn ? (
         <CardEmpty message="The bracket is drawn when the tournament starts." />
       ) : (
-        <div className="flex flex-col divide-y divide-line">
+        <div
+          className={cn(
+            "flex flex-col divide-y divide-line",
+            // Both sides lead into the grand final, which stands at their end.
+            view.sections.some((section) => section.title === GRAND_FINAL) &&
+              "xl:grid xl:grid-cols-[minmax(0,1fr)_17rem] xl:divide-y-0",
+          )}
+        >
           {view.sections.map((section) => (
-            <div key={section.title ?? "bracket"} className="p-4">
+            <div
+              key={section.title ?? "bracket"}
+              className={cn(
+                "p-4",
+                section.title === GRAND_FINAL
+                  ? "bracket-end xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:flex xl:flex-col xl:justify-center xl:pl-9"
+                  : section.title && "bracket-side xl:col-start-1",
+              )}
+            >
               {section.title && <p className="mb-3 text-section font-extrabold">{section.title}</p>}
               {section.rounds.length === 0 ? (
                 <p className="text-label text-ink-soft">Not drawn yet.</p>

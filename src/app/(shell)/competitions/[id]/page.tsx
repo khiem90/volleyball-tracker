@@ -99,7 +99,7 @@ const TournamentConsole = () => {
         title={tournament.name}
         status={
           <>
-            <Chip tone={status.tone} live={status.live}>
+            <Chip tone={status.tone} live={status.live && page.matches.some((match) => match.status === "in_progress")}>
               {status.label}
             </Chip>
             {page.role !== "owner" && <Chip>{ROLE_LABEL[page.role]}</Chip>}

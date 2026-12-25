@@ -14,9 +14,10 @@ import type { Match, Tournament } from "@/types/game";
 import { MatchRow, scoringLink } from "./MatchRow";
 import type { TeamLookup } from "./teamRefs";
 
-/** The matches of one card: a list on a phone, and two or three abreast where there is room. */
+/** The matches of one card: a list on a phone, and two or three abreast where there is room,
+    the last row sharing its width out so no cell is left blank. */
 const GRID =
-  "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 [&>*]:border-b [&>*]:border-line md:[&>*]:border-r";
+  "grid grid-cols-1 [&>*]:border-b [&>*]:border-line md:flex md:flex-wrap md:[&>*]:flex-[1_1_21rem] md:[&>*]:border-r";
 
 /**
  * The Schedule tab: the matches being played, those still to play
