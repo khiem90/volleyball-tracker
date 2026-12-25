@@ -109,7 +109,7 @@ export const StandingsPanel = ({
     <div className="grid grid-cols-1 items-start gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
     <Card
       title="Standings"
-      meta={!empty && view.kind === "win2out" ? "Most times champion first" : undefined}
+      meta={!empty && view.kind === "win2out" ? "Times champion, then wins" : undefined}
       className="h-auto"
     >
       {empty ? (

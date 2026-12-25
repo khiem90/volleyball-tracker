@@ -440,7 +440,7 @@ const whereabouts = (
 
 /**
  * The Standings tab. Round Robin ranks by standings points; Win 2 & Out by
- * times champion, then matches played; Two Match Rotation by wins, then win
+ * times champion, then wins, then matches played; Two Match Rotation by wins, then win
  * rate. Every entered team is listed, including ones that have not played.
  */
 export const standingsView = (tournament: Tournament, matches: Match[]): StandingsView => {
@@ -458,7 +458,10 @@ export const standingsView = (tournament: Tournament, matches: Match[]): Standin
         matchesPlayed: status.matchesPlayed,
         ...whereabouts(state, status.teamId),
       }))
-      .sort((a, b) => b.championCount - a.championCount || b.matchesPlayed - a.matchesPlayed);
+      .sort(
+        (a, b) =>
+          b.championCount - a.championCount || b.won - a.won || b.matchesPlayed - a.matchesPlayed,
+      );
     return { kind: "win2out", rows };
   }
 

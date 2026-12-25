@@ -394,6 +394,17 @@ describe("standingsView", () => {
     expect(onCourt2).toHaveLength(2);
   });
 
+  it("ranks Win 2 & Out teams level on times champion by their wins", () => {
+    const world = started("win2out", 5);
+    const played = win(world, openOn(world, 1).id, "t2");
+
+    const view = standingsView(played.tournament, played.matches);
+
+    if (view.kind !== "win2out") throw new Error("not a Win 2 & Out table");
+    expect(view.rows[0]).toMatchObject({ teamId: "t2", championCount: 0, won: 1, matchesPlayed: 1 });
+    expect(view.rows[1]).toMatchObject({ teamId: "t1", won: 0, matchesPlayed: 1 });
+  });
+
   it("ranks Two Match Rotation teams by wins and keeps teams that have not played yet", () => {
     const world = started("two_match_rotation", 4);
     const played = win(world, openOn(world, 1).id, "t1");
