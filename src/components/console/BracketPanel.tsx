@@ -72,7 +72,7 @@ const Rounds = ({
   return (
     <>
       {rounds.length > 1 && (
-        <div role="group" aria-label={`${label} rounds`} className={cn("mb-3 flex gap-2", many ? "lg:hidden" : "sm:hidden")}>
+        <div role="group" aria-label={`${label} rounds`} className={cn("mb-3 flex gap-2", many ? "lg:hidden" : "md:hidden")}>
           {rounds.map((round, i) => (
             <button
               key={round.label}
@@ -92,15 +92,15 @@ const Rounds = ({
             key={round.label}
             className={cn(
               "flex min-w-48 max-w-96 flex-1 shrink-0 flex-col",
-              many ? "max-lg:min-w-full max-lg:max-w-none" : "max-sm:min-w-full max-sm:max-w-none",
-              i !== shown && (many ? "max-lg:hidden" : "max-sm:hidden"),
+              many ? "max-lg:min-w-full max-lg:max-w-none" : "max-md:min-w-full max-md:max-w-none",
+              i !== shown && (many ? "max-lg:hidden" : "max-md:hidden"),
             )}
           >
             <p className={cn(
-                "mx-3.5 border-b-2 border-ink pb-1.5 font-extrabold max-sm:mx-0",
+                "mx-3.5 border-b-2 border-ink pb-1.5 font-extrabold max-md:mx-0",
                 // The grand final is a side of one match, and its heading has said so.
                 label === "Grand Final" && "hidden",
-                many ? "max-lg:hidden" : rounds.length > 1 && "max-sm:hidden",
+                many ? "max-lg:hidden" : rounds.length > 1 && "max-md:hidden",
               )}>
               {round.label.replace(SIDE, "")}
             </p>
@@ -117,7 +117,7 @@ const Rounds = ({
                     {tile(match)}
                     {/* One round shows no lines, so a match still to play says where it leads. */}
                     {match.status !== "completed" && leadsTo(rounds, i, at, team) && (
-                      <p className={cn("mt-1 px-1 text-caption text-ink-soft", many ? "lg:hidden" : "sm:hidden")}>
+                      <p className={cn("mt-1 px-1 text-caption text-ink-soft", many ? "lg:hidden" : "md:hidden")}>
                         {leadsTo(rounds, i, at, team)}
                       </p>
                     )}

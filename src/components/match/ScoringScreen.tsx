@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Chip } from "@/components/shared/Chip";
 import { Icon } from "@/components/shared/Icon";
@@ -99,6 +99,7 @@ export const ScoringScreen = ({
   const { isSupported: fullscreenSupported, isFullscreen, toggleFullscreen } = useFullscreen();
   useWakeLock(keepsScreenAwake({ status }));
 
+  const [asking, setAsking] = useState(false);
   const canScore = access.canScore;
   const score = { home: home.score, away: away.score };
   const canComplete = resultCanBeConfirmed(score, access);
@@ -169,13 +170,39 @@ export const ScoringScreen = ({
             </p>
           )}
         </div>
-        {canScore ? (
+        {canScore && asking && !canUndo ? (
+          // Scored on another phone, so this one cannot know whose point was last.
+          <div role="group" aria-label="Whose point to take back" className="flex flex-1 gap-3">
+            {(["home", "away"] as const).map((which) => (
+              <button
+                key={which}
+                type="button"
+                onClick={() => {
+                  onDeductPoint(which);
+                  setAsking(false);
+                }}
+                disabled={score[which] === 0}
+                className="btn btn-fill min-h-12 min-w-0 flex-1 px-2"
+              >
+                <span className="truncate">From {which === "home" ? home.name : away.name}</span>
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setAsking(false)}
+              aria-label="Keep the score"
+              className="btn btn-fill size-12 shrink-0 p-0"
+            >
+              <Icon id="close" size={20} />
+            </button>
+          </div>
+        ) : canScore ? (
           <div className="flex flex-1 gap-3 *:flex-1">
             {/* Both keep their place from the first point on, so nothing moves under a thumb. */}
             <button
               type="button"
-              onClick={onUndo}
-              disabled={!canUndo}
+              onClick={canUndo ? onUndo : () => setAsking(true)}
+              disabled={!canUndo && score.home + score.away === 0}
               className="btn btn-fill min-h-12 px-2"
             >
               Take back point

@@ -15,6 +15,7 @@ import {
   ResultRow,
   TournamentRow,
 } from "@/components/shared";
+import { UndoSlot } from "@/components/GlobalUndoToast";
 import { CourtBoard, CourtStrip, FlipCard, MatchScorer, teamPaint } from "@/components/match";
 import { AccountListsCard } from "@/components/rsvpList/AccountListsCard";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -303,6 +304,7 @@ export default function HomePage() {
       {tournamentsError && <CardError message={tournamentsError} className="mb-6" />}
 
       <div className="grid grid-cols-1 items-start gap-x-8 gap-y-9 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <UndoSlot className="lg:col-span-2" />
         {table ? (
           <Table table={table} onStart={startMatch} />
         ) : (

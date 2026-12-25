@@ -55,7 +55,7 @@ export default function RsvpListPage() {
 
   return (
     <>
-      <ListHeader list={list} when={page.when} view={rsvp} isOwner={page.isOwner} />
+      <ListHeader list={list} when={page.when} view={rsvp} />
 
       {/* On a phone the two columns become one, with who is coming right after your own RSVP and any notices. */}
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start">

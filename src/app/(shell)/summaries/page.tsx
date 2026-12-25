@@ -227,7 +227,7 @@ const LedgerCard = ({ rows, error }: { rows: LedgerRow[]; error: string | null }
                         {plural(day.rows.length, "match", "matches")}
                       </p>
                     </div>
-                    <ul className="divide-y divide-line">
+                    <ul className="grid grid-cols-1 xl:grid-cols-2 [&>li]:border-b [&>li]:border-line xl:[&>li:nth-child(odd)]:border-r">
                       {day.rows.map((row) => (
                         <li key={row.match.id}>
                           <ResultRow match={row.match} home={row.home} away={row.away} href={row.href}>

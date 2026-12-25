@@ -26,6 +26,7 @@ export const UndoToast = memo(
     onUndo,
     onDismiss,
     isUndoing = false,
+    inPage = false,
   }: UndoToastProps) => {
     if (!entry) return null;
 
@@ -55,13 +56,18 @@ export const UndoToast = memo(
         exit="exit"
         variants={toastVariants}
         transition={{ type: "spring", stiffness: 400, damping: 30 }}
-        className="fixed inset-x-0 bottom-[calc(var(--tab-bar-space)+env(safe-area-inset-bottom)+0.75rem)] z-50 mx-auto w-full max-w-md px-3 font-sans lg:bottom-6"
+        className={cn(
+          "font-sans",
+          !inPage &&
+            "fixed inset-x-0 bottom-[calc(var(--tab-bar-space)+env(safe-area-inset-bottom)+0.75rem)] z-50 mx-auto w-full max-w-md px-3 lg:bottom-6",
+        )}
         role="alert"
         aria-live="polite"
       >
         <div
           className={cn(
-            "lift rounded-card py-1.5 pl-4 pr-1.5",
+            !inPage && "lift",
+            "rounded-card py-1.5 pl-4 pr-1.5",
             champion ? "bg-mark text-ink [--focus:var(--ink)]" : "ink-bar",
           )}
         >

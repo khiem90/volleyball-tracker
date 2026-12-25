@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { UndoSlot } from "@/components/GlobalUndoToast";
 import { CourtBoard, CourtStrip, MatchScorer, teamPaint } from "@/components/match";
 import { Card, CardEmpty } from "@/components/shared/Card";
 import { Icon } from "@/components/shared/Icon";
@@ -14,7 +15,7 @@ import {
   type CourtsView,
   type ScheduleRow,
 } from "@/lib/console";
-import type { Side } from "@/lib/scoring";
+import { looksFinished, type Side } from "@/lib/scoring";
 import type { Team } from "@/lib/teamShapes";
 import { getChampionCount } from "@/lib/win2out";
 import { cn } from "@/lib/utils";
@@ -157,7 +158,15 @@ const CourtCard = ({
   );
 
   if (match?.status === "in_progress") {
-    const notes = [homeId, awayId].flatMap((id) =>
+    const winner = looksFinished({ home: match.homeScore, away: match.awayScore })
+      ? match.homeScore > match.awayScore ? homeId : awayId
+      : null;
+    const notes = winner
+      // Once the game looks won, only what finishing it would do.
+      ? teamNotes(tournament, court, winner)[0] === "One win from champion"
+        ? [`Finish to make ${team(winner).name} champion`]
+        : []
+      : [homeId, awayId].flatMap((id) =>
       // Only what this match decides. How often a team has been champion is in the standings.
       teamNotes(tournament, court, id).slice(0, 1).filter((note) => !note.startsWith("Champion")).map((note) => `${team(id).name}: ${note.toLowerCase()}`),
     );
@@ -187,16 +196,6 @@ const CourtCard = ({
       note: notes.join(", ").toLowerCase().replace(/^./, (first) => first.toUpperCase()),
       action: (
         <span className="flex shrink-0 gap-1.5">
-          {instantWin && !controls?.swapping && match && (
-            <button
-              type="button"
-              onClick={() => onInstantWin(match, teamId)}
-              aria-label={`${team(teamId).name} won`}
-              className={`${ROW_BUTTON} btn-fill`}
-            >
-              Won
-            </button>
-          )}
           {canSwap && <SwapButton teamId={teamId} name={team(teamId).name} controls={controls} />}
         </span>
       ),
@@ -210,6 +209,7 @@ const CourtCard = ({
     awaySide: sideOf(awayId, homeId),
     onStart: access.canScore && match ? () => onStart(match) : undefined,
     startClass: first ? "btn-action" : "btn-fill",
+    children: !controls?.swapping && instantWin,
   };
   // A phone keeps the queue in sight by folding the court to a strip.
   return (
@@ -376,7 +376,10 @@ export const CourtsPanel = ({
   onInstantWin,
   onStart,
   controls: offered,
+  isOpen = true,
 }: {
+  /** False while another tab of the tournament is open, when a result is told at the foot of the page. */
+  isOpen?: boolean;
   tournament: Tournament;
   view: CourtsView;
   team: TeamLookup;
@@ -412,6 +415,7 @@ export const CourtsPanel = ({
     const toStart = view.courts.find((court) => court.match?.status === "pending");
     return (
       <div className="grid grid-cols-1 items-start gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        {isOpen && <UndoSlot className="lg:col-span-2" />}
         {controls?.swapping && (
           <div className="lg:col-span-2">
             <SwapNotice teamName={team(controls.swapping).name} onCancel={controls.onCancelSwap} />

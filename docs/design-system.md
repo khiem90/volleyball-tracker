@@ -112,7 +112,7 @@ problem adds `border-danger` and a `text-danger` line with `role="alert"`.
 ## Dialogs, the toast, and loading
 
 - A dialog is `src/components/ui/dialog.tsx`: a white sheet on the dimmed table. Its confirm is the yellow button, or `btn-danger`, and the way out is a white one before it.
-- The undo toast reports a result and what it led to: who plays there next, and the title when the winner is champion, which turns it yellow. It sits at the foot of the page, above a phone's tab bar, so it never covers the title or the way back.
+- The undo toast reports a result and what it led to: who plays there next, and the title when the winner is champion, which turns it yellow. Home and the Courts tab give it a place in the page with `UndoSlot`, so it covers nothing. Elsewhere it floats at the foot, above a phone's tab bar.
 - `PageLoadingSpinner` is two blank cards turning over. After six seconds it says the connection may be slow. A page asks the server (`useServerReach`) before it says something is not found, and shows `CannotConnect` when nobody answers.
 - An error is a `CardError` beside what failed. There is no toast for one.
 

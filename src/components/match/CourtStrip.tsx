@@ -21,6 +21,8 @@ interface CourtStripProps {
   /** Starts the match. Left out for a visitor who may only watch. */
   onStart?: () => void;
   startClass?: string;
+  /** A further control under the start, such as recording a winner without a score. */
+  children?: ReactNode;
   className?: string;
 }
 
@@ -39,6 +41,7 @@ export const CourtBoard = ({
   startClass = "btn-action",
   heightClass = "h-48 sm:h-60",
   headClass,
+  children,
   className,
 }: CourtStripProps & {
   /** The height of the two cards. */
@@ -75,6 +78,7 @@ export const CourtBoard = ({
           Start scoring
         </button>
       )}
+      {children}
     </section>
   );
 };
@@ -93,6 +97,7 @@ export const CourtStrip = ({
   awaySide = {},
   onStart,
   startClass = "btn-fill",
+  children,
   className,
 }: CourtStripProps) => {
   const wide = Boolean(homeSide.action || awaySide.action);
@@ -128,6 +133,7 @@ export const CourtStrip = ({
           </button>
         )}
       </div>
+      {children}
     </section>
   );
 };

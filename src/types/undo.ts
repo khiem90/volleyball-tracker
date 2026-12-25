@@ -37,6 +37,8 @@ export interface UndoEntry {
  * Props for UndoToast component
  */
 export interface UndoToastProps {
+  /** Standing in the page and not floating over it. */
+  inPage?: boolean;
   /** The most recent undo entry to display */
   entry: UndoEntry | null;
   /** Number of additional undos available after the current one */
@@ -68,4 +70,6 @@ export interface UndoContextValue {
   undoStack: UndoEntry[];
   /** Number of available undos in the stack */
   stackSize: number;
+  /** The place on the page the message stands in, or null to float it at the foot. */
+  setSlot: (slot: HTMLElement | null) => void;
 }

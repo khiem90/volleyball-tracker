@@ -38,20 +38,18 @@ export const Pips = ({
  * scheduled time beside it, and how many are in out of the capacity, in
  * people or in teams, over a pip a spot. The counts wait for the RSVPs.
  *
- * The owner gets the way back to their lists. Someone who only holds the
- * link has no list of their own to go back to, so they get none.
+ * The way back is the RSVP tab, which lists the ones an account runs and
+ * the ones it is on.
  */
 export const ListHeader = ({
   list,
   when,
   view,
-  isOwner,
 }: {
   list: RsvpList;
   /** The scheduled time on this phone's clock. Null while the list has none. */
   when: TimeLabel | null;
   view: ListRsvpView;
-  isOwner: boolean;
 }) => {
   const [zone] = useState(deviceZone);
   const { split, wording } = view;
@@ -59,7 +57,7 @@ export const ListHeader = ({
 
   return (
     <PageHeader
-      back={isOwner ? { href: "/rsvp", label: "RSVP lists" } : undefined}
+      back={{ href: "/rsvp", label: "RSVP lists" }}
       title={list.name}
     >
       <div className="mt-4 flex flex-wrap items-center gap-x-10 gap-y-5">

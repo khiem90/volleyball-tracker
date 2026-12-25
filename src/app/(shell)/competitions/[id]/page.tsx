@@ -145,6 +145,7 @@ const TournamentConsole = () => {
       <div>
         <Section id="courts" active={page.tab}>
           <CourtsPanel
+            isOpen={page.tab === "courts"}
             tournament={tournament}
             view={page.courts}
             team={page.team}
