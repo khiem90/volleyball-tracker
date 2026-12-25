@@ -107,7 +107,11 @@ export const StandingsPanel = ({
     view.kind === "round_robin" && view.rows.some((row) => row.forfeitWins + row.forfeitLosses > 0);
   return (
     <div className="grid grid-cols-1 items-start gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
-    <Card title="Standings" className="h-auto">
+    <Card
+      title="Standings"
+      meta={!empty && view.kind === "win2out" ? "Most times champion first" : undefined}
+      className="h-auto"
+    >
       {empty ? (
         <CardEmpty message="Standings fill in once the tournament starts." />
       ) : (
@@ -171,7 +175,8 @@ export const StandingsPanel = ({
                       </th>
                       <th>Team</th>
                       <th className="text-center">Champion</th>
-                      <th className="text-center max-sm:pr-4">Played</th>
+                      <th className="text-center"><Head short="W" full="Won" /></th>
+                      <th className="text-center max-sm:pr-4"><Head short="P" full="Played" /></th>
                       <th className="pr-4 text-right max-sm:hidden">Where</th>
                     </tr>
                   </thead>
@@ -183,6 +188,7 @@ export const StandingsPanel = ({
                         <td className="figure text-center font-bold tabular-nums">
                           {row.championCount}
                         </td>
+                        <td className="figure text-center tabular-nums">{row.won}</td>
                         <td className="figure text-center tabular-nums max-sm:pr-4">{row.matchesPlayed}</td>
                         <td className="pr-4 text-right text-caption text-ink-soft max-sm:hidden">
                           {where(tournament, row)}

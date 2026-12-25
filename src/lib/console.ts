@@ -409,6 +409,8 @@ export interface Win2OutRow extends Whereabouts {
   championCount: number;
   /** Wins in a row on its current court; one more makes it champion. */
   winStreak: number;
+  /** Matches won, whether or not they made it champion. */
+  won: number;
   matchesPlayed: number;
 }
 
@@ -452,6 +454,7 @@ export const standingsView = (tournament: Tournament, matches: Match[]): Standin
         teamId: status.teamId,
         championCount: getChampionCount(state, status.teamId),
         winStreak: status.winStreak,
+        won: matches.filter((m) => m.status === "completed" && m.winnerId === status.teamId).length,
         matchesPlayed: status.matchesPlayed,
         ...whereabouts(state, status.teamId),
       }))

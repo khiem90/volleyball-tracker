@@ -215,7 +215,7 @@ export const ScoringScreen = ({
               type="button"
               onClick={onOpenCompleteDialog}
               disabled={!canComplete}
-              className={cn("btn min-h-12 px-2", looksFinished(score) ? "btn-action" : "btn-fill")}
+              className={cn("btn min-h-12 px-2", looksFinished(score) ? "btn-action" : "btn-ground")}
             >
               {words.button}
             </button>

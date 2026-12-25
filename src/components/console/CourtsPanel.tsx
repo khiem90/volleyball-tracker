@@ -51,7 +51,8 @@ const teamNotes = (tournament: Tournament, court: CourtView, teamId: string): st
     const status = win2out.teamStatuses.find((s) => s.teamId === teamId);
     const championCount = getChampionCount(win2out, teamId);
     if (status && status.winStreak > 0) notes.push("One win from champion");
-    if (championCount > 0) notes.push(championCount === 1 ? "Champion once" : `Champion ${championCount} times`);
+    // How often it has been champion only when nothing hangs on this match.
+    else if (championCount > 0) notes.push(championCount === 1 ? "Champion once" : `Champion ${championCount} times`);
   }
   const twoMatch = tournament.twoMatchRotationState;
   if (twoMatch) {

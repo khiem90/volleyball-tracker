@@ -840,11 +840,12 @@
     line-height: 1.375rem;
   }
   /*
-   * Buttons. Five kinds on one base, each a square-cornered plate at least
+   * Buttons. Six kinds on one base, each a square-cornered plate at least
    * 44px tall with an ink edge: btn-action is the yellow main button, btn-ink
    * the filled black one for a dialog's main action, btn-fill the white one
    * for everything beside the main action, btn-danger the red button that
-   * confirms a destructive dialog, and btn-danger-quiet the white button with
+   * confirms a destructive dialog, btn-ground a plate drawn on the table itself
+   * for what should not be tapped yet, and btn-danger-quiet the white button with
    * red text for a destructive action on a row.
    */
   .btn {
@@ -874,6 +875,11 @@
   .btn-ink {
     background: var(--ink);
     color: #fff;
+  }
+  .btn-ground {
+    border-color: var(--on-ground-soft);
+    background: transparent;
+    color: var(--on-ground);
   }
   .btn-fill {
     background: var(--surface);

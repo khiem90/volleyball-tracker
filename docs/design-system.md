@@ -96,6 +96,7 @@ and stands on what it opens.
 | `btn btn-action` | The next thing to do. Yellow with an ink edge. `<Button>` is this by default. |
 | `btn btn-fill` | Everything else. White with an ink edge. |
 | `btn btn-ink` | A switch that is on, such as Edit while it is editing. |
+| `btn btn-ground` | Straight on the table, for what is not to be tapped yet, such as Finish before anyone has won. |
 | `btn btn-danger-quiet` | Opens a destructive confirm. |
 | `btn btn-danger` | The confirm itself, in its dialog. |
 
