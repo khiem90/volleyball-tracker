@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useTeamsPage } from "@/hooks/useTeamsPage";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
-import { AddTeamsForm, Card, CardEmpty, CardError, Icon, PageLoadingSpinner } from "@/components/shared";
+import { AddTeamsForm, Card, CardEmpty, CardError, Icon, CannotConnect, PageLoadingSpinner } from "@/components/shared";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { TeamForm } from "@/components/dialogs/team-form";
 import {
@@ -46,6 +46,7 @@ export default function TeamsPage() {
   const {
     teams,
     isRosterLoading,
+    isUnread,
     rosterError,
     formOpen,
     setFormOpen,
@@ -197,6 +198,7 @@ export default function TeamsPage() {
   if (isLoading || !isAuthenticated || isRosterLoading) {
     return <PageLoadingSpinner />;
   }
+  if (isUnread) return <CannotConnect what="Your teams" />;
 
   return (
     <>

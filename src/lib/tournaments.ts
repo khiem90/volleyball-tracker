@@ -108,17 +108,20 @@ export const nextRevision = (tournament: Tournament, basedOn: string, now: numbe
 // Subscriptions
 // ============================================
 
-/** An account's tournaments, newest first. */
+/** An account's tournaments, newest first. `unread` is as it is for the roster. */
 export const subscribeToTournaments = (
   db: Firestore,
   uid: string,
-  onChange: (tournaments: Tournament[]) => void,
+  onChange: (tournaments: Tournament[], unread: boolean) => void,
   onError?: (error: Error) => void,
 ): Unsubscribe =>
   onSnapshot(
     query(tournamentsCollection(db), where("ownerId", "==", uid), orderBy("createdAt", "desc")),
     (snapshot) => {
-      onChange(snapshot.docs.map((d) => ({ ...(d.data() as Tournament), id: d.id })));
+      onChange(
+        snapshot.docs.map((d) => ({ ...(d.data() as Tournament), id: d.id })),
+        snapshot.empty && snapshot.metadata.fromCache,
+      );
     },
     (error) => onError?.(error),
   );

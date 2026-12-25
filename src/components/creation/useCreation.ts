@@ -138,6 +138,8 @@ export const useCreation = () => {
     change,
     ticked,
     enteredCount,
+    /** Nothing is missing, so the create would go through. */
+    ready: !firstProblem(problems) && !importBlock,
     /** The teams going in, as the pad draws them. */
     entering: entering.map((team) =>
       isJoiningTeam(team) ? { name: team.newName } : { name: team.name, color: team.color },

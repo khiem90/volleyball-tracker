@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { UndoSlot } from "@/components/GlobalUndoToast";
-import { CourtBoard, CourtStrip, MatchScorer, teamPaint } from "@/components/match";
+import { CourtBoard, MatchScorer, teamPaint } from "@/components/match";
 import { Card, CardEmpty } from "@/components/shared/Card";
 import { Icon } from "@/components/shared/Icon";
 import {
@@ -39,7 +39,9 @@ export interface CourtControls {
 }
 
 /** A 44px square button that holds one glyph. */
-const ROUND_BUTTON = "btn btn-fill size-11 shrink-0 p-0";
+/** Quiet, because every row has two and the team's name comes first. */
+const ROUND_BUTTON =
+  "grid size-11 shrink-0 cursor-pointer place-items-center rounded-tile text-ink-soft hover:bg-surface hover:text-ink disabled:cursor-default disabled:opacity-35";
 
 /** What a court card says under each team: streaks, titles, or where it is in its two-match run. */
 const teamNotes = (tournament: Tournament, court: CourtView, teamId: string): string[] => {
@@ -122,8 +124,8 @@ const SkipTheScore = ({
 
 /**
  * One court. While its match is being played it is the scorer itself, with a
- * card a side to tap. Until then it is the folded strip: the two teams with
- * their notes and their controls, and the button that starts the match. When
+ * card a side to tap. Until then both cards stand on nought, with each
+ * team's swap under its card and the button that starts the match. When
  * the tournament takes instant wins, each team has a button that records it.
  */
 const CourtCard = ({
@@ -211,12 +213,13 @@ const CourtCard = ({
     startClass: first ? "btn-action" : "btn-fill",
     children: !controls?.swapping && instantWin,
   };
-  // A phone keeps the queue in sight by folding the court to a strip.
+  // Lower cards on a phone, which keep the queue in sight.
   return (
-    <>
-      <CourtStrip {...waiting} className="md:hidden" />
-      <CourtBoard {...waiting} headClass="md:min-h-17" heightClass={heightClass} className="max-md:hidden" />
-    </>
+    <CourtBoard
+      {...waiting}
+      headClass="md:min-h-17"
+      heightClass={cn(heightClass, "max-sm:h-36")}
+    />
   );
 };
 
@@ -331,7 +334,7 @@ const Queue = ({
                     Swap here
                   </button>
                 ) : (
-                  <span className="flex shrink-0 gap-1">
+                  <span className="flex shrink-0">
                     <button
                       type="button"
                       onClick={() => controls.onMove(teamId, i - 1)}

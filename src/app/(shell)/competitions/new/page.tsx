@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { Suspense } from "react";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { Card, CardError, Icon, PageLoadingSpinner } from "@/components/shared";
@@ -123,7 +124,7 @@ function NewTournamentContent() {
               type="button"
               onClick={() => page.create("start")}
               disabled={page.busy !== null}
-              className="btn btn-action max-lg:hidden sm:flex-1"
+              className={cn("btn max-lg:hidden sm:flex-1", page.ready ? "btn-action" : "btn-fill")}
             >
               <Icon id="live" size={18} />
               {page.busy === "start" ? "Starting..." : "Create and start"}
@@ -144,7 +145,7 @@ function NewTournamentContent() {
           type="button"
           onClick={() => page.create("start")}
           disabled={page.busy !== null}
-          className="btn btn-action shrink-0"
+          className={cn("btn shrink-0", page.ready ? "btn-action" : "btn-fill")}
         >
           {page.busy === "start" ? "Starting..." : "Create and start"}
         </button>

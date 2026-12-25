@@ -106,17 +106,22 @@ const nextCreatedAt = (): number => {
 /**
  * Subscribe to an account's roster in creation order. Fires with the local
  * cache first when offline persistence is on, then with every change.
+ * `unread` is true when there was nothing in the cache and the server has
+ * not answered, so an empty list says nothing about the account.
  */
 export const subscribeToRoster = (
   db: Firestore,
   uid: string,
-  onChange: (teams: PersistentTeam[]) => void,
+  onChange: (teams: PersistentTeam[], unread: boolean) => void,
   onError?: (error: Error) => void,
 ): Unsubscribe =>
   onSnapshot(
     query(rosterCollection(db, uid), orderBy("createdAt", "asc")),
     (snapshot) => {
-      onChange(snapshot.docs.map((d) => ({ ...(d.data() as PersistentTeam), id: d.id })));
+      onChange(
+        snapshot.docs.map((d) => ({ ...(d.data() as PersistentTeam), id: d.id })),
+        snapshot.empty && snapshot.metadata.fromCache,
+      );
     },
     (error) => onError?.(error),
   );

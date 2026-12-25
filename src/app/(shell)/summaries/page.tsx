@@ -10,7 +10,7 @@ import {
   CardEmpty,
   CardError,
   Icon,
-  PageLoadingSpinner,
+  CannotConnect, PageLoadingSpinner,
   ResultRow,
   TournamentPad,
 } from "@/components/shared";
@@ -265,7 +265,7 @@ const LedgerCard = ({ rows, error }: { rows: LedgerRow[]; error: string | null }
  */
 export default function HistoryPage() {
   const { isLoading: authLoading, isAuthenticated } = useRequireAuth();
-  const { roster, tournaments, matches, isRosterLoading, isTournamentsLoading, tournamentsError } =
+  const { roster, tournaments, matches, isRosterLoading, isTournamentsLoading, isUnread, tournamentsError } =
     useApp();
 
   const finished = useMemo(
@@ -280,6 +280,7 @@ export default function HistoryPage() {
   if (authLoading || !isAuthenticated || isRosterLoading || isTournamentsLoading) {
     return <PageLoadingSpinner />;
   }
+  if (isUnread) return <CannotConnect what="Your results" />;
 
   return (
     <>

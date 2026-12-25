@@ -15,7 +15,7 @@ import {
   CardError,
   FormLetters,
   Icon,
-  PageLoadingSpinner,
+  CannotConnect, PageLoadingSpinner,
   ScoreLine,
 } from "@/components/shared";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -177,12 +177,14 @@ export default function QuickMatchPage() {
     handleSwapTeams,
     homeTeamId,
     isRosterLoading,
+    isUnread,
     setDiscardingId,
   } = useQuickMatchPage();
 
   if (isLoading || (!isGuest && isRosterLoading)) {
     return <PageLoadingSpinner />;
   }
+  if (isUnread) return <CannotConnect what="Your teams" />;
 
   if (isGuest) {
     return (

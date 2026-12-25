@@ -112,6 +112,11 @@ interface AppContextValue {
   // True until both the tournaments and the matches have arrived
   isTournamentsLoading: boolean;
   tournamentsError: string | null;
+  /**
+   * The server could not be reached and this device holds nothing of the
+   * account's, so its empty lists must not be shown as the truth.
+   */
+  isUnread: boolean;
   // Team actions
   /**
    * Add teams to the roster in one write. Returns them at once, ids included,
@@ -282,10 +287,15 @@ export const AppProvider = ({ children }: AppProviderProps) => {
   const [tournaments, setTournaments] = useState<Tournament[] | null>(null);
   const [matches, setMatches] = useState<Match[] | null>(null);
   const [tournamentsError, setTournamentsError] = useState<string | null>(null);
+  const [rosterUnread, setRosterUnread] = useState(false);
+  const [tournamentsUnread, setTournamentsUnread] = useState(false);
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (isAuthLoading) return;
+
+    setRosterUnread(false);
+    setTournamentsUnread(false);
 
     if (!uid || !db) {
       setRoster([]);
@@ -308,8 +318,9 @@ export const AppProvider = ({ children }: AppProviderProps) => {
     const unsubscribeRoster = subscribeToRoster(
       db,
       uid,
-      (teams) => {
+      (teams, unread) => {
         setRoster(teams);
+        setRosterUnread(unread);
         setRosterError(null);
         setIsRosterLoading(false);
       },
@@ -332,7 +343,10 @@ export const AppProvider = ({ children }: AppProviderProps) => {
     const unsubscribeTournaments = subscribeToTournaments(
       db,
       uid,
-      setTournaments,
+      (list, unread) => {
+        setTournaments(list);
+        setTournamentsUnread(unread);
+      },
       failTournaments("tournaments")
     );
     const unsubscribeMatches = subscribeToAccountMatches(
@@ -766,6 +780,7 @@ export const AppProvider = ({ children }: AppProviderProps) => {
     rosterError,
     isTournamentsLoading: tournaments === null || matches === null,
     tournamentsError,
+    isUnread: rosterUnread && tournamentsUnread,
     addTeams,
     addTeamsFromText,
     updateTeam,

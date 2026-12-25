@@ -11,7 +11,7 @@ import {
   CardEmpty,
   CardError,
   Icon,
-  PageLoadingSpinner,
+  CannotConnect, PageLoadingSpinner,
   ResultRow,
   TournamentRow,
 } from "@/components/shared";
@@ -223,6 +223,7 @@ export default function HomePage() {
     matches,
     isRosterLoading,
     isTournamentsLoading,
+    isUnread,
     tournamentsError,
     startMatch,
   } = useApp();
@@ -244,6 +245,7 @@ export default function HomePage() {
   if (isLoading || (!isGuest && (isRosterLoading || isTournamentsLoading))) {
     return <PageLoadingSpinner />;
   }
+  if (isUnread) return <CannotConnect what="Your tournaments" />;
 
   const alsoLive = live
     .filter((row) => row.tournament.id !== table?.tournament?.id)

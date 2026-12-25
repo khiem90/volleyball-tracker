@@ -10,7 +10,7 @@ import {
   CardError,
   DeleteConfirmDialog,
   Icon,
-  PageLoadingSpinner,
+  CannotConnect, PageLoadingSpinner,
   TournamentPad,
 } from "@/components/shared";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -73,6 +73,7 @@ export default function TournamentsPage() {
     deleteTournament,
     isRosterLoading,
     isTournamentsLoading,
+    isUnread,
     tournamentsError,
   } = useApp();
   const [deleting, setDeleting] = useState<Pad | null>(null);
@@ -84,6 +85,7 @@ export default function TournamentsPage() {
   if (isLoading || !isAuthenticated || isRosterLoading || isTournamentsLoading) {
     return <PageLoadingSpinner />;
   }
+  if (isUnread) return <CannotConnect what="Your tournaments" />;
 
   return (
     <>
