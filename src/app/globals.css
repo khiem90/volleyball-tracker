@@ -318,6 +318,23 @@
     cursor: pointer;
     touch-action: manipulation;
   }
+  /* Its partner under a card, wider and yellow since it is the one tapped most. */
+  .plus-key {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-height: 3rem;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-tile);
+    background: var(--mark);
+    color: var(--ink);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .scorer:has(.flip-card-won) .plus-key {
+    background: var(--surface);
+  }
+  .plus-key svg,
   .minus-key svg {
     stroke: currentColor;
     stroke-width: 14;
@@ -359,6 +376,11 @@
   .flip-card-still .flip-name {
     --strip-room: 0.8rem;
     padding-inline: 0.4rem;
+  }
+  /* A card that opens a list has a chevron at the end of its strip. */
+  .flip-card-picker .flip-name {
+    --strip-room: 4.2rem;
+    padding-inline: 2rem;
   }
   /* The winner's card is yellow. The other side's stays readable and steps back. */
   .flip-card-won .flip-leaf {

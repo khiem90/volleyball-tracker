@@ -57,7 +57,8 @@ const Side = ({
   onChange: (id: string) => void;
 }) => {
   const picked = teams.find((team) => team.id === value);
-  const height = "h-52 sm:h-72 xl:h-80";
+  // The chevron at the end of the strip keeps clear of a long name.
+  const height = "flip-card-picker h-52 sm:h-72 xl:h-80";
   return (
     <div className="relative min-w-0 rounded-card has-focus-visible:outline-3 has-focus-visible:outline-offset-4 has-focus-visible:outline-(--focus)">
       {picked ? (

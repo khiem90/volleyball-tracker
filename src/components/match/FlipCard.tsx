@@ -67,6 +67,30 @@ export const TakeOffKey = ({
 );
 
 /**
+ * The two keys under a card: the minus, and beside it the wider yellow plus.
+ * The whole card adds a point as well and is the one a keyboard and a screen
+ * reader find, so the plus here is for a thumb only.
+ */
+export const PointKeys = ({
+  name,
+  score,
+  onAdd,
+  onTakeOff,
+}: {
+  name: string;
+  score: number;
+  onAdd: () => void;
+  onTakeOff: () => void;
+}) => (
+  <div className="flex gap-2">
+    <TakeOffKey name={name} score={score} onTakeOff={onTakeOff} />
+    <button type="button" tabIndex={-1} aria-hidden="true" onClick={onAdd} className="plus-key">
+      <Icon id="plus" size={24} />
+    </button>
+  </div>
+);
+
+/**
  * One side of the tabletop scorer: a card hung from two rings, the score in
  * the largest numeral it can hold over a strip in the team's color. With
  * `onAdd` the whole card is one button that adds a point, and the sheet
@@ -81,6 +105,7 @@ export const FlipCard = ({
   onTakeOff,
   result = null,
   ahead = false,
+  plus = true,
   className,
 }: {
   name: string;
@@ -90,6 +115,8 @@ export const FlipCard = ({
   onAdd?: () => void;
   /** Takes a point off, on a minus at the end of the name strip. */
   onTakeOff?: () => void;
+  /** Draws the plus on the strip. Off where a key of its own stands under the card. */
+  plus?: boolean;
   /** The side has enough to win and the match is still open: its sheet turns yellow. */
   ahead?: boolean;
   /** How the match ended for this side, once it has. */
@@ -125,7 +152,7 @@ export const FlipCard = ({
     "flip-card rings stack",
     (result === "won" || ahead) && "flip-card-won",
     result === "lost" && "flip-card-lost",
-    !onAdd && "flip-card-still",
+    (!onAdd || !plus) && "flip-card-still",
     boxed ? "h-full" : className,
   );
   const style = teamPaint(name, color);
@@ -146,9 +173,11 @@ export const FlipCard = ({
       style={style}
     >
       <span aria-hidden="true">{sheets}</span>
-      <span aria-hidden="true" className="flip-plus">
-        <Icon id="plus" size={22} />
-      </span>
+      {plus && (
+        <span aria-hidden="true" className="flip-plus">
+          <Icon id="plus" size={22} />
+        </span>
+      )}
     </button>
   );
   if (!onTakeOff) return card;

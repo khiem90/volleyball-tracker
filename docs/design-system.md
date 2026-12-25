@@ -61,7 +61,7 @@ line above a heading, no dots or dashes joining facts. Write a comma.
 
 ## The scorer
 
-- `FlipCard` in `src/components/match` is one side. The caller gives it a height and the numeral and the name fit themselves. `onAdd` makes the card a button. `onTakeOff` puts the minus on its strip, which is how the full-screen page has it.
+- `FlipCard` in `src/components/match` is one side. The caller gives it a height and the numeral and the name fit themselves. `onAdd` makes the card a button. `onTakeOff` puts the minus on its strip, which is how the full-screen page has it. A `MatchScorer` turns the strip's plus off with `plus={false}` and puts `PointKeys`, a minus and a wide yellow plus, under each card.
 - `MatchScorer` is a live match on its grey `scorer` body: two cards, a minus under each, the standing between them, and Finish. Home and a court both use it. Finish turns yellow once the score looks finished (`looksFinished`), and the confirm says so when it does not. Neither decides anything.
 - `CourtBoard` is a court still waiting, with its cards on nought. `CourtStrip` is the same court folded to a strip, for a phone and for a court that is not the main one.
 - `ScoringScreen` is the full-screen page, stacked on a phone held upright and side by side on its side.
@@ -96,7 +96,7 @@ and stands on what it opens.
 | `btn btn-danger-quiet` | Opens a destructive confirm. |
 | `btn btn-danger` | The confirm itself, in its dialog. |
 
-`minus-key` takes a point off. Every control is 44px tall or more. An action
+`minus-key` takes a point off and `plus-key` beside it adds one. Every control is 44px tall or more. An action
 that removes something from a list stays off its rows until Edit is on.
 
 ## Form controls

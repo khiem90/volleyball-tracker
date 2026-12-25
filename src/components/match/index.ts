@@ -5,5 +5,5 @@ export {
   type CompleteDialogState,
 } from "./ScoringScreen";
 export { CourtBoard, CourtStrip } from "./CourtStrip";
-export { FlipCard, TakeOffKey, teamPaint } from "./FlipCard";
+export { FlipCard, PointKeys, teamPaint } from "./FlipCard";
 export { MatchScorer } from "./MatchScorer";

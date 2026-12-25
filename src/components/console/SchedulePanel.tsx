@@ -103,7 +103,7 @@ export const SchedulePanel = ({
                   <span className="font-semibold">{label}</span>
                   {match.forfeitedBy && <span className="block">Forfeit</span>}
                   {onCorrect && isCorrectable(tournament, match) && (
-                    <span className="flex items-center gap-1 font-bold text-ink">
+                    <span className="flex items-center gap-1 font-bold sm:justify-end text-ink">
                       <Icon id="pencil" size={14} />
                       Correct
                     </span>

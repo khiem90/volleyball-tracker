@@ -9,14 +9,14 @@ import { fallbackColor } from "@/lib/teamColors";
 import type { Team } from "@/lib/teamShapes";
 import { cn } from "@/lib/utils";
 import type { Match } from "@/types/game";
-import { FlipCard, TakeOffKey } from "./FlipCard";
+import { FlipCard, PointKeys } from "./FlipCard";
 import { MatchCompleteDialog } from "./MatchCompleteDialog";
 import { finishWords } from "./finishWords";
 
 /**
  * The scorer standing on the table: a match being played, on a grey body
  * with a card a side. A tap on a card adds a point where it stands, on Home
- * and on a tournament's court alike, and its minus takes one off. The same
+ * and on a tournament's court alike, and the keys under each card add one or take one off. The same
  * body finishes the match and opens it full screen. A visitor who cannot score
  * sees the cards and no controls.
  */
@@ -28,6 +28,7 @@ export const MatchScorer = ({
   canScore,
   note,
   heightClass = "h-60",
+  headClass,
   children,
   className,
 }: {
@@ -41,6 +42,8 @@ export const MatchScorer = ({
   note?: ReactNode;
   /** The height of the two cards. */
   heightClass?: string;
+  /** The height of the head, where the scorer beside this one has to line up. */
+  headClass?: string;
   /** Further controls under the scorer's own, such as the instant wins. */
   children?: ReactNode;
   className?: string;
@@ -50,37 +53,49 @@ export const MatchScorer = ({
   const series = seriesInfo(match);
   const words = finishWords(series.isSeries);
   const card = (side: Side, team: Team) => (
-    <FlipCard
-      name={team.name}
-      color={team.color}
-      score={score[side]}
-      ahead={gameWonBy(score) === side}
-      onAdd={canScore ? () => scoring.addPoint(side) : undefined}
-      className={heightClass}
-    />
+    <div className="flex min-w-0 flex-col gap-5">
+      <FlipCard
+        name={team.name}
+        color={team.color}
+        score={score[side]}
+        ahead={gameWonBy(score) === side}
+        onAdd={canScore ? () => scoring.addPoint(side) : undefined}
+        plus={false}
+        className={heightClass}
+      />
+      {canScore && (
+        <PointKeys
+          name={team.name}
+          score={score[side]}
+          onAdd={() => scoring.addPoint(side)}
+          onTakeOff={() => scoring.deductPoint(side)}
+        />
+      )}
+    </div>
   );
-
-  const takeOff = (side: Side, team: Team) =>
-    canScore && (
-      <TakeOffKey name={team.name} score={score[side]} onTakeOff={() => scoring.deductPoint(side)} />
-    );
 
   return (
     <section
       aria-label={`${label}: ${home.name} against ${away.name}`}
       className={cn("scorer px-3.5 pb-4 pt-2.5", className)}
     >
-      <header className="flex items-center justify-between gap-3 pl-1">
-        <h2 className="min-w-0 text-title font-extrabold wrap-anywhere">
-          {label}
+      <header className={cn("flex items-start justify-between gap-3 pl-1", headClass)}>
+        <div className="min-w-0">
+          <h2 className="text-title font-extrabold leading-tight wrap-anywhere">{label}</h2>
           {series.isSeries && (
             <span className="block text-caption font-medium text-ink-soft">
               Game {series.gameNumber} of {series.seriesLength}, games {series.homeWins} to{" "}
               {series.awayWins}
             </span>
           )}
-          {note && <span className="block text-caption leading-snug text-ink-soft">{note}</span>}
-        </h2>
+          {/* How the match stands, and what it decides. */}
+          <p className="text-caption leading-snug text-ink-soft">
+            <span aria-live="polite" className="text-label font-bold text-ink">
+              {standingLine(score, { home: home.name, away: away.name })}
+            </span>
+            {note && <span className="block">{note}</span>}
+          </p>
+        </div>
         <Link href={scoringHref(match)} className="btn btn-fill shrink-0 max-sm:size-11 max-sm:p-0">
           <Icon id="maximize" size={18} />
           <span className="max-sm:sr-only">Full screen</span>
@@ -89,14 +104,6 @@ export const MatchScorer = ({
       <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-4">
         {card("home", home)}
         {card("away", away)}
-      </div>
-      {/* Each side's minus stands under its card, at the outer edge, with the standing between them. */}
-      <div className="mt-5 flex items-center justify-between gap-2.5">
-        {takeOff("home", home)}
-        <p aria-live="polite" className="min-w-0 flex-1 text-center text-title font-bold leading-tight">
-          {standingLine(score, { home: home.name, away: away.name })}
-        </p>
-        {takeOff("away", away)}
       </div>
       {canScore && (
         <button

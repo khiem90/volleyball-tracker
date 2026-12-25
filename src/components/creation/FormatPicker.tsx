@@ -2,6 +2,7 @@
 
 import { Icon } from "@/components/shared";
 import { FORMATS } from "@/lib/formats";
+import { cn } from "@/lib/utils";
 import type { TournamentFormat } from "@/types/game";
 import { FormatPicture } from "./FormatPicture";
 
@@ -49,7 +50,7 @@ export const FormatPicker = ({
             role="radio"
             aria-checked={selected}
             onClick={() => onChange(format)}
-            className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-tile border-2 px-3 py-2.5 text-left transition-colors ${
+            className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-tile border-2 relative px-3 py-2 text-left sm:py-2.5 transition-colors ${
               selected
                 ? "border-action bg-action-tint"
                 : "border-control-line bg-surface hover:border-ink"
@@ -58,7 +59,10 @@ export const FormatPicker = ({
             <FormatPicture format={format} className="w-16 sm:w-20" />
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-title font-semibold">{FORMATS[format].label}</span>
-              <span className="text-pretty text-caption leading-snug text-ink-soft">
+              {/* A phone keeps the list short: a format says how it plays once it is tapped. */}
+              <span
+                className={cn("text-pretty text-caption leading-snug text-ink-soft", !selected && "max-sm:sr-only")}
+              >
                 {how} At least {FORMATS[format].minTeams} teams.
               </span>
             </span>

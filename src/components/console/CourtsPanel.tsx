@@ -147,7 +147,7 @@ const CourtCard = ({
   controls: CourtControls | null;
 }) => {
   const match = court.match;
-  const heightClass = alone ? "h-48 sm:h-60 lg:h-80" : "h-48 sm:h-60";
+  const heightClass = alone ? "h-48 sm:h-60 lg:h-80" : "h-44 sm:h-60";
   const [homeId, awayId] = match ? [match.homeTeamId, match.awayTeamId] : court.teamIds;
   const label = courtLabel(tournament, court.court);
   const instantWin = tournament.settings.instantWin && access.canScore && match && (
@@ -168,6 +168,7 @@ const CourtCard = ({
         canScore={access.canScore}
         note={notes.length > 0 ? notes.join(". ") : undefined}
         heightClass={heightClass}
+        headClass="md:min-h-17"
       >
         {instantWin}
       </MatchScorer>
@@ -212,7 +213,7 @@ const CourtCard = ({
   return (
     <>
       <CourtStrip {...waiting} className="md:hidden" />
-      <CourtBoard {...waiting} heightClass={heightClass} className="max-md:hidden" />
+      <CourtBoard {...waiting} headClass="md:min-h-17" heightClass={heightClass} className="max-md:hidden" />
     </>
   );
 };

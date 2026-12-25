@@ -58,14 +58,14 @@ export const ResultRow = ({
         {side("home", home)}
         {side("away", away)}
       </span>
-      <span className="min-w-0 text-caption leading-snug text-ink-soft">{children}</span>
+      <span className="min-w-0 text-caption leading-snug text-ink-soft sm:text-right">{children}</span>
     </>
   );
   const look = cn(
-    "grid w-full items-center gap-3 px-4 py-3 text-left",
+    "grid w-full items-center justify-between gap-3 px-4 py-3 text-left",
     narrow
-      ? "grid-cols-[minmax(0,1fr)_6.25rem]"
-      : "grid-cols-[minmax(0,1fr)_7.75rem] sm:grid-cols-[minmax(0,1fr)_10rem]",
+      ? "grid-cols-[minmax(0,1fr)_6.25rem] sm:grid-cols-[minmax(0,19rem)_6.25rem]"
+      : "grid-cols-[minmax(0,1fr)_7.75rem] sm:grid-cols-[minmax(0,19rem)_minmax(0,14rem)]",
   );
   const tappable = `${look} cursor-pointer transition-colors hover:bg-fill focus-visible:-outline-offset-2`;
   if (href) {
