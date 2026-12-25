@@ -36,7 +36,7 @@ const TabLink = ({
       aria-current={active ? "page" : undefined}
       className={
         layout === "bar"
-          ? `folder-tab min-w-0 flex-auto flex-col gap-0.5 px-1 text-tab focus-visible:-outline-offset-4 ${
+          ? `folder-tab min-w-0 flex-auto flex-col gap-0.5 px-1 text-tab short:flex-row short:gap-2 focus-visible:-outline-offset-4 ${
               active ? "folder-tab-open h-full" : "folder-tab-shut h-[calc(100%-0.5rem)]"
             }`
           : `folder-tab px-4 text-label focus-visible:-outline-offset-4 ${

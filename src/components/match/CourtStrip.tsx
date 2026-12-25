@@ -66,7 +66,7 @@ export const CourtBoard = ({
         {label}
         <span className="text-label font-bold leading-snug">{onStart ? "Ready to start" : "Not started"}</span>
         {notes.length > 0 && (
-          <span className="text-caption font-medium leading-snug text-ink-soft">{notes.join(". ")}</span>
+          <span className="text-label font-medium leading-snug">{notes.join(". ")}</span>
         )}
       </h2>
       <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-4">

@@ -45,30 +45,36 @@ export const PageHeader = ({
   /** The gap under the block. */
   className?: string;
 }) => (
-  <header className={className}>
+  <header className={cn(className, "short:mb-4")}>
+    <div className={back && "short:flex short:items-center short:gap-5"}>
     {back && (
-      <Link
-        href={back.href}
-        data-back-link
-        className="-ml-1 inline-flex min-h-11 items-center gap-1 font-bold hover:underline"
-      >
-        <Icon id="chevron-left" size={18} />
-        {back.label}
-      </Link>
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <Link
+          href={back.href}
+          data-back-link
+          className="-ml-1 inline-flex min-h-11 items-center gap-1 font-bold hover:underline"
+        >
+          <Icon id="chevron-left" size={18} />
+          {back.label}
+        </Link>
+        {/* A phone keeps the title's row for the title. */}
+        {status && <div className="flex gap-2 sm:hidden">{status}</div>}
+      </div>
     )}
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
-      <div className={cn("flex min-w-0 gap-2", lineFromTablet ? "flex-wrap items-center gap-x-3 sm:flex-col sm:items-start" : "flex-col", "lg:flex-row lg:flex-wrap lg:items-baseline lg:gap-x-5")}>
+    <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+      <div className={cn("flex min-w-0 gap-2", lineFromTablet ? "flex-wrap items-center gap-x-3 sm:flex-col sm:items-start" : "flex-col", "short:flex-row short:flex-wrap short:items-baseline short:gap-x-4 lg:flex-row lg:flex-wrap lg:items-baseline lg:gap-x-5")}>
         <h1 className="min-w-0 text-page-title font-extrabold text-balance wrap-anywhere">{title}</h1>
         {(status || line) && (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            {status}
-            {line && <p className={cn("min-w-0 text-on-ground-soft", lineFromTablet && "max-sm:hidden")}>{line}</p>}
+          <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1.5", back && (!line || lineFromTablet) && "max-sm:hidden")}>
+            {status && <div className={cn("flex gap-2", back && "max-sm:hidden")}>{status}</div>}
+            {line && <p className={cn("min-w-0 text-on-ground-soft", lineFromTablet && "max-sm:hidden", back && "short:hidden")}>{line}</p>}
           </div>
         )}
       </div>
       {action && (
         <div className="flex flex-col gap-2.5 sm:shrink-0 sm:flex-row sm:items-center">{action}</div>
       )}
+    </div>
     </div>
     {children}
   </header>

@@ -93,7 +93,7 @@ export const MatchScorer = ({
             <span aria-live="polite" className="text-label font-bold text-ink">
               {standingLine(score, { home: home.name, away: away.name })}
             </span>
-            {note && <span className="block">{note}</span>}
+            {note && <span className="block text-label text-ink">{note}</span>}
           </p>
         </div>
         <Link href={scoringHref(match)} title="Full screen" className={cn("btn btn-fill shrink-0", headClass ? "size-11 p-0" : "max-sm:size-11 max-sm:p-0")}>

@@ -10,7 +10,6 @@ import type { ListWording } from "@/lib/rsvpList";
 import type { Rsvp, RsvpTakes } from "@/types/game";
 import type { ListOwnerControls } from "./useListOwnerControls";
 import type { ListRsvpView } from "./useListRsvpView";
-import { LABEL } from "@/components/shared/classes";
 
 /**
  * The owner's box for a held spot: a name for someone without an account,
@@ -48,8 +47,8 @@ const HeldSpotForm = ({
   };
 
   return (
-    <form onSubmit={add} className="flex flex-col gap-1.5 border-b border-line p-4">
-      <label htmlFor="list-held-spot-name" className={LABEL}>
+    <form onSubmit={add} className="flex flex-col gap-1.5 px-4 pb-4 pt-1">
+      <label htmlFor="list-held-spot-name" className="sr-only">
         {wording.label}
       </label>
       <div className="flex gap-2">
@@ -94,7 +93,7 @@ const HeldSpotForm = ({
  * in, under a teal band, and who is on the waitlist, under a grey one. On
  * a by-team list each row is a team with its mark, and the card says
  * teams. The viewer's own row is marked. With the owner's `controls`, and
- * until the list is over, the card opens with the box for a held spot and
+ * until the list is over, the card has a folded box for a held spot and
  * its Edit puts Remove on each row.
  */
 export const ListPeoplePanel = ({
@@ -154,7 +153,17 @@ export const ListPeoplePanel = ({
         </span>
       }
     >
-      {manage && <HeldSpotForm wording={wording.heldSpot} onAdd={manage.addHeld} />}
+      {/* Folded, so the card opens on who is coming. */}
+      {manage && (
+        <details className="group border-b border-line">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 font-semibold hover:bg-fill [&::-webkit-details-marker]:hidden">
+            <Icon id="plus" size={16} />
+            {wording.heldSpot.label}
+            <Icon id="chevron-down" size={16} className="ml-auto group-open:rotate-180" />
+          </summary>
+          <HeldSpotForm wording={wording.heldSpot} onAdd={manage.addHeld} />
+        </details>
+      )}
 
       {removeError && <CardError message={removeError} className="mx-4 mt-4" />}
 

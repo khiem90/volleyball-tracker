@@ -124,7 +124,7 @@ function NewTournamentContent() {
               type="button"
               onClick={() => page.create("start")}
               disabled={page.busy !== null}
-              className={cn("btn max-lg:hidden sm:flex-1", page.ready ? "btn-action" : "btn-fill")}
+              className={cn("btn sm:flex-1", setup.format && "max-lg:hidden", page.ready ? "btn-action" : "btn-fill")}
             >
               <Icon id="live" size={18} />
               {page.busy === "start" ? "Starting..." : "Create and start"}
@@ -134,7 +134,9 @@ function NewTournamentContent() {
         </div>
       </div>
 
-      {/* The list of teams is long on a phone, so what is set up and the way to start stay in reach. */}
+      {/* The list of teams is long on a phone, so once a format is picked what is set up and the way to start stay in reach. */}
+      {setup.format && (
+      <>
       <div className="h-20 lg:hidden" />
       <div className="fixed inset-x-0 bottom-[calc(var(--tab-bar-space)+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-3 bg-surface px-4 py-2.5 text-ink [--focus:var(--ink)] lg:hidden">
         <p className="min-w-0 leading-tight">
@@ -150,6 +152,8 @@ function NewTournamentContent() {
           {page.busy === "start" ? "Starting..." : "Create and start"}
         </button>
       </div>
+      </>
+      )}
     </>
   );
 }

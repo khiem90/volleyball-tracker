@@ -29,6 +29,10 @@ export const GlobalUndoToast = ({ children }: GlobalUndoToastProps) => {
   const [isUndoing, setIsUndoing] = useState(false);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
 
+  // Whether the page's place for the message is on screen as a result lands.
+  const [slotSeen, setSlotSeen] = useState(true);
+  const inPage = slot !== null && slotSeen;
+
   const stackSize = undoStack.length;
   const currentEntry = undoStack.length > 0 ? undoStack[0] : null;
 
@@ -39,6 +43,8 @@ export const GlobalUndoToast = ({ children }: GlobalUndoToastProps) => {
         id: generateUndoId(),
         timestamp: Date.now(),
       };
+      // Scrolled down to the winner buttons, the slot is above the screen: float instead.
+      setSlotSeen(!slot || (slot.parentElement?.getBoundingClientRect().top ?? 0) >= 0);
       setUndoStack((prev) => {
         // Add new entry at the front, keep max 5 entries
         const newStack = [newEntry, ...prev];
@@ -46,7 +52,7 @@ export const GlobalUndoToast = ({ children }: GlobalUndoToastProps) => {
       });
       return newEntry.id;
     },
-    []
+    [slot]
   );
 
   const clearUndo = useCallback(() => {
@@ -123,7 +129,7 @@ export const GlobalUndoToast = ({ children }: GlobalUndoToastProps) => {
           onUndo={performUndo}
           onDismiss={handleDismiss}
           isUndoing={isUndoing}
-          inPage={slot !== null}
+          inPage={inPage}
         />
       )}
     </AnimatePresence>
@@ -132,7 +138,7 @@ export const GlobalUndoToast = ({ children }: GlobalUndoToastProps) => {
   return (
     <UndoContext.Provider value={contextValue}>
       {children}
-      {slot ? createPortal(toast, slot) : toast}
+      {inPage ? createPortal(toast, slot) : toast}
     </UndoContext.Provider>
   );
 };

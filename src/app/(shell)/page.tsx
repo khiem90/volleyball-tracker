@@ -186,7 +186,7 @@ const Table = ({ table, onStart }: { table: HomeTable; onStart: (id: string) => 
       away={main.away}
       label={main.label}
       canScore={main.canScore}
-      heightClass="h-52 sm:h-72 lg:h-[min(46vh,27rem)]"
+      heightClass="h-52 sm:h-72 short:h-36 lg:h-[min(46vh,27rem)]"
     />
   ) : (
     <div className="flex flex-col gap-8">
@@ -307,6 +307,8 @@ export default function HomePage() {
 
       <div className="grid grid-cols-1 items-start gap-x-8 gap-y-9 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <UndoSlot className="lg:col-span-2" />
+        {/* Two columns that each pack on their own, so neither waits on the other. */}
+        <div className="flex min-w-0 flex-col gap-9">
         {table ? (
           <Table table={table} onStart={startMatch} />
         ) : (
@@ -320,6 +322,12 @@ export default function HomePage() {
             action={drafts > 0 ? "Open tournaments" : "New tournament"}
           />
         )}
+        {alsoLive.length > 0 && (
+          <div className="max-lg:hidden">
+            <LiveCard title={table ? "Also live" : "Live"} pads={alsoLive} />
+          </div>
+        )}
+        </div>
 
         <div className="flex min-w-0 flex-col gap-8">
           {table &&
@@ -332,10 +340,11 @@ export default function HomePage() {
           )}
           <div className="flex flex-col sm:hidden">{quickMatch}</div>
           {listRows.length > 0 && <AccountListsCard title="Your RSVPs" lists={listRows} />}
-        </div>
-
-        {alsoLive.length > 0 && <LiveCard title={table ? "Also live" : "Live"} pads={alsoLive} />}
-        <div className="flex min-w-0 flex-col gap-8">
+          {alsoLive.length > 0 && (
+            <div className="lg:hidden">
+              <LiveCard title={table ? "Also live" : "Live"} pads={alsoLive} />
+            </div>
+          )}
           <ResultsCard results={results} error={tournamentsError} />
           <ToolsLink />
         </div>

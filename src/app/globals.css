@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* A phone on its side: `short:` tightens a page so its scores still fit the screen. */
+@custom-variant short (@media (max-height: 30rem) and (orientation: landscape) and (max-width: 63.99rem));
+
 @theme inline {
   /* Sofia Sans, and its extra condensed cut for numerals. src/app/layout.tsx sets both variables on <html>, where this is read. */
   --font-sans: var(--font-sofia), system-ui, sans-serif;
@@ -119,6 +122,10 @@
 
   /* The phone tab bar's height, above the home indicator. */
   --tab-bar-height: 4.25rem;
+  /* A phone on its side has no height to spare. */
+  @variant short {
+    --tab-bar-height: 3.25rem;
+  }
   /* Room the tab bar takes at the foot of the screen, for anything else fixed there. */
   --tab-bar-space: 0px;
 }

@@ -41,7 +41,7 @@ export interface CourtControls {
 /** A 44px square button that holds one glyph. */
 /** Quiet, because every row has two and the team's name comes first. */
 const ROUND_BUTTON =
-  "grid size-11 shrink-0 cursor-pointer place-items-center rounded-tile text-ink-soft hover:bg-surface hover:text-ink disabled:cursor-default disabled:opacity-35";
+  "grid size-11 shrink-0 cursor-pointer place-items-center rounded-tile bg-surface text-ink hover:bg-line disabled:cursor-default disabled:bg-transparent disabled:opacity-35";
 
 /** What a court card says under each team: streaks, titles, or where it is in its two-match run. */
 const teamNotes = (tournament: Tournament, court: CourtView, teamId: string): string[] => {
@@ -152,11 +152,11 @@ const CourtCard = ({
   controls: CourtControls | null;
 }) => {
   const match = court.match;
-  const heightClass = alone ? "h-48 sm:h-60 lg:h-80" : "h-44 sm:h-60";
+  const heightClass = cn(alone ? "h-48 sm:h-60 lg:h-80" : "h-44 sm:h-60", "short:h-32");
   const [homeId, awayId] = match ? [match.homeTeamId, match.awayTeamId] : court.teamIds;
   const label = courtLabel(tournament, court.court);
   const instantWin = tournament.settings.instantWin && access.canScore && match && (
-    <SkipTheScore home={team(homeId)} away={team(awayId)} onWin={(side) => onInstantWin(match, side === "home" ? homeId : awayId)} />
+    <SkipTheScore key={match.id} home={team(homeId)} away={team(awayId)} onWin={(side) => onInstantWin(match, side === "home" ? homeId : awayId)} />
   );
 
   if (match?.status === "in_progress") {
@@ -334,7 +334,7 @@ const Queue = ({
                     Swap here
                   </button>
                 ) : (
-                  <span className="flex shrink-0">
+                  <span className="flex shrink-0 gap-1">
                     <button
                       type="button"
                       onClick={() => controls.onMove(teamId, i - 1)}
@@ -491,7 +491,7 @@ export const CourtsPanel = ({
               away={team(match.awayTeamId)}
               label={matchLabel(tournament, match)}
               canScore={access.canScore}
-              heightClass="h-48 sm:h-60 xl:h-72"
+              heightClass="h-48 sm:h-60 short:h-32 xl:h-72"
             >
               {tournament.settings.instantWin && access.canScore && (
                 <SkipTheScore
@@ -511,6 +511,7 @@ export const CourtsPanel = ({
               away={team(ready.awayTeamId)}
               onStart={() => onStart(ready)}
               startClass="btn-action"
+              heightClass="h-48 sm:h-60 short:h-32"
             />
           )}
           {/* Under the court where there are two columns, so neither runs on alone. */}
