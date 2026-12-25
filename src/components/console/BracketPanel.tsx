@@ -86,7 +86,12 @@ const Rounds = ({
           ))}
         </div>
       )}
-      <div className={cn("-mx-4 flex items-stretch overflow-x-auto px-4 pb-2", many ? "max-lg:gap-3" : "max-sm:gap-3")}>
+      <div className={cn("-mx-4 flex items-stretch overflow-x-auto px-4 pb-2", many ? "max-lg:gap-3" : "max-sm:gap-3",
+          // The edge of the next round fades, so it reads as further along and not as cut off.
+          shown < rounds.length - 1 &&
+            (many
+              ? "max-lg:[mask-image:linear-gradient(to_right,#000_86%,transparent)]"
+              : "max-sm:[mask-image:linear-gradient(to_right,#000_86%,transparent)]"))}>
         {rounds.map((round, i) => (
           <div
             key={round.label}

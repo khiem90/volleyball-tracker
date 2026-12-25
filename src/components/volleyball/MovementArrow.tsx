@@ -22,7 +22,7 @@ export const MovementArrow = memo(
 
     // Shorten from both ends to account for player node radius
     const shortenStart = 28; // NODE_RADIUS + padding
-    const shortenEnd = 32;
+    const shortenEnd = 38;
 
     const startX = from.x + (dx / length) * shortenStart;
     const startY = from.y + (dy / length) * shortenStart;

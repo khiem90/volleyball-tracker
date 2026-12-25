@@ -272,7 +272,7 @@
     color: var(--team-ink);
     font-size: clamp(
       1rem,
-      min(10cqh, 13cqw, (100cqw - var(--strip-room, 3rem)) / (var(--letters, 8) * 0.53)),
+      min(10cqh, 13cqw, (100cqw - var(--strip-room, 3.25rem)) / (var(--letters, 8) * 0.53)),
       2.25rem
     );
     font-weight: 800;
@@ -283,11 +283,11 @@
     position: absolute;
     z-index: 1;
     right: 0.4rem;
-    bottom: calc((var(--strip) - 2rem) / 2);
+    bottom: calc((var(--strip) - 2.25rem) / 2);
     display: grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
+    width: 2.25rem;
+    height: 2.25rem;
     border: 2px solid var(--ink);
     border-radius: var(--radius-tile);
     background: var(--mark);
@@ -309,7 +309,7 @@
     display: grid;
     flex: none;
     place-items: center;
-    width: 3.75rem;
+    width: 3rem;
     min-height: 3rem;
     border: 2px solid var(--ink);
     border-radius: var(--radius-tile);
@@ -343,6 +343,7 @@
     z-index: 4;
     bottom: calc((var(--strip) - max(3rem, var(--strip) - 1rem)) / 2);
     left: 0.4rem;
+    width: 3.75rem;
     height: max(3rem, calc(var(--strip) - 1rem));
   }
   /* There the plus is the minus's twin. */

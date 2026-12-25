@@ -37,12 +37,16 @@ export const CourtBoard = ({
   awaySide = {},
   onStart,
   startClass = "btn-action",
+  heightClass = "h-48 sm:h-60",
   className,
-}: CourtStripProps) => {
+}: CourtStripProps & {
+  /** The height of the two cards. */
+  heightClass?: string;
+}) => {
   const side = (team: Team | null, { action }: StripSide) => (
     <div className="flex min-w-0 flex-col">
-      <FlipCard name={team?.name ?? "To be decided"} color={team?.color} score={0} className="h-48 xl:h-60" />
-      {action && <div className="mt-6 flex min-h-11 justify-center">{action}</div>}
+      <FlipCard name={team?.name ?? "To be decided"} color={team?.color} score={0} className={heightClass} />
+      {action && <div className="mt-5 flex min-h-12 items-center justify-center">{action}</div>}
     </div>
   );
   const notes = [
@@ -50,18 +54,20 @@ export const CourtBoard = ({
     [away, awaySide] as const,
   ].flatMap(([team, { note }]) => (team && note ? [`${team.name}: ${note.toLowerCase()}`] : []));
   return (
-    <section aria-label={label} className={cn("scorer px-3.5 pb-5 pt-3.5", className)}>
-      <h2 className="min-h-8 pl-1 text-title font-extrabold">{label}</h2>
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4">
+    <section aria-label={label} className={cn("scorer px-3.5 pb-4 pt-2.5", className)}>
+      {/* The same head, cards and foot as a match being played, so two courts side by side line up. */}
+      <h2 className="flex min-h-11 flex-col justify-center pl-1 text-title font-extrabold">
+        {label}
+        {notes.length > 0 && (
+          <span className="text-caption font-medium leading-snug text-ink-soft">{notes.join(". ")}</span>
+        )}
+      </h2>
+      <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-4">
         {side(home, homeSide)}
         {side(away, awaySide)}
       </div>
-      {/* The notes share one line, so a note on one side does not push that side's controls down. */}
-      {notes.length > 0 && (
-        <p className={cn("text-center text-ink-soft", homeSide.action ? "mt-3" : "mt-6")}>{notes.join(". ")}</p>
-      )}
       {onStart && (
-        <button type="button" onClick={onStart} className={cn("btn w-full", homeSide.action ? "mt-3" : "mt-6", startClass)}>
+        <button type="button" onClick={onStart} className={cn("btn min-h-11 w-full", homeSide.action ? "mt-3" : "mt-6", startClass)}>
           Start scoring
         </button>
       )}

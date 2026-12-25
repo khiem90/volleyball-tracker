@@ -132,8 +132,11 @@ const CourtCard = ({
   onStart,
   controls,
   first,
+  alone,
 }: {
   tournament: Tournament;
+  /** The only court, which has the room for taller cards. */
+  alone: boolean;
   /** The first court with a match to start. Only its button is yellow. */
   first: boolean;
   court: CourtView;
@@ -144,6 +147,7 @@ const CourtCard = ({
   controls: CourtControls | null;
 }) => {
   const match = court.match;
+  const heightClass = alone ? "h-48 sm:h-60 lg:h-80" : "h-48 sm:h-60";
   const [homeId, awayId] = match ? [match.homeTeamId, match.awayTeamId] : court.teamIds;
   const label = courtLabel(tournament, court.court);
   const instantWin = tournament.settings.instantWin && access.canScore && match && (
@@ -163,7 +167,7 @@ const CourtCard = ({
         label={label}
         canScore={access.canScore}
         note={notes.length > 0 ? notes.join(". ") : undefined}
-        heightClass="h-48 sm:h-60 xl:h-72"
+        heightClass={heightClass}
       >
         {instantWin}
       </MatchScorer>
@@ -208,7 +212,7 @@ const CourtCard = ({
   return (
     <>
       <CourtStrip {...waiting} className="md:hidden" />
-      <CourtBoard {...waiting} className="max-md:hidden" />
+      <CourtBoard {...waiting} heightClass={heightClass} className="max-md:hidden" />
     </>
   );
 };
@@ -374,6 +378,7 @@ export const CourtsPanel = ({
               <CourtCard
                 key={court.court}
                 first={court === toStart}
+                alone={view.courts.length === 1}
                 tournament={tournament}
                 court={court}
                 team={team}
