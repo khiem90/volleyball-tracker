@@ -172,11 +172,11 @@
     z-index: 3;
     top: calc(var(--ring-width, 13px) * -1);
     width: var(--ring-width, 13px);
-    height: calc(var(--ring-width, 13px) * 2.3);
+    height: calc(var(--ring-width, 13px) * 2);
     border: 3px solid var(--wire);
     border-radius: var(--radius-pill);
     background: linear-gradient(90deg, #ffffff88, #ffffff00);
-    box-shadow: 0 calc(var(--ring-width, 13px) * 1.05) 0 -5px var(--ink);
+    box-shadow: 0 calc(var(--ring-width, 13px) * 0.7) 0 -5px var(--ink);
     pointer-events: none;
   }
   .rings::before {
@@ -212,10 +212,14 @@
       0 16px 0 -8px var(--ground-deep),
       0 26px 30px color-mix(in srgb, var(--ground-deep) 60%, transparent);
   }
-  /* On a white sheet, such as a dialog, it casts no shadow. */
-  .scorer.scorer-flat {
+  /* The same body inside a dialog, where there is no table to cast a shadow on. */
+  .scorer-tray {
+    --focus: var(--ink);
+    position: relative;
     border: 1px solid var(--line);
-    box-shadow: none;
+    border-radius: var(--radius-card);
+    background: linear-gradient(#f3f4ee, #dfe2da);
+    color: var(--ink);
   }
   /*
    * One flip card. The caller gives it a height, and the numeral and the name
@@ -253,7 +257,7 @@
     flex: 1;
     place-items: center;
     min-height: 0;
-    padding-top: 9cqh;
+    padding-top: 11cqh;
     font-family: var(--font-numeral);
     /* As large as the card allows, and on a short card what the name strip leaves. */
     font-size: min(88cqw, 80cqh, (91cqh - var(--strip)) * 1.08);

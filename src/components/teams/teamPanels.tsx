@@ -175,7 +175,7 @@ export const TeamDialog = ({
                 : `${plural(row.played, "match", "matches")} played, ${Math.round((row.won / row.played) * 100)}% won.`}
             </DialogDescription>
           </DialogHeader>
-          <div className="scorer scorer-flat mb-3 px-4 pb-7 pt-7">
+          <div className="scorer-tray mb-3 px-4 pb-7 pt-7">
             <div className="grid grid-cols-2 gap-3">
               <FlipCard name="Won" color={row.team.color} score={row.won} className="h-36" />
               <FlipCard name="Lost" color={row.team.color} score={row.lost} className="h-36" />

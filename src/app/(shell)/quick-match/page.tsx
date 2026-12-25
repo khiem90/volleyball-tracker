@@ -34,7 +34,7 @@ const BlankCard = ({ className }: { className: string }) => (
   >
     <span className="flip-leaf">
       <span className="flip-score text-line">?</span>
-      <span className="flip-name pr-9!">Pick a team</span>
+      <span className="flip-name">Pick team</span>
     </span>
   </div>
 );
