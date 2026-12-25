@@ -72,9 +72,6 @@ export const AdvancedSettings = ({
         }`}
       >
         <span className="card-title">
-          <span className="card-icon">
-            <Icon id="settings" size={14} />
-          </span>
           Advanced settings
         </span>
         <Icon

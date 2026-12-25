@@ -3,7 +3,7 @@ import { Icon } from "./Icon";
 
 /**
  * A white surface with an optional head. The head shows when there is a
- * title, and takes a glyph before the title and one thing on the right: a
+ * title, and takes one thing on the right: a
  * link when both `action` and `href` are given, otherwise the `meta` slot,
  * which holds a count or a live tag. A meta that is plain text is written as
  * secondary text. Anything else is drawn as it comes.
@@ -12,7 +12,6 @@ export const Card = ({
   title,
   action,
   href,
-  icon,
   meta,
   children,
   className = "",
@@ -21,8 +20,6 @@ export const Card = ({
   /** The words of the head's link. Shown only with `href`. */
   action?: string;
   href?: string;
-  /** Sprite icon id shown before the title. */
-  icon?: string;
   /** Right-aligned head content, used when there is no link. */
   meta?: React.ReactNode;
   children: React.ReactNode;
@@ -32,11 +29,6 @@ export const Card = ({
     {title !== undefined && (
       <header className="card-head">
         <h2 className="card-title">
-          {icon && (
-            <span className="card-icon">
-              <Icon id={icon} size={14} />
-            </span>
-          )}
           {title}
         </h2>
         {href && action ? (
@@ -64,11 +56,11 @@ export const CARD_ROW =
   "min-h-11 px-4 py-3 transition-colors hover:bg-ink/4 focus-visible:-outline-offset-2";
 
 /**
- * The link at a card's foot that leads to the rest of its list: green and
- * bold, in the middle of a row of its own under a line rule. It keeps to the
+ * The link at a card's foot that leads to the rest of its list, bold in
+ * the middle of a row of its own under a line rule. It keeps to the
  * foot when the card is taller than its rows.
  */
-export const CARD_FOOT_LINK = `card-link mt-auto justify-center border-t border-line text-body font-bold text-action ${CARD_ROW}`;
+export const CARD_FOOT_LINK = `card-link mt-auto justify-center border-t border-line text-body font-bold ${CARD_ROW}`;
 
 /**
  * Something that went wrong, in danger. Inside a card it explains why the
@@ -102,8 +94,8 @@ export const CardEmpty = ({
   /** A control of the page's own, in place of the grey link that actionLabel and href make. */
   action?: React.ReactNode;
 }) => (
-  <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-8 text-center">
-    <p className="text-label text-ink-soft">{message}</p>
+  <div className="flex flex-1 flex-col items-start justify-center gap-4 px-4 py-6">
+    <p className="max-w-prose text-ink-soft">{message}</p>
     {action}
     {!action && href && actionLabel && (
       <Link href={href} className="btn btn-fill">

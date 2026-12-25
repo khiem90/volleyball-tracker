@@ -3,7 +3,9 @@
 import { Suspense } from "react";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { Card, CardError, Icon, PageLoadingSpinner } from "@/components/shared";
+import { TournamentPad } from "@/components/shared/TournamentPad";
 import { PageHeader } from "@/components/shell/PageHeader";
+import { setupPad } from "@/lib/pads";
 import { AdvancedSettings } from "@/components/creation/AdvancedSettings";
 import { FormatPicker } from "@/components/creation/FormatPicker";
 import { TeamChecklist } from "@/components/creation/TeamChecklist";
@@ -33,19 +35,13 @@ function NewTournamentContent() {
     <>
       <PageHeader
         back={{ href: "/competitions", label: "Tournaments" }}
-        title="New Tournament"
-        line="Pick a format, name it, tick the teams or import them from an RSVP list, then start it now or keep it as a draft."
+        title="New tournament"
+        line="Name it, pick a format, tick the teams or import them from an RSVP list, then start it now or keep it as a draft."
       />
 
-      <div className="flex max-w-3xl flex-col gap-4">
-        <Card title="Format">
-          <FormatPicker
-            value={setup.format}
-            onChange={(format) => page.change({ format })}
-            problem={problems.format}
-          />
-        </Card>
-
+      {/* What it is on the left, who plays on the right, and one column in that order on a phone. */}
+      <div className="grid items-start gap-8 lg:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-8">
         <Card title="Name">
           <div className="flex flex-col gap-1.5 p-4">
             <label htmlFor="tournament-name" className="text-caption font-medium text-ink-soft">
@@ -73,6 +69,24 @@ function NewTournamentContent() {
           </div>
         </Card>
 
+        <Card title="Format">
+          <FormatPicker
+            value={setup.format}
+            onChange={(format) => page.change({ format })}
+            problem={problems.format}
+          />
+        </Card>
+
+        <AdvancedSettings
+          setup={setup}
+          open={page.advancedOpen}
+          onToggle={() => page.setAdvancedOpen((open) => !open)}
+          onChange={page.change}
+        />
+
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-8">
         <TeamChecklist
           roster={page.roster}
           ticked={page.ticked}
@@ -86,14 +100,11 @@ function NewTournamentContent() {
           importProblem={problems.imported}
         />
 
-        <AdvancedSettings
-          setup={setup}
-          open={page.advancedOpen}
-          onToggle={() => page.setAdvancedOpen((open) => !open)}
-          onChange={page.change}
-        />
+        <div aria-hidden="true">
+          <TournamentPad pad={setupPad(setup, page.entering)} preview />
+        </div>
 
-        {/* The two ways to finish sit on a card, because the grey button has no edge on the ground. */}
+        {/* The two ways to finish sit on a card, with what is still missing said above them. */}
         <div className="card gap-3 p-4">
           {alert && <CardError message={alert} className="" />}
           <div className="flex flex-col-reverse gap-2 sm:flex-row">
@@ -116,6 +127,7 @@ function NewTournamentContent() {
               {page.busy === "start" ? "Starting..." : "Create and start"}
             </button>
           </div>
+        </div>
         </div>
       </div>
     </>

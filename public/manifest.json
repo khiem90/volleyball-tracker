@@ -4,8 +4,8 @@
   "description": "Track matches and manage tournaments for any sport",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f1f3f4",
-  "theme_color": "#ffffff",
+  "background_color": "#0d6466",
+  "theme_color": "#0d6466",
   "icons": [
     {
       "src": "/icons/icon-192x192.png",

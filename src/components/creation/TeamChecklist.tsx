@@ -82,7 +82,7 @@ export const TeamChecklist = ({
         emptyMessage && <CardEmpty message={emptyMessage} />
       ) : (
         <div
-          className="max-h-[50vh] divide-y divide-line overflow-auto"
+          className="relative divide-y lg:max-h-[50vh] divide-line lg:overflow-auto"
           role="group"
           aria-label="Roster"
           aria-describedby={problem ? "teams-problem" : undefined}

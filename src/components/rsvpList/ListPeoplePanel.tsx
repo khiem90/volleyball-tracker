@@ -68,7 +68,7 @@ const HeldSpotForm = ({
             aria-describedby="list-held-spot-help"
           />
         </span>
-        <button type="submit" className="btn btn-ink shrink-0" disabled={!!problem || isAdding}>
+        <button type="submit" className="btn btn-fill shrink-0" disabled={!!problem || isAdding}>
           {isAdding ? <InlineSpinner /> : <Icon id="plus" size={14} />}
           Add
         </button>
@@ -91,11 +91,11 @@ const HeldSpotForm = ({
 
 /**
  * Everyone on the list by name, in arrival order, in two sections: who is
- * in, under a green band, and who is on the waitlist, under a grey one. On
+ * in, under a teal band, and who is on the waitlist, under a grey one. On
  * a by-team list each row is a team with its mark, and the card says
  * teams. The viewer's own row is marked. With the owner's `controls`, and
- * until the list is over, each row has Remove and the card opens with the
- * box for a held spot.
+ * until the list is over, the card opens with the box for a held spot and
+ * its Edit puts Remove on each row.
  */
 export const ListPeoplePanel = ({
   view,
@@ -129,13 +129,30 @@ export const ListPeoplePanel = ({
     });
   };
 
-  const onRemove = manage ? setRemoving : undefined;
+  // Remove stays off the rows until it is asked for, so the list reads as names.
+  const [editing, setEditing] = useState(false);
+  const onRemove = manage && editing ? setRemoving : undefined;
 
   return (
     <Card
       title={wording.heading}
-      icon="teams"
-      meta={view.rsvps ? wording.count(view.rsvps.length) : undefined}
+      meta={
+        <span className="flex items-center gap-3">
+          {view.rsvps && (
+            <span className="text-caption text-ink-soft">{wording.count(view.rsvps.length)}</span>
+          )}
+          {manage && split && split.confirmed.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setEditing(!editing)}
+              aria-pressed={editing}
+              className={`btn ${editing ? "btn-ink" : "btn-fill"}`}
+            >
+              {editing ? "Done" : "Edit"}
+            </button>
+          )}
+        </span>
+      }
     >
       {manage && <HeldSpotForm wording={wording.heldSpot} onAdd={manage.addHeld} />}
 

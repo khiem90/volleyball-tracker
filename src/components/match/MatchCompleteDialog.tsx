@@ -1,7 +1,7 @@
 "use client";
 
 import { memo } from "react";
-import { CardError, Icon, InlineSpinner, ScoreLine } from "@/components/shared";
+import { CardError, InlineSpinner } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,7 +11,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { Side } from "@/lib/scoring";
+import { looksFinished, type Side } from "@/lib/scoring";
+import { FlipCard } from "./FlipCard";
 import type { Team } from "@/lib/teamShapes";
 
 type MatchCompleteDialogProps = {
@@ -34,8 +35,8 @@ type MatchCompleteDialogProps = {
 };
 
 /**
- * A final score inside a dialog: the score line at its large size on a grey
- * tile, and the winner's name under it. The guest's result dialog shows the
+ * A final score inside a dialog: the scorer with the winner's card in yellow,
+ * and who won under it. The guest's result dialog shows the
  * same thing, so it imports this and draws none of its own.
  */
 export const FinalScore = ({
@@ -49,27 +50,30 @@ export const FinalScore = ({
   away: Team;
   homeScore: number;
   awayScore: number;
-  /** The side that won. With none, the score is shown without a winner under it. */
+  /** The side that won. With none, neither card is marked. */
   winner: Side | null;
 }) => (
-  <div className="space-y-3">
-    <div className="rounded-tile bg-fill px-3 py-4">
-      <ScoreLine
-        size="court"
-        home={home}
-        away={away}
-        homeScore={homeScore}
-        awayScore={awayScore}
-        winner={winner}
+  <div className="scorer mb-3 px-4 pb-5 pt-7">
+    <div className="grid grid-cols-2 gap-3">
+      <FlipCard
+        name={home.name}
+        color={home.color}
+        score={homeScore}
+        result={winner && (winner === "home" ? "won" : "lost")}
+        className="h-40"
+      />
+      <FlipCard
+        name={away.name}
+        color={away.color}
+        score={awayScore}
+        result={winner && (winner === "away" ? "won" : "lost")}
+        className="h-40"
       />
     </div>
     {winner && (
-      <div className="text-center">
-        <p className="text-caption font-medium text-ink-soft">Winner</p>
-        <p className="text-title font-bold [overflow-wrap:anywhere]">
-          {winner === "home" ? home.name : away.name}
-        </p>
-      </div>
+      <p className="mt-6 text-center text-section font-extrabold wrap-anywhere">
+        {winner === "home" ? home.name : away.name} won
+      </p>
     )}
   </div>
 );
@@ -98,15 +102,19 @@ export const MatchCompleteDialog = memo(function MatchCompleteDialog({
   error,
   onConfirm,
 }: MatchCompleteDialogProps) {
+  const finished = looksFinished({ home: homeScore, away: awayScore });
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className={RESULT_DIALOG}>
         <DialogHeader>
           <DialogTitle>
-            <Icon id="trophy" size={18} className="shrink-0" />
             {title}
           </DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogDescription>
+            {finished
+              ? description
+              : "Nobody has reached 21 with two clear yet. Finish now only if the game is over."}
+          </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
           <FinalScore
@@ -128,7 +136,7 @@ export const MatchCompleteDialog = memo(function MatchCompleteDialog({
             Keep playing
           </Button>
           <Button onClick={onConfirm} disabled={isBusy} className="sm:flex-1">
-            {isBusy ? <InlineSpinner /> : <Icon id="trophy" size={14} />}
+            {isBusy && <InlineSpinner />}
             {isBusy ? "Saving..." : confirmLabel}
           </Button>
         </DialogFooter>

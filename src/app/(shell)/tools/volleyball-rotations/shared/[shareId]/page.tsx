@@ -184,7 +184,7 @@ export default function SharedFormationPage() {
           <CardEmpty
             message={error || "This formation doesn't exist or is no longer shared."}
             action={
-              <Link href="/tools/volleyball-rotations" className="btn btn-ink">
+              <Link href="/tools/volleyball-rotations" className="btn btn-fill">
                 Go to Rotations Tool
               </Link>
             }
@@ -199,7 +199,7 @@ export default function SharedFormationPage() {
       <PageHeader
         back={{ href: "/tools/volleyball-rotations", label: "Back to Rotations" }}
         title={formation.name}
-        status={<Chip>Shared Formation</Chip>}
+        status={<Chip>Shared formation</Chip>}
         line={formation.description || undefined}
       >
         {formation.tags && formation.tags.length > 0 && (
@@ -211,7 +211,7 @@ export default function SharedFormationPage() {
         )}
       </PageHeader>
 
-      {/* Copy to My Formations CTA */}
+      {/* Copy to My formations CTA */}
       <MotionDiv initial="hidden" animate="visible" variants={slideUp} className="mb-4">
         <Card className="h-auto">
           <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -233,14 +233,14 @@ export default function SharedFormationPage() {
                 className="btn btn-action sm:shrink-0"
               >
                 {copied && <Icon id="check" size={18} />}
-                {copied ? "Copied!" : isCopying ? "Copying..." : "Copy to My Formations"}
+                {copied ? "Copied!" : isCopying ? "Copying..." : "Copy to My formations"}
               </button>
             ) : (
               <Link
                 href={signInHref(`/tools/volleyball-rotations/shared/${shareId}`)}
                 className="btn btn-action sm:shrink-0"
               >
-                Sign In
+                Sign in
               </Link>
             )}
           </div>
@@ -248,9 +248,9 @@ export default function SharedFormationPage() {
       </MotionDiv>
 
       {/* Main Content Grid. Start-aligned so each card is as tall as what it holds. */}
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         {/* Left Column: Court + Controls */}
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-8">
           <Card>
             <div className="p-4">
               <RotationControls
@@ -266,34 +266,28 @@ export default function SharedFormationPage() {
                 onShowArrowsToggle={setShowArrows}
                 onNext={nextRotation}
                 onPrev={prevRotation}
-              />
-            </div>
-          </Card>
-
-          <Card>
-            <div className="p-4">
-              <VolleyballCourt
-                players={players}
-                overlaps={overlaps}
-                arrows={arrows}
-                selectedPlayer={selectedPlayer}
-                onPlayerSelect={setSelectedPlayer}
-                mode={mode}
-                showOverlaps={showOverlaps}
-                showArrows={showArrows}
-              />
+              >
+                <VolleyballCourt
+                  players={players}
+                  overlaps={overlaps}
+                  arrows={arrows}
+                  selectedPlayer={selectedPlayer}
+                  onPlayerSelect={setSelectedPlayer}
+                  showOverlaps={showOverlaps}
+                  showArrows={showArrows}
+                />
+              </RotationControls>
             </div>
           </Card>
         </div>
 
         {/* Right Sidebar: Legend */}
-        <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-20">
+        <div className="flex min-w-0 flex-col gap-8 lg:sticky lg:top-20">
           <Card>
             <div className="p-4">
               <LegendPanel
                 players={players}
                 rotation={rotation}
-                mode={mode}
                 selectedPlayer={selectedPlayer}
                 onPlayerSelect={setSelectedPlayer}
               />

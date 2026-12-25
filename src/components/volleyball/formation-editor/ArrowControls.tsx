@@ -28,7 +28,7 @@ export const ArrowControls = memo(function ArrowControls({
     <div className="flex flex-col gap-2">
       <h3 className={LABEL}>Movement Arrows</h3>
 
-      {/* Draw Arrow Button / Drawing State */}
+      {/* Draw arrow Button / Drawing State */}
       {isDrawingArrow ? (
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2 rounded-tile bg-action-tint p-2.5">
@@ -40,7 +40,7 @@ export const ArrowControls = memo(function ArrowControls({
             </span>
           </div>
           <div className="flex gap-2">
-            <button type="button" onClick={onDoneDrawing} className="btn btn-ink flex-1">
+            <button type="button" onClick={onDoneDrawing} className="btn btn-fill flex-1">
               Done
             </button>
             {arrowStartRole && (
@@ -51,9 +51,9 @@ export const ArrowControls = memo(function ArrowControls({
           </div>
         </div>
       ) : (
-        <button type="button" onClick={onStartDrawing} className="btn btn-ink w-full">
+        <button type="button" onClick={onStartDrawing} className="btn btn-fill w-full">
           <Icon id="swap" size={14} />
-          Draw Arrow
+          Draw arrow
         </button>
       )}
 

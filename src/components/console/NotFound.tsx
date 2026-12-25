@@ -1,7 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { CannotConnect, PageLoadingSpinner } from "@/components/shared";
 import { Card, CardEmpty } from "@/components/shared/Card";
+import { useServerReach } from "@/hooks/useServerReach";
 import { STALE_SCORER_LINK } from "@/lib/shareLinks";
 import { signInHref } from "@/lib/shell";
 import type { NotFoundReason } from "./useConsole";
@@ -14,6 +16,10 @@ import type { NotFoundReason } from "./useConsole";
  */
 export const NotFound = ({ reason, isGuest }: { reason: NotFoundReason; isGuest: boolean }) => {
   const pathname = usePathname();
+  const reach = useServerReach(`tournaments/${pathname.split("/").at(-1)}`);
+  if (reason === "not_found" && reach !== "reached") {
+    return reach === "asking" ? <PageLoadingSpinner /> : <CannotConnect what="This tournament" />;
+  }
   const message =
     reason === "stale_link"
       ? STALE_SCORER_LINK

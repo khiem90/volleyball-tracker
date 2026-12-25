@@ -330,6 +330,13 @@ export const scheduleView = (tournament: Tournament, matches: Match[]): Schedule
   return ordered.map((match) => ({ match, label: matchLabel(tournament, match) }));
 };
 
+/** The last results of a schedule, the latest first. A forfeit was not played, so it is left out. */
+export const latestResults = (rows: ScheduleRow[], limit = 3): ScheduleRow[] =>
+  rows
+    .filter(({ match }) => match.status === "completed" && !match.isBye && !match.forfeitedBy)
+    .sort((a, b) => (b.match.completedAt ?? 0) - (a.match.completedAt ?? 0))
+    .slice(0, limit);
+
 // ============================================
 // Teams
 // ============================================

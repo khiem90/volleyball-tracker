@@ -27,13 +27,13 @@ const LIST_GONE = "The list these teams came from was deleted. Remove the import
 /** A list in the picker: what it is, where it stands, and whether it can be chosen. */
 export interface ImportChoice {
   list: RsvpList;
-  /** "By team • Closed". */
+  /** "By team, closed". */
   detail: string;
 }
 
 const choiceFor = (list: RsvpList, now: number): ImportChoice => {
   const standing = isListOver(list, now) ? "Over" : list.closed ? "Closed" : "Open";
-  return { list, detail: `${TAKES_LABEL[list.takes]} • ${standing}` };
+  return { list, detail: `${TAKES_LABEL[list.takes]}, ${standing.toLowerCase()}` };
 };
 
 /**

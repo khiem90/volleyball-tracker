@@ -2,6 +2,7 @@
 
 import { Suspense, type ReactNode } from "react";
 import { useParams } from "next/navigation";
+import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
 import {
   CardError,
@@ -9,7 +10,7 @@ import {
   DeleteConfirmDialog,
   Icon,
   PageLoadingSpinner,
-  TeamMark,
+  MiniCard,
 } from "@/components/shared";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { BracketPanel } from "@/components/console/BracketPanel";
@@ -24,37 +25,34 @@ import { StartTournamentDialog } from "@/components/console/StartTournamentDialo
 import { TeamsPanel } from "@/components/console/TeamsPanel";
 import { ConfirmDialog } from "@/components/console/ConfirmDialog";
 import { MixedTeamDialog } from "@/components/console/MixedTeamDialog";
+import { LatestResults } from "@/components/console/LatestResults";
 import { NotFound } from "@/components/console/NotFound";
 import { useConsole } from "@/components/console/useConsole";
-import { capitalize, courtLabel, courtsWord, type ConsoleRole } from "@/lib/console";
+import { courtLabel, courtsWord, latestResults, type ConsoleRole } from "@/lib/console";
 import { formatLabel, isBracketFormat, isRotationFormat } from "@/lib/formats";
 import { TOURNAMENT_STATUS } from "@/lib/tournamentStatus";
+import { cn, plural } from "@/lib/utils";
 
 const ROLE_LABEL: Record<Exclude<ConsoleRole, "owner">, string> = {
   scorer: "Scorer",
   spectator: "Spectator",
 };
 
-/**
- * A section of the console. On a phone only the active tab's section shows;
- * from lg up every section is on screen in its column.
- */
+/** A section of the console. Only the open tab's section shows. */
 const Section = ({
   id,
   active,
-  className,
   children,
 }: {
   id: ConsoleTab;
   active: ConsoleTab;
-  className: string;
   children: ReactNode;
 }) => (
   <section
     id={panelId(id)}
     role="tabpanel"
     aria-labelledby={tabId(id)}
-    className={`${id === active ? "" : "hidden"} lg:block ${className}`}
+    className={id === active ? "" : "hidden"}
   >
     {children}
   </section>
@@ -64,6 +62,7 @@ const TournamentConsole = () => {
   const { isGuest } = useAuth();
   const params = useParams();
   const page = useConsole(params.id as string);
+  const { startMatch } = useApp();
 
   if (page.isLoading) {
     return <PageLoadingSpinner />;
@@ -86,13 +85,14 @@ const TournamentConsole = () => {
     tournament.status === "completed"
       ? { href: "/summaries", label: "History" }
       : { href: "/competitions", label: "Tournaments" };
+  const latest = latestResults(page.schedule);
   const notice = page.actionError ?? page.staleNotice;
 
   return (
     <>
       {/*
         The header: the way back for the owner, the name with its status, the
-        facts, and at its foot on a phone the tab strip. A scorer or spectator
+        facts, and at its foot the tabs. A scorer or spectator
         came in by a link and has no list to go back to.
       */}
       <PageHeader
@@ -106,13 +106,15 @@ const TournamentConsole = () => {
             {page.role !== "owner" && <Chip>{ROLE_LABEL[page.role]}</Chip>}
           </>
         }
+        lineFromTablet
         line={
           <>
-            {formatLabel(tournament.format)} • {tournament.entries.length} Teams •{" "}
-            {page.matches.length} Matches
+            {formatLabel(tournament.format)}, {plural(tournament.entries.length, "team")}
             {rotation
-              ? ` • ${tournament.settings.courts} ${capitalize(courtsWord(tournament, tournament.settings.courts))}`
-              : ""}
+              ? `, ${tournament.settings.courts} ${courtsWord(tournament, tournament.settings.courts)}`
+              : page.matches.length > 0
+                ? `, ${plural(page.matches.length, "match", "matches")}`
+                : ""}
           </>
         }
         action={
@@ -130,32 +132,29 @@ const TournamentConsole = () => {
         }
       >
         {winner && (
-          <div className="flex items-center gap-3 pb-3.5">
-            <TeamMark name={winner.name} color={winner.color} size={36} />
-            <div className="min-w-0">
-              <p className="text-caption font-medium text-ink-soft">Winner</p>
-              {/* Two lines before it is cut: on a phone one line holds about 35 letters. */}
-              <p className="line-clamp-2 text-title font-bold leading-snug wrap-break-word">
-                {winner.name}
-              </p>
-            </div>
+          <div className="mt-5 flex items-center gap-4 rounded-card bg-mark px-4 py-3.5 text-ink">
+            <MiniCard color={winner.color} className="w-14" hidden>
+              1st
+            </MiniCard>
+            <p className="min-w-0 text-section font-extrabold wrap-anywhere">{winner.name} won</p>
           </div>
         )}
 
-        {notice && <CardError message={notice} className="mb-3.5" />}
+        {notice && <CardError message={notice} className="mt-4" />}
 
         <ConsoleTabs tabs={page.tabs} active={page.tab} onChange={page.setTab} />
       </PageHeader>
 
-      {/* Columns from lg up; one section at a time below */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <Section id="courts" active={page.tab} className="lg:col-span-5">
+      <div>
+        <Section id="courts" active={page.tab}>
           <CourtsPanel
             tournament={tournament}
             view={page.courts}
             team={page.team}
             access={page.access}
+            results={latest}
             onInstantWin={page.instantWin}
+            onStart={(match) => startMatch(match.id)}
             controls={{
               swapping: page.swapping,
               onSwap: page.swap,
@@ -168,7 +167,6 @@ const TournamentConsole = () => {
         <Section
           id={page.standings.kind === "bracket" ? "bracket" : "standings"}
           active={page.tab}
-          className="lg:col-span-7"
         >
           {page.standings.kind === "bracket" ? (
             <BracketPanel
@@ -182,12 +180,13 @@ const TournamentConsole = () => {
             <StandingsPanel
               tournament={tournament}
               view={page.standings}
+              results={latest}
               team={page.team}
               withdrawn={page.withdrawn}
             />
           )}
         </Section>
-        <Section id="schedule" active={page.tab} className="lg:col-span-4">
+        <Section id="schedule" active={page.tab}>
           <SchedulePanel
             tournament={tournament}
             rows={page.schedule}
@@ -197,10 +196,12 @@ const TournamentConsole = () => {
             onInstantWin={page.offersInstantWin ? page.instantWin : undefined}
           />
         </Section>
-        <Section id="teams" active={page.tab} className="lg:col-span-4">
+        <Section id="teams" active={page.tab}>
+          <div className={cn("grid grid-cols-1 items-start gap-x-6 gap-y-8", latest.length > 0 && "lg:grid-cols-[minmax(0,1fr)_24rem]")}>
           <TeamsPanel
             rows={page.teamRows}
             team={page.team}
+            started={tournament.status !== "draft"}
             canAdd={page.canAddTeams}
             canWithdraw={page.canWithdrawTeams}
             canEditMixed={page.canEditMixedTeams}
@@ -213,8 +214,10 @@ const TournamentConsole = () => {
             onEdit={page.openTeamEdit}
             busy={page.isApplying}
           />
+            <LatestResults results={latest} team={page.team} />
+          </div>
         </Section>
-        <Section id="settings" active={page.tab} className="lg:col-span-4">
+        <Section id="settings" active={page.tab}>
           <SettingsPanel
             tournament={tournament}
             access={page.access}

@@ -1,40 +1,39 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
 import { useHomeLists } from "@/context/useHomeLists";
 import {
   CARD_FOOT_LINK,
-  CARD_ROW,
   Card,
   CardEmpty,
   CardError,
-  Chip,
-  DateTile,
   Icon,
-  NoDateTile,
   PageLoadingSpinner,
+  TournamentPad,
 } from "@/components/shared";
+import { CourtBoard, CourtStrip, FlipCard, MatchScorer, teamPaint } from "@/components/match";
+import { AccountListsCard } from "@/components/rsvpList/AccountListsCard";
 import { PageHeader } from "@/components/shell/PageHeader";
+import { GUEST_AWAY_TEAM, GUEST_HOME_TEAM } from "@/constants/guestTeams";
 import { MatchRow } from "@/components/console/MatchRow";
 import { teamLookup } from "@/components/console/teamRefs";
-import { courtsWord } from "@/lib/console";
 import { shortDate, todayLine } from "@/lib/dates";
-import { formatLabel, isRotationFormat } from "@/lib/formats";
 import { playedIn } from "@/lib/history";
 import {
+  homeTable,
   liveTournaments,
   recentResults,
-  type LiveTournament,
+  type HomeTable,
   type RecentResult,
+  type TableMatch,
 } from "@/lib/home";
-import { deviceZone, timeLabel } from "@/lib/rsvp";
-import { listWording, type HomeListRow } from "@/lib/rsvpList";
+import { padOf, type Pad } from "@/lib/pads";
 import { signInHref } from "@/lib/shell";
+import type { Team } from "@/lib/teamShapes";
 import { plural } from "@/lib/utils";
-import type { RsvpList } from "@/types/game";
 
 /** "7:42 PM" for a result today, "Sep 27" for one before. */
 const whenLabel = (ts: number | undefined) => {
@@ -45,287 +44,300 @@ const whenLabel = (ts: number | undefined) => {
     : shortDate(ts);
 };
 
-/* A row that opens something: its words on the left and one thing on the right. */
-const ROW = `flex items-center gap-3 ${CARD_ROW}`;
-const ROW_TEXT = "flex min-w-0 flex-1 flex-col gap-0.5";
-/* A long name wraps, mid-word if it must, so it never pushes the right side out of the row. */
-const ROW_NAME = "text-title font-semibold leading-snug wrap-anywhere";
-const ROW_FACTS = "text-caption text-ink-soft";
-/* The green line under a row's facts: what is being scored, a notice not yet read. */
-const ROW_FLAG = "mt-0.5 flex items-center gap-1.5 text-caption font-semibold text-action";
+/** A heading written on the table, over a group of cards. */
+const SECTION = "text-section font-extrabold";
 
-/* ---------------------------- Live tournaments ---------------------------- */
+/* -------------------------------- The table ------------------------------- */
 
-const LiveRow = ({ row }: { row: LiveTournament }) => {
-  const { tournament, teams, played, total, inPlay } = row;
-  const { courts } = tournament.settings;
-  const facts = isRotationFormat(tournament.format)
-    ? [`${courts} ${courtsWord(tournament, courts)}`, `${played} played`]
-    : [`${played} of ${total} played`];
-
-  return (
-    <Link href={`/competitions/${tournament.id}`} className={ROW}>
-      <span className={ROW_TEXT}>
-        <span className={ROW_NAME}>{tournament.name}</span>
-        <span className={ROW_FACTS}>
-          {[formatLabel(tournament.format), plural(teams, "team"), ...facts].join(" • ")}
-        </span>
-        {inPlay > 0 && (
-          <span className={ROW_FLAG}>
-            <span className="live-dot" aria-hidden="true" />
-            {inPlay} being scored
+/** The queue of a rotation tournament as numbered tags, first to play on the left. */
+const NextTags = ({ teams, more }: { teams: Team[]; more: number }) => (
+  <section aria-label="Up next">
+    <h2 className={SECTION}>Up next</h2>
+    <ol className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {teams.map((team, i) => (
+        <li
+          key={team.name + i}
+          className="flex min-w-0 items-center gap-2.5 rounded-card border-b-8 border-(--team) bg-surface px-3 pb-1.5 pt-2 text-ink sm:flex-col sm:items-start sm:gap-0.5"
+          style={teamPaint(team.name, team.color)}
+        >
+          <span className="font-numeral text-[2.5rem] font-black leading-none">{i + 1}</span>
+          <span className="line-clamp-2 text-label font-bold leading-tight wrap-break-word">
+            {team.name}
           </span>
-        )}
-      </span>
-      {/* The whole row is the link, so the pill is drawn and is not a control of its own. */}
-      <span className="btn btn-ink shrink-0">Resume</span>
-    </Link>
-  );
-};
-
-const LiveCard = ({
-  rows,
-  drafts,
-  error,
-}: {
-  rows: LiveTournament[];
-  drafts: number;
-  error: string | null;
-}) => (
-  <Card
-    title="Live tournaments"
-    icon="live"
-    meta={rows.length > 0 ? `${rows.length} live` : undefined}
-  >
-    {error ? (
-      <CardError message={error} />
-    ) : rows.length > 0 ? (
-      <ul className="divide-y divide-line">
-        {rows.map((row) => (
-          <li key={row.tournament.id}>
-            <LiveRow row={row} />
-          </li>
-        ))}
-      </ul>
-    ) : drafts > 0 ? (
-      <CardEmpty
-        message={`Nothing is live. ${plural(drafts, "draft")} ${drafts === 1 ? "is" : "are"} ready to start.`}
-        action={
-          <Link href="/competitions" className="btn btn-fill">
-            <Icon id="compete" size={14} />
-            Open tournaments
-          </Link>
-        }
-      />
-    ) : (
-      <CardEmpty
-        message="Nothing is live. Create a tournament and start it to see it here."
-        action={
-          <Link href="/competitions/new" className="btn btn-fill">
-            <Icon id="plus" size={14} />
-            New tournament
-          </Link>
-        }
-      />
+        </li>
+      ))}
+    </ol>
+    {more > 0 && (
+      <p className="mt-2 text-caption text-on-ground-soft">
+        {plural(more, "more team")} waiting
+      </p>
     )}
-  </Card>
+  </section>
 );
 
-/** In place of the live tournaments for a guest, who has none. */
-const GuestCard = () => (
-  <Card title="Your tournaments" icon="compete">
-    <CardEmpty
-      message="Sign in to keep a roster, run tournaments, and see your results here. As a guest you can score a quick match, which is not saved."
-      action={
-        <Link href={signInHref("/")} className="btn btn-ink">
-          <Icon id="login" size={14} />
-          Sign in
-        </Link>
-      }
+/** A match on the table that is not the main one: a scorer of its own once it starts, a strip until then. */
+const SideMatch = ({ item, onStart }: { item: TableMatch; onStart: () => void }) =>
+  item.match.status === "in_progress" ? (
+    <MatchScorer
+      match={item.match}
+      home={item.home}
+      away={item.away}
+      label={item.label}
+      canScore={item.canScore}
+      heightClass="h-44"
     />
-  </Card>
-);
+  ) : (
+    <CourtStrip
+      label={item.label}
+      home={item.home}
+      away={item.away}
+      onStart={item.canScore ? onStart : undefined}
+    />
+  );
 
-/* ---------------------------------- RSVPs --------------------------------- */
-
-type Standing = HomeListRow["standing"];
-
-/** What an RSVP row reads off a list. */
-type Scheduled = Pick<RsvpList, "name" | "scheduledAt" | "scheduledZone" | "takes">;
-
-/** One RSVP of the account's: what it is to, when, and where the account stands. */
-const RsvpRow = ({
-  to,
-  standing,
-  unread,
+/** In place of a match when there is none to score: what to do instead. */
+const NothingOn = ({
+  message,
   href,
-  zone,
+  action,
 }: {
-  to: Scheduled;
-  standing: Standing;
-  unread: boolean;
+  message: string;
   href: string;
-  zone: string;
-}) => {
-  const when =
-    to.scheduledAt === undefined ? null : timeLabel(to.scheduledAt, to.scheduledZone, zone).viewer;
-
-  return (
-    <Link href={href} className={ROW}>
-      {to.scheduledAt === undefined ? (
-        <NoDateTile />
-      ) : (
-        <DateTile at={to.scheduledAt} zone={zone} />
-      )}
-      <span className={ROW_TEXT}>
-        <span className={ROW_NAME}>{to.name}</span>
-        {when && <span className={ROW_FACTS}>{when}</span>}
-        {unread && (
-          <span className={ROW_FLAG}>
-            <Icon id="bell" size={12} />
-            New notice
-          </span>
-        )}
-      </span>
-      {/* The account being in or waiting, or on a by-team list its team. */}
-      <Chip tone={standing.kind === "confirmed" ? "action" : "fill"}>
-        {listWording(to.takes).homeStanding(standing)}
-      </Chip>
-    </Link>
-  );
-};
-
-/**
- * The lists the account is on, soonest first, each opening the list's
- * page. Home leaves the card out when there are none.
- */
-const RsvpsCard = ({ lists }: { lists: HomeListRow[] }) => {
-  const [zone] = useState(deviceZone);
-
-  return (
-    <Card title="Your RSVPs" icon="calendar" meta={plural(lists.length, "list")}>
-      <ul className="divide-y divide-line">
-        {lists.map(({ list, standing, unread, href }) => (
-          <li key={list.id}>
-            <RsvpRow to={list} standing={standing} unread={unread} href={href} zone={zone} />
-          </li>
-        ))}
-      </ul>
-    </Card>
-  );
-};
+  action: string;
+}) => (
+  <section className="scorer grid items-center gap-x-8 gap-y-6 px-5 pb-8 pt-9 sm:grid-cols-2">
+    {/* The scorer at rest: two cards still on nought. */}
+    <div className="grid grid-cols-2 gap-3" aria-hidden="true">
+      <FlipCard name="Home" color={GUEST_HOME_TEAM.color} score={0} className="h-44" />
+      <FlipCard name="Away" color={GUEST_AWAY_TEAM.color} score={0} className="h-44" />
+    </div>
+    <div className="flex flex-col items-start gap-4">
+      <p className="max-w-md text-section font-bold leading-snug">{message}</p>
+      <Link href={href} className="btn btn-action">
+        {action}
+      </Link>
+    </div>
+  </section>
+);
 
 /* ----------------------------- Recent results ----------------------------- */
 
-const ResultRow = ({ result }: { result: RecentResult }) => (
-  <MatchRow
-    match={result.match}
-    team={teamLookup([result.home, result.away])}
-    label={`${playedIn(result)} • ${whenLabel(result.match.completedAt)}`}
-    href={result.href}
-  />
-);
-
 const ResultsCard = ({ results, error }: { results: RecentResult[]; error: string | null }) => (
-  <Card title="Recent results" icon="history">
+  <Card title="Latest results" className="h-auto">
     {error ? (
       <CardError message={error} />
     ) : results.length > 0 ? (
       <ul className="divide-y divide-line">
         {results.map((result) => (
           <li key={result.match.id}>
-            <ResultRow result={result} />
+            <MatchRow
+              match={result.match}
+              team={teamLookup([result.home, result.away])}
+              label={`${playedIn(result)}, ${whenLabel(result.match.completedAt)}`}
+              href={result.href}
+            />
           </li>
         ))}
       </ul>
     ) : (
-      <CardEmpty message="No results yet. Completed matches from your tournaments and quick matches show here." />
+      <CardEmpty message="No results yet. Finished matches show here." />
     )}
-    <Link
-      href="/summaries"
-      className={CARD_FOOT_LINK}
-    >
-      Every result in History
-      <Icon id="chevron-right" size={14} />
-    </Link>
+    {results.length > 0 && (
+      <Link href="/summaries" className={CARD_FOOT_LINK}>
+        All results
+      </Link>
+    )}
   </Card>
 );
 
-/* ---------------------------------- Tools --------------------------------- */
+const Pads = ({ title, pads }: { title: string; pads: Pad[] }) => (
+  <section aria-label={title}>
+    <h2 className={SECTION}>{title}</h2>
+    <ul className="mt-6 grid gap-x-6 gap-y-8">
+      {pads.map((pad) => (
+        <li key={pad.id}>
+          <TournamentPad pad={pad} />
+        </li>
+      ))}
+    </ul>
+  </section>
+);
 
-const ToolsCard = () => (
-  <Card title="Tools" icon="tools">
-    <Link href="/tools" className={ROW}>
-      <span className={ROW_TEXT}>
-        <span className={ROW_NAME}>Volleyball rotations</span>
-        <span className={ROW_FACTS}>Design rotations and keep your formations.</span>
-      </span>
-      <Icon id="chevron-right" size={14} className="shrink-0 text-ink-soft" />
-    </Link>
-  </Card>
+const ToolsLink = () => (
+  <Link
+    href="/tools"
+    className="flex min-h-11 items-center gap-2 self-start font-bold underline decoration-2 underline-offset-4 hover:decoration-mark"
+  >
+    <Icon id="court" size={18} />
+    Volleyball rotations
+  </Link>
 );
 
 /* ---------------------------------- Page ---------------------------------- */
 
 /**
- * Home: what is live and the next tap. Each live tournament resumes in its
- * console, quick match is one tap, the latest results open where they were
- * played, and the tools are a row away. Every row is a real tournament or
- * match; nothing here is projected.
+ * What Home opens on. A match being played stands first, under the name of
+ * its tournament, ready to tap. Then come its other courts and its queue.
+ * With nothing being played, the next match stands on nought, ready to start.
+ */
+const Table = ({ table, onStart }: { table: HomeTable; onStart: (id: string) => void }) => {
+  const { main, others, queue } = table;
+  return main.match.status === "in_progress" ? (
+    <MatchScorer
+      match={main.match}
+      home={main.home}
+      away={main.away}
+      label={main.label}
+      canScore={main.canScore}
+      heightClass="h-52 sm:h-72 lg:h-[min(46vh,27rem)]"
+    />
+  ) : (
+    <div className="flex flex-col gap-8">
+      <CourtBoard
+        label={main.label}
+        home={main.home}
+        away={main.away}
+        onStart={main.canScore ? () => onStart(main.match.id) : undefined}
+      />
+      {(queue.length > 0 ? others : []).map((item) => (
+        <CourtStrip
+          key={item.match.id}
+          label={item.label}
+          home={item.home}
+          away={item.away}
+          onStart={item.canScore ? () => onStart(item.match.id) : undefined}
+        />
+      ))}
+    </div>
+  );
+};
+
+/**
+ * Home: the match being played, ready to score without opening anything.
+ * Beside it are the tournament's other courts, who is next, and the lists
+ * the account is on, and under it the other live tournaments and the latest
+ * results. Everything here is a real tournament or match.
  */
 export default function HomePage() {
   const { user, isGuest, isLoading } = useAuth();
-  const { roster, tournaments, matches, isRosterLoading, isTournamentsLoading, tournamentsError } =
-    useApp();
+  const {
+    roster,
+    tournaments,
+    matches,
+    isRosterLoading,
+    isTournamentsLoading,
+    tournamentsError,
+    startMatch,
+  } = useApp();
   // Only a real account has RSVPs; a guest and a scorer link's silent
   // identity have no user, so they read nothing and see no card.
-  const listRows = useHomeLists(user?.uid ?? null);
+  const uid = user?.uid ?? null;
+  const listRows = useHomeLists(uid);
 
-  const live = useMemo(
-    () => liveTournaments(tournaments, matches),
-    [tournaments, matches],
+  const live = useMemo(() => liveTournaments(tournaments, matches), [tournaments, matches]);
+  const table = useMemo(
+    () => homeTable(live.map((row) => row.tournament), matches, roster, uid),
+    [live, matches, roster, uid],
   );
   const results = useMemo(
     () => recentResults(tournaments, matches, roster),
     [tournaments, matches, roster],
   );
-  const drafts = tournaments.filter((t) => t.status === "draft").length;
 
   if (isLoading || (!isGuest && (isRosterLoading || isTournamentsLoading))) {
     return <PageLoadingSpinner />;
   }
 
-  const today = todayLine();
+  const alsoLive = live
+    .filter((row) => row.tournament.id !== table?.tournament?.id)
+    .map((row) => padOf(row.tournament, matches, roster));
+  const drafts = tournaments.filter((t) => t.status === "draft").length;
+
+  if (isGuest) {
+    return (
+      <>
+        <PageHeader title="Score a match" line="Two teams, no account, one tap a point." />
+        <div className="grid items-start gap-x-8 gap-y-9 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <NothingOn
+            message="Flip the score as you play. A guest match is not saved."
+            href="/match/guest"
+            action="Start a quick match"
+          />
+          <div className="flex flex-col gap-6">
+            <Card title="Run a tournament" className="h-auto">
+              <div className="flex flex-col items-start gap-4 p-4">
+                <p>Sign in to keep your teams, run tournaments, and see every result.</p>
+                <Link href={signInHref("/")} className="btn btn-fill">
+                  Sign in
+                </Link>
+              </div>
+            </Card>
+            <ToolsLink />
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  // The scorer is the thing to tap while a match is on, so quick match steps back to a white button.
+  const quickMatch = (
+    <Link href="/quick-match" className={`btn min-h-12 ${table ? "btn-fill" : "btn-action"}`}>
+      Start a quick match
+    </Link>
+  );
 
   return (
     <>
       <PageHeader
-        title="Home"
-        line={today}
-        action={
-          /* A guest has nothing to pick, so the match starts at once. */
-          <Link href={isGuest ? "/match/guest" : "/quick-match"} className="btn btn-action">
-            <Icon id="quick" size={18} />
-            Quick match
-          </Link>
+        title={
+          table?.tournament ? (
+            <Link href={`/competitions/${table.tournament.id}`} className="hover:underline">
+              {table.tournament.name}
+            </Link>
+          ) : table ? (
+            "Quick match"
+          ) : (
+            todayLine()
+          )
         }
+        line={table ? todayLine() : undefined}
+        action={<div className="max-sm:hidden">{quickMatch}</div>}
       />
 
-      {/* Start-aligned so each card is as tall as its rows, not its column. */}
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
-        {/* The RSVPs sit under the live tournaments, which on a phone,
-            where the columns stack, is also above the recent results. */}
-        <div className="flex min-w-0 flex-col gap-4 lg:col-span-7">
-          {isGuest ? (
-            <GuestCard />
-          ) : (
-            <LiveCard rows={live} drafts={drafts} error={tournamentsError} />
+      {tournamentsError && <CardError message={tournamentsError} className="mb-6" />}
+
+      <div className="grid grid-cols-1 items-start gap-x-8 gap-y-9 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        {table ? (
+          <Table table={table} onStart={startMatch} />
+        ) : (
+          <NothingOn
+            message={
+              drafts > 0
+                ? `Nothing is being played. ${drafts === 1 ? "A draft is" : `${drafts} drafts are`} ready to start.`
+                : "Nothing is being played. Set up a tournament, or start a quick match."
+            }
+            href={drafts > 0 ? "/competitions" : "/competitions/new"}
+            action={drafts > 0 ? "Open tournaments" : "New tournament"}
+          />
+        )}
+
+        <div className="flex min-w-0 flex-col gap-8">
+          {table &&
+            table.main.match.status === "in_progress" &&
+            table.others.map((item) => (
+              <SideMatch key={item.match.id} item={item} onStart={() => startMatch(item.match.id)} />
+            ))}
+          {table && table.queue.length > 0 && (
+            <NextTags teams={table.queue.slice(0, 4)} more={table.queue.length - 4} />
           )}
-          {!isGuest && listRows.length > 0 && <RsvpsCard lists={listRows} />}
+          <div className="flex flex-col sm:hidden">{quickMatch}</div>
+          {listRows.length > 0 && <AccountListsCard title="Your RSVPs" lists={listRows} />}
         </div>
-        <div className="flex min-w-0 flex-col gap-4 lg:col-span-5">
-          {!isGuest && <ResultsCard results={results} error={tournamentsError} />}
-          <ToolsCard />
+
+        {alsoLive.length > 0 && <Pads title={table ? "Also live" : "Live"} pads={alsoLive} />}
+        <div className="flex min-w-0 flex-col gap-8">
+          <ResultsCard results={results} error={tournamentsError} />
+          <ToolsLink />
         </div>
       </div>
     </>

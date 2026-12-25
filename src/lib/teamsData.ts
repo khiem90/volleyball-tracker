@@ -1,23 +1,7 @@
 import type { Match, PersistentTeam, Tournament } from "@/types/game";
-import { shortDate, todayLine } from "./dates";
-import type {
-  FormRow,
-  ReadinessRow,
-  ScheduleItem,
-  Team,
-  TeamRow,
-  TeamsData,
-} from "./teamShapes";
-import {
-  buildTeamTallies,
-  emptyTally,
-  readinessPercent,
-  readinessStatus,
-  recentForm,
-} from "./teamStats";
-
-const shortDay = (ts?: number) =>
-  ts ? new Date(ts).toLocaleDateString("en-US", { weekday: "short" }) : "";
+import { shortDate } from "./dates";
+import type { Team, TeamRow, TeamsData } from "./teamShapes";
+import { buildTeamTallies, emptyTally, recentForm } from "./teamStats";
 
 const shortTime = (ts?: number) =>
   ts
@@ -26,16 +10,13 @@ const shortTime = (ts?: number) =>
 
 /**
  * Everything the Teams tab shows, built from the account's tournaments,
- * matches, and roster: the directory's rows, the totals, each team's
- * readiness, the fixtures still to play, and recent form.
+ * matches, and roster: a row per team, and the totals for the page's header.
  */
 export const buildTeamsData = (
   tournaments: Tournament[],
   matches: Match[],
   roster: PersistentTeam[]
 ): TeamsData => {
-  const dateLine = todayLine({ year: true });
-
   // A team is drawn from its name and its color. One with no stored color
   // leaves the color out, and its mark picks one from the name.
   const teamRefs = new Map<string, Team>(
@@ -47,7 +28,7 @@ export const buildTeamsData = (
   const refFor = (teamId: string): Team => teamRefs.get(teamId) ?? { name: "Unknown" };
 
   const tournamentName = (tournamentId: string | null) =>
-    tournaments.find((t) => t.id === tournamentId)?.name ?? "Quick Match";
+    tournaments.find((t) => t.id === tournamentId)?.name ?? "Quick match";
 
   const completed = matches
     .filter((m) => m.status === "completed")
@@ -102,53 +83,9 @@ export const buildTeamsData = (
     })
     .sort((a, b) => b.won - a.won || a.lost - b.lost || a.team.name.localeCompare(b.team.name));
 
-  const totalWins = [...tallies.values()].reduce((sum, t) => sum + t.won, 0);
-
-  const snapshot = [
-    { label: "Wins", value: String(totalWins) },
-    { label: "Teams", value: String(roster.length) },
-    { label: "Matches", value: String(matches.length) },
-  ];
-
-  const readiness: ReadinessRow[] = rows.map((row) => {
-    const percent = readinessPercent(tallies.get(row.id));
-    return {
-      team: row.team,
-      percent,
-      form: row.form,
-      status: readinessStatus(percent),
-    };
-  });
-
-  const fixtures: ScheduleItem[] = upcoming.slice(0, 5).map((match) => ({
-    day: shortDay(match.createdAt),
-    date: shortDate(match.createdAt),
-    time: shortTime(match.createdAt),
-    home: refFor(match.homeTeamId),
-    away: refFor(match.awayTeamId),
-    venue: tournamentName(match.tournamentId),
-  }));
-
-  const recentFormRows: FormRow[] = rows
-    .filter((row) => row.form.length > 0)
-    .slice(0, 6)
-    .map((row) => {
-      const wins = row.form.filter((result) => result === "W").length;
-      return {
-        team: row.team,
-        form: row.form,
-        record: `${wins}–${row.form.length - wins}`,
-      };
-    });
-
   return {
-    dateLine,
     matchesCompleted: completed.length,
     teamCount: roster.length,
     rows,
-    snapshot,
-    readiness,
-    fixtures,
-    recentForm: recentFormRows,
   };
 };

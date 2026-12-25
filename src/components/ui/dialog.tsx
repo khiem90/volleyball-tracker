@@ -26,8 +26,8 @@ import { Icon } from "@/components/shared/Icon"
  *     </DialogFooter>
  *   </DialogContent>
  *
- * The main action is the black pill, never the green one. The footer's
- * buttons are one height, and green stays the screen's own next step.
+ * The main action is the yellow button, as it is on a screen, and the
+ * footer's buttons are one height.
  */
 
 function Dialog({

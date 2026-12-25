@@ -19,12 +19,12 @@ export default function NewRsvpListPage() {
     <>
       <PageHeader
         back={{ href: "/rsvp", label: "RSVP lists" }}
-        title="New List"
+        title="New list"
         line="No tournament needed yet. Set the times now, or leave the link off and come back."
       />
 
-      <div className="flex max-w-3xl flex-col gap-4">
-        <Card title="The list" icon="calendar">
+      <div className="flex max-w-3xl flex-col gap-8">
+        <Card title="The list">
           <ListSetupFields
             setup={page.setup}
             problems={page.problems}

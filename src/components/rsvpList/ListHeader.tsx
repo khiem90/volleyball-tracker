@@ -6,19 +6,24 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { deviceZone, type TimeLabel } from "@/lib/rsvp";
 import type { RsvpList } from "@/types/game";
 import type { ListRsvpView } from "./useListRsvpView";
-import { LABEL } from "@/components/shared/classes";
 
-const Fact = ({ label, value }: { label: string; value: string }) => (
-  <div className="flex flex-col gap-0.5">
-    <dt className={LABEL}>{label}</dt>
-    <dd className="text-body font-semibold tabular-nums">{value}</dd>
-  </div>
-);
+/** The capacity as a row of pips, one a spot, filled for each one taken. Past forty it would be a blur, so it is left out. */
+const Pips = ({ taken, capacity }: { taken: number; capacity: number }) =>
+  capacity > 40 ? null : (
+    <div aria-hidden="true" className="flex flex-wrap gap-1">
+      {Array.from({ length: capacity }, (_, i) => (
+        <span
+          key={i}
+          className={`h-5 w-3.5 rounded-chip ${i < taken ? "bg-surface" : "bg-ground-deep"}`}
+        />
+      ))}
+    </div>
+  );
 
 /**
  * What a list's page opens with: the list's name, a date tile with the
- * scheduled time beside it, and the capacity in people or in teams with
- * how many are in and waiting. The two counts wait for the RSVPs.
+ * scheduled time beside it, and how many are in out of the capacity, in
+ * people or in teams, over a pip a spot. The counts wait for the RSVPs.
  *
  * The owner gets the way back to their lists. Someone who only holds the
  * link has no list of their own to go back to, so they get none.
@@ -44,26 +49,34 @@ export const ListHeader = ({
       back={isOwner ? { href: "/rsvp", label: "RSVP lists" } : undefined}
       title={list.name}
     >
-      <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pb-3.5 lg:pb-5">
-        <div className="flex min-w-0 items-center gap-3">
+      <div className="mt-4 flex flex-wrap items-center gap-x-10 gap-y-5">
+        <div className="flex min-w-0 items-center gap-3.5">
           {at === null ? <NoDateTile /> : <DateTile at={at} zone={zone} />}
           {when ? (
             <p className="flex min-w-0 flex-col gap-0.5">
-              <span className="text-title font-semibold">{when.viewer}</span>
+              <span className="text-title font-bold">{when.viewer}</span>
               {when.owner && (
-                <span className="text-caption text-ink-soft">{when.owner} where it was set</span>
+                <span className="text-caption text-on-ground-soft">{when.owner} where it was set</span>
               )}
             </p>
           ) : (
-            <p className="text-label text-ink-soft">No scheduled time yet.</p>
+            <p className="text-on-ground-soft">No scheduled time yet.</p>
           )}
         </div>
 
-        <dl className="flex gap-6">
-          <Fact label="Capacity" value={wording.count(list.capacity)} />
-          <Fact label="In" value={split ? String(split.confirmed.length) : "..."} />
-          <Fact label="Waiting" value={split ? String(split.waitlisted.length) : "..."} />
-        </dl>
+        <div className="flex flex-col gap-2">
+          <p className="text-title font-bold tabular-nums">
+            {split
+              ? `${split.confirmed.length} in, room for ${wording.count(list.capacity)}`
+              : `Room for ${wording.count(list.capacity)}`}
+            {split && split.waitlisted.length > 0 && (
+              <span className="font-medium text-on-ground-soft">
+                , {split.waitlisted.length} waiting
+              </span>
+            )}
+          </p>
+          <Pips taken={split?.confirmed.length ?? 0} capacity={list.capacity} />
+        </div>
       </div>
     </PageHeader>
   );

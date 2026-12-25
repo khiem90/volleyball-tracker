@@ -4,9 +4,9 @@ import { Slot } from "@radix-ui/react-slot"
 import { cn } from "@/lib/utils"
 
 /*
- * A small grey pill with ink text, drawn by the chip class. It marks a row
+ * A small grey chip with ink text, drawn by the chip class. It marks a row
  * with a word, such as "Held" or "You". For a status, use Chip from
- * components/shared, which also has the green tone and the live dot.
+ * components/shared, which also has the teal tone and the live dot.
  */
 const badgeClass =
   "chip w-fit justify-center overflow-hidden [&>svg]:pointer-events-none [&>svg]:size-3"

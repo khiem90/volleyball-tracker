@@ -29,9 +29,9 @@ describe("the installed app's colors", () => {
     expect(manifest.background_color).toBe(token("ground"));
   });
 
-  /* The bar above the installed app takes the theme color, and the header under it is a surface. */
-  it("colors the bar above the app as a surface", () => {
-    expect(manifest.theme_color).toBe(token("surface"));
+  /* The bar above the installed app takes the theme color, and the page under it is the ground. */
+  it("colors the bar above the app as the ground", () => {
+    expect(manifest.theme_color).toBe(token("ground"));
   });
 
   /* A browser tab reads the page's own tag, so the two must say the same color. */
@@ -72,13 +72,13 @@ describe("the home-screen icons", () => {
     expect(`${width}x${height}`).toBe(sizes);
   });
 
-  /* A launcher shows a plain icon whole, so the crest sits on the same white as the header. */
-  it.each(iconsFor("any"))("$src has the crest on a surface", async ({ src }) => {
-    expect(await cornerOf(src)).toBe(token("surface"));
+  /* A launcher shows a plain icon whole, so the crest sits on the table as it does in the app. */
+  it.each(iconsFor("any"))("$src has the crest on the ground", async ({ src }) => {
+    expect(await cornerOf(src)).toBe(token("ground"));
   });
 
-  /* A launcher cuts a maskable icon to its own shape, so the green has to reach every edge. */
-  it.each(iconsFor("maskable"))("$src is the action color to its edges", async ({ src }) => {
-    expect(await cornerOf(src)).toBe(token("action"));
+  /* A launcher cuts a maskable icon to its own shape, so the ground has to reach every edge. */
+  it.each(iconsFor("maskable"))("$src is the ground color to its edges", async ({ src }) => {
+    expect(await cornerOf(src)).toBe(token("ground"));
   });
 });

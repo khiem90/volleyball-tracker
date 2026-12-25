@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useTeamsPage } from "@/hooks/useTeamsPage";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
-import { AddTeamsForm, CardError, Chip, Icon, PageLoadingSpinner } from "@/components/shared";
+import { AddTeamsForm, Card, CardEmpty, CardError, Icon, PageLoadingSpinner } from "@/components/shared";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { TeamForm } from "@/components/dialogs/team-form";
 import {
@@ -12,15 +12,7 @@ import {
   type KeptTeamRow,
 } from "@/components/dialogs/delete-teams";
 import { useTeamsData } from "@/hooks/useTeamsData";
-import {
-  ClubSnapshotPanel,
-  RecentFormPanel,
-  TeamDirectoryPanel,
-  TeamProfilePanel,
-  TeamReadinessPanel,
-  TeamSelectionBar,
-  UpcomingFixturesPanel,
-} from "@/components/teams/teamPanels";
+import { TeamDialog, TeamSelectionBar, WinCards } from "@/components/teams/teamPanels";
 import type { KeptTeam } from "@/lib/entries";
 import { isOffline } from "@/lib/firestoreData";
 import type { DeletedTeams } from "@/lib/roster";
@@ -65,8 +57,12 @@ export default function TeamsPage() {
     handleFormSubmit,
   } = useTeamsPage();
 
+  // Whether the form that adds teams is open. With no teams yet it always is.
+  const [adding, setAdding] = useState(false);
   const [search, setSearch] = useState("");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // The team whose dialog is open. It keeps its team while it animates closed.
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [teamOpen, setTeamOpen] = useState(false);
   const [revealId, setRevealId] = useState<string | null>(null);
 
   // Select mode and the delete that follows it. `pending` is the delete
@@ -90,13 +86,8 @@ export default function TeamsPage() {
     [data.rows, search]
   );
 
-  // Selection is derived: the user's pick while it exists, else the top row.
-  const effectiveId =
-    selectedId && data.rows.some((row) => row.id === selectedId)
-      ? selectedId
-      : data.rows[0]?.id ?? null;
-  const selectedRow = data.rows.find((row) => row.id === effectiveId) ?? null;
-  const selectedTeam = teams.find((team) => team.id === effectiveId) ?? null;
+  const openRow = data.rows.find((row) => row.id === openId) ?? null;
+  const openTeam = teams.find((team) => team.id === openId) ?? null;
 
   const nameOf = useCallback(
     (id: string) => teams.find((team) => team.id === id)?.name ?? "a team",
@@ -120,14 +111,13 @@ export default function TeamsPage() {
   const allShownChecked =
     filteredRows.length > 0 && filteredRows.every((row) => checked.has(row.id));
 
-  // The last team added becomes the selection, and the filter is cleared so
-  // its row cannot be hidden.
+  // The page scrolls to the last team added, and the filter is cleared so its
+  // card cannot be hidden.
   const handleAddTeams = useCallback(
     (text: string) => {
       const outcome = addTeamsFromText(text);
       const last = outcome.added.at(-1);
       if (last) {
-        setSelectedId(last.id);
         setRevealId(last.id);
         setSearch("");
       }
@@ -210,87 +200,110 @@ export default function TeamsPage() {
 
   return (
     <>
-      {/*
-        The page has no main action. A team is added in the directory card's
-        own strip. The page and that card are both titled Team Directory, as
-        they were before the redesign.
-      */}
       <PageHeader
-        title="Team Directory"
-        status={<Chip className="tabular-nums">{plural(data.teamCount, "team")}</Chip>}
-        line={
-          <span suppressHydrationWarning>
-            {data.dateLine} • {data.matchesCompleted} matches completed
-          </span>
+        title="Teams"
+        line={`${plural(data.teamCount, "team")}, ${plural(data.matchesCompleted, "match", "matches")} played`}
+        action={
+          data.teamCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setAdding((open) => !open)}
+              className={`btn ${adding ? "btn-fill" : "btn-action"}`}
+              aria-expanded={adding}
+              aria-controls="add-teams"
+            >
+              {adding ? "Done adding" : "Add teams"}
+            </button>
+          )
         }
       />
 
       {rosterError && <CardError message={rosterError} className="mb-4" />}
 
       {deleteNotice && (
-        <p role="status" className="mb-4 text-label font-medium text-ink-soft">
+        <p role="status" className="mb-4 font-bold">
           {deleteNotice}
         </p>
       )}
 
-      {/* Panel grid */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-12">
-        <div className="min-w-0 md:col-span-2 xl:col-span-7">
-          <TeamDirectoryPanel
-            rows={filteredRows}
-            totalTeams={data.teamCount}
-            selectedId={effectiveId}
-            revealId={revealId}
-            onSelect={setSelectedId}
-            search={search}
-            onSearchChange={setSearch}
-            headerAction={
-              <button
-                type="button"
-                onClick={toggleSelectMode}
-                className="btn btn-fill"
-                aria-pressed={selectMode}
-              >
-                <Icon id="check" size={14} />
-                {selectMode ? "Done" : "Select"}
-              </button>
-            }
-            strip={
-              selectMode ? (
-                <TeamSelectionBar
-                  count={checkedIds.length}
-                  shown={filteredRows.length}
-                  allChecked={allShownChecked}
-                  onSetAll={setShownChecked}
-                  onDelete={() => requestDelete(checkedIds)}
-                />
-              ) : (
-                <AddTeamsForm onAdd={handleAddTeams} />
-              )
-            }
-            selection={selectMode ? { checked, onToggle: toggleChecked } : undefined}
+      {(adding || data.teamCount === 0) && (
+        <div id="add-teams" className="mb-6">
+          <Card className="h-auto *:border-b-0">
+            <AddTeamsForm onAdd={handleAddTeams} />
+          </Card>
+        </div>
+      )}
+      {data.teamCount > 0 && (
+        <div className="flex max-w-xl gap-2.5">
+          <label className="field-search min-w-0 flex-1 text-ink">
+            <Icon id="search" size={18} className="shrink-0" />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Find a team"
+              aria-label="Find a team by name"
+              className="flex-1"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={toggleSelectMode}
+            className="btn btn-fill"
+            aria-pressed={selectMode}
+          >
+            {selectMode ? "Done" : "Select"}
+          </button>
+        </div>
+      )}
+      {selectMode && (
+        <Card className="mt-4 h-auto">
+          <TeamSelectionBar
+            count={checkedIds.length}
+            shown={filteredRows.length}
+            allChecked={allShownChecked}
+            onSetAll={setShownChecked}
+            onDelete={() => requestDelete(checkedIds)}
           />
-        </div>
-        <div className="flex min-w-0 flex-col gap-4 md:col-span-2 xl:col-span-5">
-          <ClubSnapshotPanel stats={data.snapshot} />
-          <div className="flex-1">
-            <TeamReadinessPanel rows={data.readiness} />
-          </div>
-        </div>
-        <div className="min-w-0 md:col-span-2 xl:col-span-5">
-          <TeamProfilePanel
-            row={selectedRow}
-            onEdit={() => selectedTeam && handleEditTeam(selectedTeam)}
-            onDelete={() => selectedTeam && requestDelete([selectedTeam.id])}
-          />
-        </div>
-        <div className="min-w-0 xl:col-span-4">
-          <UpcomingFixturesPanel items={data.fixtures} />
-        </div>
-        <div className="min-w-0 xl:col-span-3">
-          <RecentFormPanel rows={data.recentForm} />
-        </div>
+        </Card>
+      )}
+
+      <div className="mt-9">
+        {data.teamCount === 0 ? (
+          <Card className="h-auto">
+            <CardEmpty message="No teams yet. Type a name above and press Enter, or paste a list." />
+          </Card>
+        ) : filteredRows.length === 0 ? (
+          <p className="font-bold">No team is called “{search}”.</p>
+        ) : (
+          <>
+            <h2 className="mb-6 text-section font-extrabold">Matches won</h2>
+            <WinCards
+              rows={filteredRows}
+              revealId={revealId}
+              onOpen={(id) => {
+                setOpenId(id);
+                setTeamOpen(true);
+              }}
+              selection={selectMode ? { checked, onToggle: toggleChecked } : undefined}
+            />
+          </>
+        )}
       </div>
+
+      <TeamDialog
+        row={openRow}
+        open={teamOpen && openRow !== null}
+        onOpenChange={setTeamOpen}
+        onEdit={() => {
+          setTeamOpen(false);
+          if (openTeam) handleEditTeam(openTeam);
+        }}
+        onDelete={() => {
+          setTeamOpen(false);
+          if (openTeam) requestDelete([openTeam.id]);
+        }}
+      />
 
       {/* Edit team modal */}
       <TeamForm

@@ -17,7 +17,7 @@ export const TEAM_CELL = "w-full max-w-0 min-w-26";
  */
 export const TeamLabel = ({ team, children }: { team: Team; children?: ReactNode }) => (
   <span className="flex min-w-0 items-center gap-2.5 whitespace-normal">
-    <TeamMark name={team.name} color={team.color} size={22} />
+    <TeamMark name={team.name} color={team.color} size={28} />
     <span className="flex min-w-0 flex-col gap-0.5">
       <span className="line-clamp-2 font-semibold leading-tight wrap-break-word">{team.name}</span>
       {children}

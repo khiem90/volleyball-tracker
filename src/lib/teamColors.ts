@@ -25,7 +25,7 @@ export const TEAM_COLORS = [
 export type LetterColor = "ink" | "white";
 
 /** The value of the ink token in src/app/globals.css. A test holds the two together. */
-export const INK = "#15181b";
+export const INK = "#141a1a";
 const WHITE = "#ffffff";
 
 /**
@@ -35,6 +35,34 @@ const WHITE = "#ffffff";
  */
 export const letterColor = (color: string): LetterColor =>
   contrastRatio(color, INK) >= contrastRatio(color, WHITE) ? "ink" : "white";
+
+/**
+ * A team's color as it is printed under words. A few mid colors, such as the
+ * palette's purple, reach 4.5 to 1 with neither ink nor white, so they are
+ * deepened a step at a time until white does. The rest stay as they are, and
+ * so does a color that is not written as "#rrggbb".
+ */
+export const printedColor = (color: string): string => {
+  if (!/^#[0-9a-f]{6}$/i.test(color)) return color;
+  let shade = color;
+  while (contrastRatio(shade, INK) < 4.5 && contrastRatio(shade, WHITE) < 4.5) {
+    const channels = [1, 3, 5].map((at) => Math.floor(parseInt(shade.slice(at, at + 2), 16) * 0.96));
+    shade = `#${channels.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
+  }
+  return shade;
+};
+
+/**
+ * The two letters on a team's mark: the first of its first two words, or the
+ * first two of a name with one word. Two, because a roster has several teams
+ * under one letter. A name with no letter to show gets "?".
+ */
+export const monogram = (name: string): string => {
+  const words = name.trim().split(/\s+/);
+  const letters =
+    words.length > 1 ? words.slice(0, 2).map((word) => Array.from(word)[0]) : Array.from(words[0]).slice(0, 2);
+  return letters.join("").toUpperCase() || "?";
+};
 
 /**
  * The color to draw a team in when it has none of its own: a palette color

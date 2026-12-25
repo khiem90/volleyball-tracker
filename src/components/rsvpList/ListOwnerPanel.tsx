@@ -62,7 +62,7 @@ export const ListOwnerPanel = ({
   const { deletion } = controls;
 
   return (
-    <Card title="Manage" icon="clipboard">
+    <Card title="Manage">
       {controls.error && <CardError message={controls.error} className="mx-4 mt-4" />}
 
       <div className="flex flex-col divide-y divide-line">
@@ -82,7 +82,7 @@ export const ListOwnerPanel = ({
 
         {controls.importHref && (
           <ActionRow note="Opens a new tournament with this list chosen. Import takes the confirmed RSVPs, leaves the waitlist out, and asks to close the list first if it is still open.">
-            <Link href={controls.importHref} className="btn btn-ink">
+            <Link href={controls.importHref} className="btn btn-fill">
               <Icon id="compete" size={14} />
               Create tournament
             </Link>

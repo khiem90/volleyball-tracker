@@ -33,7 +33,7 @@ export const Brand = ({
         priority
         className="shrink-0"
       />
-      <span className={`truncate font-extrabold leading-none tracking-[-0.01em] text-ink ${name}`}>
+      <span className={`truncate font-extrabold leading-none tracking-[-0.01em] ${name}`}>
         Tournament Tracker
       </span>
     </span>

@@ -1,5 +1,5 @@
 import type { Match } from "@/types/game";
-import type { FormResult, ReadinessStatus } from "./teamShapes";
+import type { FormResult } from "./teamShapes";
 
 // Per-team aggregates derived from completed matches. Shared by the overview
 // dashboard and the team directory so both report identical numbers.
@@ -73,25 +73,3 @@ export const buildTeamTallies = (
 /** Last five results, oldest-to-newest for left-to-right display. */
 export const recentForm = (tally?: TeamTally): FormResult[] =>
   (tally?.results.slice(0, 5) ?? []).reverse();
-
-/** Blend of overall win rate and recent form, as a 0-100 readiness score. */
-export const readinessPercent = (tally?: TeamTally): number => {
-  const winRate = tally && tally.played > 0 ? tally.won / tally.played : 0;
-  const recent = tally?.results.slice(0, 5) ?? [];
-  const recentRate =
-    recent.length > 0
-      ? recent.filter((result) => result === "W").length / recent.length
-      : 0;
-  return Math.round((winRate * 0.5 + recentRate * 0.5) * 100);
-};
-
-export const readinessStatus = (percent: number): ReadinessStatus =>
-  percent >= 85 ? "READY" : percent >= 65 ? "GOOD" : "NEEDS ATTN";
-
-/**
- * The color of a readiness reading, as a role token for an inline style.
- * Ready is the action green. Anything lower is the soft ink, because red is
- * for destructive actions and a team short of ready is not one.
- */
-export const readinessColor = (percent: number): string =>
-  percent >= 85 ? "var(--action)" : "var(--ink-soft)";

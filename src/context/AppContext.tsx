@@ -11,9 +11,11 @@ import {
 } from "react";
 import type { Unsubscribe } from "firebase/firestore";
 import type { Match, PersistentTeam, Tournament } from "@/types/game";
+import { isRotationFormat } from "@/lib/formats";
 import { useAuth } from "./AuthContext";
 import { db } from "@/lib/firebase";
 import type { EngineCommand } from "@/lib/engine";
+import { resultNews, type ResultNews } from "@/lib/resultNews";
 import {
   buildRosterTeam,
   deleteRosterTeams,
@@ -74,6 +76,17 @@ export interface MatchResult {
 export interface CompleteMatchOutcome {
   /** False when a best-of series moved to its next game instead of ending. */
   completed: boolean;
+  /**
+   * Set when the result can be undone from its court: a rotation
+   * tournament that is still live. `done` settles with the server's answer.
+   */
+  undo?: {
+    tournamentId: string;
+    winnerId: string;
+    winnerName: string;
+    news: ResultNews;
+    done: Promise<unknown>;
+  };
 }
 
 /**
@@ -630,9 +643,22 @@ export const AppProvider = ({ children }: AppProviderProps) => {
         (w) => w.kind === "update" && w.matchId === matchId
       );
       const completed = own?.kind === "update" && own.changes.status === "completed";
-      return { completed };
+      const { tournament } = applied.outcome;
+      if (!completed || tournament.status !== "live" || !isRotationFormat(tournament.format)) {
+        return { completed };
+      }
+      const winnerId = result.homeScore > result.awayScore ? match.homeTeamId : match.awayTeamId;
+      const winnerName =
+        tournament.entries.find((entry) => entry.teamId === winnerId)?.name ?? "The winner";
+      const news = resultNews(
+        tournamentsById.get(tournamentId) ?? tournament,
+        tournament,
+        match.court,
+        winnerId,
+      );
+      return { completed, undo: { tournamentId, winnerId, winnerName, news, done: applied.done } };
     },
-    [requireAccount, matchesById, command, failLater]
+    [requireAccount, matchesById, tournamentsById, command, failLater]
   );
 
   const instantWin = useCallback(

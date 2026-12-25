@@ -1,3 +1,4 @@
+import type { ResultNews } from "@/lib/resultNews";
 import { UNDO_DEPTH } from "@/lib/engine/rotation";
 
 /** How many entries the toast keeps: as many as the engine keeps undoable per court. */
@@ -21,6 +22,8 @@ export interface UndoEntry {
   actionType: UndoActionType;
   /** Human-readable description of the action */
   description: string;
+  /** What it led to: the winner made champion, and who plays on that court next. */
+  news?: ResultNews;
   tournamentId: string;
   /** The match whose result is undone */
   matchId: string;

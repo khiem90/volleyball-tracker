@@ -12,13 +12,11 @@ import {
   Icon,
   PageLoadingSpinner,
   TeamMark,
+  TournamentPad,
 } from "@/components/shared";
 import { PageHeader } from "@/components/shell/PageHeader";
-import { MatchRow } from "@/components/console/MatchRow";
-import { teamLookup } from "@/components/console/teamRefs";
 import {
   filterLedger,
-  historyItems,
   ledgerCsv,
   ledgerDays,
   ledgerFileName,
@@ -26,30 +24,21 @@ import {
   ledgerRows,
   playedIn,
   type FilterOption,
-  type CompletedQuickMatch,
-  type CompletedTournament,
-  type HistoryItem,
   type LedgerFilters,
   type LedgerRow,
 } from "@/lib/history";
+import { shelves, type Pad } from "@/lib/pads";
 import { csvFile, saveFile } from "@/lib/saveFile";
+import { matchLine, type ScoreSide } from "@/lib/scoreLine";
 import { plural } from "@/lib/utils";
 import { LABEL } from "@/components/shared/classes";
 
-/** How many rows a list shows before Show more, and how many more each tap adds. */
-const ITEMS_PAGE = 10;
+/** How many finished tournaments show before Show all, so the results are never far down a phone. */
+const PADS_SHOWN = 2;
+/** How many results show before Show more, and how many more each tap adds. */
 const LEDGER_PAGE = 25;
 
 const NO_FILTERS: LedgerFilters = { tournamentId: "", teamId: "", query: "" };
-
-/**
- * "Sep 27, 2026": History reaches back past this year. The spaces do not
- * break, so a line of facts wraps before the date and never inside it.
- */
-const dateLabel = (ts: number) =>
-  new Date(ts)
-    .toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
-    .replaceAll(" ", " ");
 
 /** "7:42 PM": the ledger's day heading already gives the date. */
 const timeLabel = (ts: number | undefined) =>
@@ -67,81 +56,32 @@ const ShowMore = ({ hidden, onClick }: { hidden: number; onClick: () => void }) 
   </button>
 );
 
-/* ------------------------ Tournaments & quick matches ----------------------- */
+/* ----------------------------- Finished tournaments ---------------------------- */
 
-const TournamentRow = ({ item }: { item: CompletedTournament }) => {
-  const { tournament, format, entered, played, winner, completedAt, href } = item;
+/** The finished tournaments as pads, the last one first, each with its winner's card. */
+const FinishedPads = ({ pads }: { pads: Pad[] }) => {
+  const [all, setAll] = useState(false);
+  const shown = all ? pads : pads.slice(0, PADS_SHOWN);
   return (
-    <Link href={href} className={`flex items-center gap-3 ${CARD_ROW}`}>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        {/* A long name wraps, mid-word if it must, so it never pushes the chevron out of the row. */}
-        <span className="text-title font-semibold leading-snug wrap-anywhere">
-          {tournament.name}
-        </span>
-        <span className="text-caption text-ink-soft">
-          {[
-            format,
-            plural(entered, "team"),
-            plural(played, "match", "matches"),
-            dateLabel(completedAt),
-          ].join(
-            " • ",
-          )}
-        </span>
-        {winner && (
-          <span className="mt-1 flex min-w-0 items-center gap-1.5 text-caption font-semibold">
-            <TeamMark name={winner.name} color={winner.color} size={18} />
-            <span className="min-w-0 wrap-anywhere">Winner: {winner.name}</span>
-          </span>
-        )}
-      </span>
-      <Icon id="chevron-right" size={14} className="shrink-0 text-ink-soft" />
-    </Link>
-  );
-};
-
-const QuickMatchRow = ({ item }: { item: CompletedQuickMatch }) => (
-  <MatchRow
-    match={item.match}
-    team={teamLookup([item.home, item.away])}
-    label={`Quick match • ${dateLabel(item.completedAt)}`}
-    href={item.href}
-  />
-);
-
-const CompletedCard = ({ items, error }: { items: HistoryItem[]; error: string | null }) => {
-  const [shown, setShown] = useState(ITEMS_PAGE);
-  return (
-    <Card
-      title="Tournaments & quick matches"
-      icon="history"
-      meta={items.length > 0 ? String(items.length) : undefined}
-    >
-      {error ? (
-        <CardError message={error} />
-      ) : items.length === 0 ? (
-        <CardEmpty message="Nothing here yet. Completed tournaments and quick matches with a result show here, newest first." />
+    <section aria-label="Finished tournaments">
+      <h2 className="text-section font-extrabold">Finished tournaments</h2>
+      {pads.length === 0 ? (
+        <p className="mt-2 text-on-ground-soft">None yet. A tournament lands here when it ends.</p>
       ) : (
-        <>
-          <ul className="divide-y divide-line">
-            {items.slice(0, shown).map((item) =>
-              item.kind === "tournament" ? (
-                <li key={item.tournament.id}>
-                  <TournamentRow item={item} />
-                </li>
-              ) : (
-                <li key={item.match.id}>
-                  <QuickMatchRow item={item} />
-                </li>
-              ),
-            )}
-          </ul>
-          {items.length > shown && (
-            <ShowMore hidden={items.length - shown} onClick={() => setShown(shown + ITEMS_PAGE)} />
-          )}
-        </>
+        <ul className="mt-5 grid gap-x-6 gap-y-8 md:grid-cols-2 lg:grid-cols-1">
+          {shown.map((pad) => (
+            <li key={pad.id}>
+              <TournamentPad pad={pad} />
+            </li>
+          ))}
+        </ul>
       )}
-    </Card>
+      {pads.length > shown.length && (
+        <button type="button" onClick={() => setAll(true)} className="btn btn-fill mt-7 w-full">
+          Show all {pads.length}
+        </button>
+      )}
+    </section>
   );
 };
 
@@ -180,14 +120,56 @@ const FilterSelect = ({
   </label>
 );
 
-const LedgerRowView = ({ row }: { row: LedgerRow }) => (
-  <MatchRow
-    match={row.match}
-    team={teamLookup([row.home, row.away])}
-    label={`${playedIn(row)} • ${timeLabel(row.match.completedAt)}`}
-    href={row.href}
-  />
-);
+/**
+ * One result, as a line a team with the score at its end, and beside them
+ * where it was played and when. It is half as tall as a score line with its
+ * cards, since this list is the long one.
+ */
+const LedgerRowView = ({ row }: { row: LedgerRow }) => {
+  const { homeScore, awayScore, winner, decidedBy } = matchLine(row.match);
+  const side = (which: ScoreSide) => {
+    const team = row[which];
+    const points = which === "home" ? homeScore : awayScore;
+    const won = winner === which;
+    const text =
+      points ?? (decidedBy === "tap" ? (won ? "W" : "L") : decidedBy === "forfeit" ? (won ? "W" : "F") : "");
+    return (
+      <span className="flex items-center gap-2.5">
+        <TeamMark name={team.name} color={team.color} size={26} />
+        <span className={`min-w-0 flex-1 truncate ${won ? "font-extrabold" : "text-ink-soft"}`}>
+          {team.name}
+        </span>
+        <span
+          className={`w-10 shrink-0 rounded-chip text-center font-numeral text-section font-black leading-[1.625rem] tabular-nums ${
+            won ? "bg-mark" : "text-ink-soft"
+          }`}
+        >
+          {text}
+        </span>
+      </span>
+    );
+  };
+  const body = (
+    <>
+      <span className="flex min-w-0 flex-col gap-1.5">
+        {side("home")}
+        {side("away")}
+      </span>
+      <span className="min-w-0 text-caption leading-snug text-ink-soft">
+        <span className="line-clamp-2 font-semibold wrap-anywhere">{playedIn(row)}</span>
+        {timeLabel(row.match.completedAt)}
+      </span>
+    </>
+  );
+  const look = "grid grid-cols-[minmax(0,1fr)_7.75rem] items-center gap-3 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_12rem]";
+  return row.href ? (
+    <Link href={row.href} className={`${look} transition-colors hover:bg-fill focus-visible:-outline-offset-2`}>
+      {body}
+    </Link>
+  ) : (
+    <div className={look}>{body}</div>
+  );
+};
 
 const LedgerCard = ({ rows, error }: { rows: LedgerRow[]; error: string | null }) => {
   const [filters, setFilters] = useState<LedgerFilters>(NO_FILTERS);
@@ -216,8 +198,7 @@ const LedgerCard = ({ rows, error }: { rows: LedgerRow[]; error: string | null }
 
   return (
     <Card
-      title="Ledger"
-      icon="clipboard"
+      title="Every result"
       meta={
         rows.length > 0
           ? filtering
@@ -233,29 +214,28 @@ const LedgerCard = ({ rows, error }: { rows: LedgerRow[]; error: string | null }
           message="No results yet. Every completed match from your tournaments and quick matches is listed here."
           action={
             <Link href="/quick-match" className="btn btn-fill">
-              <Icon id="quick" size={14} />
-              Quick match
+              Start a quick match
             </Link>
           }
         />
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-3 border-b border-line p-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-3 border-b border-line p-4">
             <FilterSelect
               label="Tournament"
-              all="All tournaments"
+              all="All"
               options={options.tournaments}
               value={filters.tournamentId}
               onChange={(tournamentId) => filter({ tournamentId })}
             />
             <FilterSelect
               label="Team"
-              all="All teams"
+              all="All"
               options={options.teams}
               value={filters.teamId}
               onChange={(teamId) => filter({ teamId })}
             />
-            <label className="flex min-w-0 flex-col gap-1 sm:col-span-2">
+            <label className="flex min-w-0 flex-col gap-1 max-sm:col-span-2">
               <span className={LABEL}>Search</span>
               <span className="field">
                 <input
@@ -267,13 +247,12 @@ const LedgerCard = ({ rows, error }: { rows: LedgerRow[]; error: string | null }
                 <Icon id="search" size={16} className="shrink-0 text-ink-soft" />
               </span>
             </label>
-            {/* The export is this card's own action, so it is black. History has no next step to draw in green. */}
-            <div className="flex flex-wrap gap-2 sm:col-span-2">
+            <div className="flex flex-wrap items-end gap-2 max-sm:col-span-2">
               <button
                 type="button"
                 onClick={exportCsv}
                 disabled={filtered.length === 0}
-                className="btn btn-ink flex-1 sm:flex-none"
+                className="btn btn-fill flex-1 sm:flex-none"
               >
                 <Icon id="export" size={14} />
                 Export CSV
@@ -293,9 +272,9 @@ const LedgerCard = ({ rows, error }: { rows: LedgerRow[]; error: string | null }
               <ul>
                 {days.map((day) => (
                   <li key={day.label}>
-                    {/* The day's bar is the ground's grey, so each day reads as its own block of rows. */}
+                    {/* The day's bar is grey, so each day reads as its own block of rows. */}
                     <div className="flex items-baseline justify-between gap-3 bg-fill px-4 py-2">
-                      <h3 className="min-w-0 text-caption font-semibold">{day.label}</h3>
+                      <h3 className="min-w-0 font-extrabold">{day.label}</h3>
                       <p className="shrink-0 text-caption text-ink-soft">
                         {plural(day.rows.length, "match", "matches")}
                       </p>
@@ -327,10 +306,10 @@ const LedgerCard = ({ rows, error }: { rows: LedgerRow[]; error: string | null }
 /* ---------------------------------- Page ---------------------------------- */
 
 /**
- * History: the account's completed tournaments and past quick matches, and
- * the ledger of every result, all from the one account-wide match query.
- * A completed tournament opens its console read-only; a quick match opens
- * its own page. The ledger filters by tournament, team, and search, and
+ * History: the finished tournaments as pads, and the list of every result,
+ * quick matches included, all from the one account-wide match query. A
+ * finished tournament opens its console read-only, and a result opens the
+ * match. The ledger filters by tournament, team, and search, and
  * exports what the filters show as CSV.
  */
 export default function HistoryPage() {
@@ -338,8 +317,8 @@ export default function HistoryPage() {
   const { roster, tournaments, matches, isRosterLoading, isTournamentsLoading, tournamentsError } =
     useApp();
 
-  const items = useMemo(
-    () => historyItems(tournaments, matches, roster),
+  const finished = useMemo(
+    () => shelves(tournaments, matches, roster).completed,
     [tournaments, matches, roster],
   );
   const rows = useMemo(
@@ -351,26 +330,19 @@ export default function HistoryPage() {
     return <PageLoadingSpinner />;
   }
 
-  const tournamentCount = items.filter((item) => item.kind === "tournament").length;
-  const quickMatchCount = items.length - tournamentCount;
-
   return (
     <>
       <PageHeader
         title="History"
-        line={[
-          plural(tournamentCount, "tournament"),
-          plural(quickMatchCount, "quick match", "quick matches"),
-          plural(rows.length, "result"),
-        ].join(" • ")}
+        line={`${plural(finished.length, "finished tournament")}, ${plural(rows.length, "result")}`}
       />
 
       {/* Start-aligned so each card is as tall as its rows, not its column. */}
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
-        <div className="min-w-0 lg:col-span-5">
-          <CompletedCard items={items} error={tournamentsError} />
+      <div className="grid grid-cols-1 items-start gap-x-6 gap-y-9 lg:grid-cols-12">
+        <div className="min-w-0 lg:order-last lg:col-span-4">
+          <FinishedPads pads={finished} />
         </div>
-        <div className="min-w-0 lg:col-span-7">
+        <div className="min-w-0 lg:col-span-8">
           <LedgerCard rows={rows} error={tournamentsError} />
         </div>
       </div>

@@ -143,12 +143,12 @@ export default function MyFormationsPage() {
     <>
       <PageHeader
         back={{ href: "/tools/volleyball-rotations", label: "Back to Rotations" }}
-        title="My Formations"
+        title="My formations"
         line="Create, manage, and share your custom volleyball formations"
       />
 
       {/* Start-aligned so each card is as tall as its rows, not its column. */}
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         {/* Create New Section */}
         <MotionDiv
           initial="hidden"
@@ -156,7 +156,7 @@ export default function MyFormationsPage() {
           variants={slideUp}
           className="min-w-0 lg:col-span-5"
         >
-          <Card title="Create New Formation" icon="plus">
+          <Card title="Create new formation">
             <ul className="divide-y divide-line">
               {templates.map((template) => (
                 <li key={template.id}>
@@ -188,7 +188,7 @@ export default function MyFormationsPage() {
           variants={slideUp}
           className="min-w-0 lg:col-span-7"
         >
-          <Card title={`Your Formations (${formations.length})`} icon="save">
+          <Card title={`Your formations (${formations.length})`}>
             {error && <CardError message={error.message} />}
 
             {formationsLoading ? (
@@ -203,8 +203,8 @@ export default function MyFormationsPage() {
               <CardEmpty
                 message="You haven't created any formations yet."
                 action={
-                  <button type="button" onClick={() => handleCreateNew()} className="btn btn-ink">
-                    Create Your First Formation
+                  <button type="button" onClick={() => handleCreateNew()} className="btn btn-fill">
+                    Create your first formation
                   </button>
                 }
               />

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { LiveTag } from "@/components/console/MatchRow";
-import { Card, CARD_ROW, Chip, Icon } from "@/components/shared";
+import { Card, CARD_ROW, Chip } from "@/components/shared";
 import { useAuth } from "@/context/AuthContext";
 import { useListTournaments } from "@/context/useListTournaments";
 import type { RsvpList } from "@/types/game";
@@ -30,7 +30,7 @@ export const ListTournamentsPanel = ({
   if (rows.length === 0) return null;
 
   return (
-    <Card title="Tournaments" icon="compete" className={className}>
+    <Card title="Tournaments" className={className}>
       <ul className="divide-y divide-line">
         {rows.map((row) => (
           <li key={row.id}>
@@ -41,9 +41,8 @@ export const ListTournamentsPanel = ({
                 </span>
                 {row.isLive ? <LiveTag /> : <Chip>Completed</Chip>}
               </span>
-              <span className={`btn shrink-0 ${row.isLive ? "btn-ink" : "btn-fill"}`}>
+              <span className="btn btn-fill shrink-0">
                 {row.action}
-                <Icon id="chevron-right" size={14} />
               </span>
             </Link>
           </li>

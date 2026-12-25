@@ -226,7 +226,18 @@ export const useConsole = (tournamentId: string) => {
       }),
     [tournament],
   );
-  const [tab, setTab] = useState<ConsoleTab>("courts");
+  // Until a tab is picked, the console opens on what there is to see: the
+  // courts of a live tournament, a draft's teams, and how a finished one ended.
+  const [pickedTab, setTab] = useState<ConsoleTab | null>(null);
+  const opening: ConsoleTab =
+    tournament?.status === "draft"
+      ? "teams"
+      : tournament?.status !== "completed"
+        ? "courts"
+        : isBracketFormat(tournament.format)
+          ? "bracket"
+          : "standings";
+  const tab = pickedTab ?? opening;
 
   // ============================================
   // The shell and Settings

@@ -3,7 +3,7 @@
 import { useAppUpdate } from "@/context/AppUpdateContext";
 
 /**
- * The offer of a newly deployed version: an ink strip with a green Reload,
+ * The offer of a newly deployed version: an ink strip with a yellow Reload,
  * in the flow under the top bar or the scoring header, so it covers nothing.
  * The page reloads only on that tap.
  */

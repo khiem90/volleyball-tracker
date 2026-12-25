@@ -1,5 +1,7 @@
 "use client";
 
+import { Icon } from "@/components/shared/Icon";
+
 /** The five sections of the console. A tournament has Standings or a Bracket, never both. */
 export type ConsoleTab = "courts" | "schedule" | "standings" | "bracket" | "teams" | "settings";
 
@@ -27,10 +29,10 @@ export const tabId = (tab: ConsoleTab) => `console-tab-${tab}`;
 export const panelId = (tab: ConsoleTab) => `console-panel-${tab}`;
 
 /**
- * The phone tab strip, for the foot of the console's page header. Five text
- * tabs, each 48px tall for a thumb. A tab is as wide as its word plus an
- * equal share of the room left over, so a long word such as Standings is
- * not cut on a narrow phone. The open tab is ink over a green underline. Hidden from lg up, where every section is on screen at once.
+ * The console's sections as file tabs standing on a white rule, at the foot
+ * of the page header. On a phone the five share the width, each as wide as
+ * its word plus an equal share of the room left over, so a long word such as
+ * Standings is not cut. From sm up they sit together at the left.
  */
 export const ConsoleTabs = ({
   tabs,
@@ -41,7 +43,7 @@ export const ConsoleTabs = ({
   active: ConsoleTab;
   onChange: (tab: ConsoleTab) => void;
 }) => (
-  <div role="tablist" aria-label="Tournament sections" className="-mx-2 flex lg:hidden">
+  <div role="tablist" aria-label="Tournament sections" className="mt-4 flex items-end gap-1 border-b-4 border-surface">
     {tabs.map((tab) => {
       const selected = tab.id === active;
       return (
@@ -53,11 +55,19 @@ export const ConsoleTabs = ({
           aria-selected={selected}
           aria-controls={panelId(tab.id)}
           onClick={() => onChange(tab.id)}
-          className={`min-h-12 flex-auto whitespace-nowrap border-b-[3px] px-1 text-caption font-semibold transition-colors focus-visible:-outline-offset-2 ${
-            selected ? "border-action text-ink" : "border-transparent text-ink-soft hover:text-ink"
+          className={`folder-tab flex-auto min-w-11 cursor-pointer px-1.5 text-caption focus-visible:-outline-offset-4 sm:flex-none sm:px-5 sm:text-body ${
+            selected ? "folder-tab-open min-h-12" : "hover:bg-ground-deep/70"
           }`}
         >
-          {tab.label}
+          {tab.id === "settings" ? (
+            // The gear alone on a phone, which gives the four words room.
+            <>
+              <Icon id="settings" size={20} className="sm:hidden" />
+              <span className="max-sm:sr-only">{tab.label}</span>
+            </>
+          ) : (
+            tab.label
+          )}
         </button>
       );
     })}

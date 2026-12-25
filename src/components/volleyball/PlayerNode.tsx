@@ -100,20 +100,10 @@ export const PlayerNode = memo(
         <text
           textAnchor="middle"
           dominantBaseline="central"
-          className={`${labelClass} text-sm font-bold pointer-events-none select-none`}
+          className={`${labelClass} text-lg font-extrabold pointer-events-none select-none`}
         >
           {player.label}
         </text>
-
-        {/* Zone indicator */}
-        <text
-          y={NODE_RADIUS + 14}
-          textAnchor="middle"
-          className="fill-ink-soft text-[10px] font-medium pointer-events-none"
-        >
-          Z{player.zone}
-        </text>
-
       </motion.g>
     );
   }

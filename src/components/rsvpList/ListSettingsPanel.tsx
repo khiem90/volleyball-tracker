@@ -7,11 +7,11 @@ import type { ListSettings } from "./useListPage";
 /**
  * The owner's settings for a list, until its scheduled time: the setup
  * form with Save and Reset under it. Save is the black pill, since the
- * page's green button is the RSVP. Both wait for a change, and Save also
+ * page's yellow button is the RSVP. Both wait for a change, and Save also
  * waits for the RSVPs to load, because the locks count them.
  */
 export const ListSettingsPanel = ({ settings }: { settings: ListSettings }) => (
-  <Card title="Settings" icon="settings">
+  <Card title="Settings">
     <ListSetupFields
       setup={settings.setup}
       problems={settings.problems}
@@ -28,7 +28,7 @@ export const ListSettingsPanel = ({ settings }: { settings: ListSettings }) => (
           type="button"
           onClick={settings.save}
           disabled={!settings.isDirty || !settings.canSave || settings.isSaving}
-          className="btn btn-ink sm:flex-1"
+          className="btn btn-fill sm:flex-1"
         >
           {settings.isSaving ? <InlineSpinner /> : <Icon id="save" size={14} />}
           Save settings

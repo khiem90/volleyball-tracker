@@ -14,7 +14,7 @@ type CategoryConfig = {
 const CATEGORIES: CategoryConfig[] = [
   { id: "builtin", label: "Built-in", description: "Researched formations" },
   { id: "template", label: "Templates", description: "Starter templates" },
-  { id: "custom", label: "My Formations", description: "Your custom formations" },
+  { id: "custom", label: "My formations", description: "Your custom formations" },
   { id: "shared", label: "Shared", description: "Formations shared with you" },
 ];
 

@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 import { useApp } from "@/context/AppContext";
 import { useUndo } from "@/components/GlobalUndoToast";
+import { resultNews } from "@/lib/resultNews";
 import type { Match, Tournament } from "@/types/game";
 
 interface UseInstantWinProps {
@@ -38,6 +39,7 @@ export const useInstantWin = ({ tournament, getTeamName }: UseInstantWinProps) =
           ? pushUndo({
               actionType: "instant_win",
               description: `${getTeamName(winnerId)} won`,
+              news: resultNews(tournament, outcome.tournament, match.court, winnerId),
               tournamentId: tournament.id,
               matchId: match.id,
               winnerId,

@@ -73,7 +73,7 @@ export const FormationDetails = memo(function FormationDetails({
                     type="text"
                     value={name}
                     onChange={(e) => onNameChange(e.target.value)}
-                    placeholder="My Custom Formation"
+                    placeholder="My Custom formation"
                   />
                 </span>
               </div>

@@ -11,7 +11,7 @@ import type { Match } from "@/types/game";
 import type { TeamLookup } from "./teamRefs";
 
 /**
- * The green chip with the live dot, "Live" unless the place it sits says
+ * The teal chip with the live dot, "Live" unless the place it sits says
  * more. It is the size of any other chip, so it can stand in a card's head
  * or beside a grey chip in a list.
  */
@@ -93,7 +93,7 @@ export const MatchRow = ({
             {forfeit && <span className="shrink-0 font-semibold">Forfeit</span>}
           </span>
           <span className="flex items-center justify-end gap-1">
-            {onCorrect && <span className="font-semibold text-ink">Correct</span>}
+            {onCorrect && <span className="font-bold text-ink">Correct</span>}
             {opens && <Icon id="chevron-right" size={12} />}
           </span>
         </span>
@@ -102,7 +102,7 @@ export const MatchRow = ({
     </>
   );
   // 16px at the sides, the same as a card's other rows.
-  const className = "flex min-h-11 flex-col justify-center gap-1.5 px-4 pb-3 pt-2.5";
+  const className = "flex min-h-11 flex-col justify-center gap-2.5 px-4 pb-4 pt-3";
   // The focus ring is drawn inside the row, because a card clips what reaches past its edge.
   const tappable = `${className} transition-colors hover:bg-ink/4 focus-visible:-outline-offset-2`;
 

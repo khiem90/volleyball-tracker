@@ -25,7 +25,7 @@ export interface KeptTeamRow {
 
 /**
  * One line per kept team, each naming the live tournaments holding it. A
- * link is underlined ink at the height of a button, and turns green under
+ * link is underlined ink at the height of a button, and turns teal under
  * the pointer.
  */
 const KeptTeamsList = ({ kept }: { kept: KeptTeamRow[] }) => (

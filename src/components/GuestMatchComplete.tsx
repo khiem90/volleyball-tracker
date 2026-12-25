@@ -29,10 +29,10 @@ interface GuestMatchCompleteProps {
 
 /* What a guest gets by signing in. Four points, each with a sprite glyph. */
 const SIGN_IN_BENEFITS: { icon: string; label: string }[] = [
-  { icon: "teams", label: "Custom Teams" },
+  { icon: "teams", label: "Your own teams" },
   { icon: "compete", label: "Tournaments" },
-  { icon: "history", label: "Match History" },
-  { icon: "chart", label: "Statistics" },
+  { icon: "history", label: "Match history" },
+  { icon: "chart", label: "Win records" },
 ];
 
 /**
@@ -59,10 +59,10 @@ export const GuestMatchComplete = ({
         <DialogHeader>
           <DialogTitle>
             <Icon id="trophy" size={18} className="shrink-0" />
-            Match Complete!
+            Full time
           </DialogTitle>
           <DialogDescription>
-            Great game! Here are the final results.
+            This result is not saved. Sign in to keep the next one.
           </DialogDescription>
         </DialogHeader>
 
@@ -78,7 +78,7 @@ export const GuestMatchComplete = ({
           {/* Sign-in offer */}
           <div className="space-y-2">
             <p className="text-label font-medium">
-              Sign in to unlock more features:
+              With an account you also get
             </p>
             <ul className="grid grid-cols-2 gap-2 text-caption">
               {SIGN_IN_BENEFITS.map((benefit) => (
@@ -96,9 +96,9 @@ export const GuestMatchComplete = ({
             <Icon id="quick" size={14} />
             Play again
           </Button>
-          <Link href={signInHref("/quick-match")} className="btn btn-ink sm:flex-1">
+          <Link href={signInHref("/quick-match")} className="btn btn-action sm:flex-1">
             <Icon id="login" size={14} />
-            Sign In for More
+            Sign in
           </Link>
         </DialogFooter>
       </DialogContent>

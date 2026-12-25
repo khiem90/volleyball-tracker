@@ -95,7 +95,7 @@ export const CourtGrid = memo(function CourtGrid({
         textAnchor="middle"
         className="fill-ink-soft text-xs font-semibold"
       >
-        End Line
+        End line
       </text>
 
       {/* Center line (vertical) */}
@@ -144,7 +144,7 @@ export const CourtGrid = memo(function CourtGrid({
           y={PADDING - 12}
           className="fill-ink text-[10px] font-medium"
         >
-          Edit Mode
+          Edit mode
         </text>
       )}
     </>

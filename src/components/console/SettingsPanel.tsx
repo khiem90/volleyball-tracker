@@ -3,12 +3,15 @@
 import { useState, type FormEvent } from "react";
 import { Card } from "@/components/shared/Card";
 import { Icon } from "@/components/shared/Icon";
+import { MiniCard } from "@/components/shared/MiniCard";
+import { FormatPicture } from "@/components/creation/FormatPicture";
 import { courtsWord, type ConsoleAccess } from "@/lib/console";
 import { formatLabel, isRotationFormat } from "@/lib/formats";
 import type { Tournament } from "@/types/game";
 import { ShareLinks } from "./ShareLinks";
 import { NOTE } from "./parts";
 import type { ShareLinksView } from "./useConsole";
+import { cn } from "@/lib/utils";
 import { LABEL } from "@/components/shared/classes";
 
 const longDate = (ts?: number) =>
@@ -69,7 +72,7 @@ const RenameForm = ({ name, onRename }: { name: string; onRename: (name: string)
             enterKeyHint="done"
           />
         </span>
-        <button type="submit" className="btn btn-ink" disabled={!canSave}>
+        <button type="submit" className="btn btn-fill" disabled={!canSave}>
           Save
         </button>
       </div>
@@ -102,11 +105,9 @@ const CourtsStepper = ({
   return (
     <div className="flex flex-col gap-2 border-b border-line p-4">
       <div className="flex items-center justify-between gap-3">
-        <div className="flex flex-col gap-0.5">
-          <span className={LABEL}>In play</span>
-          <span className="text-body font-semibold">
-            {courts} {courtsWord(tournament, courts)}
-          </span>
+        <div className="flex items-center gap-3">
+          <MiniCard>{courts}</MiniCard>
+          <span className="text-title font-bold">{courtsWord(tournament, courts)} in play</span>
         </div>
         <span className="flex gap-1.5">
           <button
@@ -162,7 +163,7 @@ const Action = ({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`btn ${kind === "danger" ? "btn-danger-quiet" : "btn-fill"}`}
+      className={`btn sm:self-start ${kind === "danger" ? "btn-danger-quiet" : "btn-fill"}`}
     >
       <Icon id={icon} size={16} />
       {label}
@@ -215,7 +216,6 @@ export const SettingsPanel = ({
   const { settings } = tournament;
   const editableCourts = access.canManage && isRotationFormat(tournament.format);
   const facts: [string, string | null][] = [
-    ["Format", formatLabel(tournament.format)],
     [
       "In play",
       editableCourts ? null : `${settings.courts} ${courtsWord(tournament, settings.courts)}`,
@@ -236,8 +236,12 @@ export const SettingsPanel = ({
   const hasActions = access.canDuplicate || access.canManage || access.canDelete;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className={cn("grid grid-cols-1 items-start gap-x-6 gap-y-8", (links || hasActions) && "lg:grid-cols-2")}>
       <Card title="Settings" className="h-auto">
+        <div className="flex items-center gap-4 border-b border-line p-4">
+          <FormatPicture format={tournament.format} className="w-28" />
+          <p className="text-section font-extrabold leading-tight">{formatLabel(tournament.format)}</p>
+        </div>
         {access.canRename && <RenameForm name={tournament.name} onRename={onRename} />}
         {editableCourts && (
           <CourtsStepper
@@ -254,6 +258,7 @@ export const SettingsPanel = ({
           )}
         </dl>
       </Card>
+      <div className="grid gap-8 empty:hidden">
       {links && (
         <ShareLinks
           links={links}
@@ -296,6 +301,7 @@ export const SettingsPanel = ({
           </div>
         </Card>
       )}
+      </div>
     </div>
   );
 };

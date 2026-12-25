@@ -2,16 +2,22 @@
 @import "tw-animate-css";
 
 @theme inline {
-  /* Figtree. src/app/layout.tsx sets --font-figtree on <html>, where this is read. */
-  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  /* Sofia Sans, and its extra condensed cut for numerals. src/app/layout.tsx sets both variables on <html>, where this is read. */
+  --font-sans: var(--font-sofia), system-ui, sans-serif;
+  /* font-numeral: every score, count and place that is printed on a card. */
+  --font-numeral: var(--font-sofia-condensed), "Arial Narrow", sans-serif;
 
   /* The role tokens: bg-ground, text-ink-soft, border-line, and so on. */
   --color-ground: var(--ground);
+  --color-ground-deep: var(--ground-deep);
+  --color-on-ground: var(--on-ground);
+  --color-on-ground-soft: var(--on-ground-soft);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-line: var(--line);
   --color-fill: var(--fill);
+  --color-mark: var(--mark);
   --color-action: var(--action);
   --color-action-tint: var(--action-tint);
   --color-danger: var(--danger);
@@ -25,30 +31,36 @@
  */
 @theme static {
   /* rounded-card: cards and dialogs. */
-  --radius-card: 14px;
-  /* rounded-tile: tiles and square controls. */
-  --radius-tile: 10px;
-  /* rounded-chip: small square chips and icon backings. A status chip is a pill. */
-  --radius-chip: 8px;
-  /* rounded-pill: buttons and status chips. */
+  --radius-card: 6px;
+  /* rounded-tile: buttons, fields, tiles, small cards. */
+  --radius-tile: 4px;
+  /* rounded-frame: the grey body of the scorer. */
+  --radius-frame: 12px;
+  /* rounded-chip: status chips and small marks. */
+  --radius-chip: 3px;
+  /* rounded-pill: dots and round controls. */
   --radius-pill: 9999px;
 
-  /* text-page-title: 28px on a phone, 30px from a tablet's width up. */
-  --text-page-title: clamp(1.75rem, 1.6rem + 0.6vw, 1.875rem);
-  --text-page-title--line-height: 1.1;
-  --text-page-title--letter-spacing: -0.02em;
-  /* text-title: a card's title and a row's name, 16px. */
-  --text-title: 1rem;
-  /* text-body: body text, 15px. */
-  --text-body: 0.9375rem;
-  /* text-label: the label of a button or a control, 14px. */
-  --text-label: 0.875rem;
-  /* text-caption: secondary text, 13px. */
-  --text-caption: 0.8125rem;
-  /* text-tab: a tab's label, 10.5px. */
-  --text-tab: 0.65625rem;
-  /* text-score: a court's score on the console, 44px. */
-  --text-score: 2.75rem;
+  /* text-page-title: 32px on a phone, 44px on a desktop. */
+  --text-page-title: clamp(2rem, 1.63rem + 1.5vw, 2.75rem);
+  --text-page-title--line-height: 1.05;
+  --text-page-title--letter-spacing: -0.015em;
+  /* text-section: the heading of a group of cards on the ground, 22px. */
+  --text-section: 1.375rem;
+  --text-section--line-height: 1.2;
+  /* text-title: a card's title and a row's name, 18px. */
+  --text-title: 1.125rem;
+  /* text-body: body text, 16px. */
+  --text-body: 1rem;
+  /* text-label: the label of a button or a control, 16px. */
+  --text-label: 1rem;
+  /* text-caption: secondary text, 15px. */
+  --text-caption: 0.9375rem;
+  --text-caption--font-weight: 500;
+  /* text-tab: a tab's label on a phone, 13px. */
+  --text-tab: 0.8125rem;
+  /* text-score: a score on a small card, 34px. */
+  --text-score: 2.125rem;
   --text-score--line-height: 1;
 }
 
@@ -59,45 +71,54 @@
  * when a text pair drops under 4.5 to 1.
  */
 :root {
-  /* The page behind the cards. */
-  --ground: #f1f3f4;
-  /* Cards, headers, the tab bar, dialogs. */
-  --surface: #ffffff;
-  /* Primary text and the black pill button. */
-  --ink: #15181b;
+  /* The table the cards sit on. */
+  --ground: #0d6466;
+  /* The table in shadow: tabs that are not open, empty slots, the phone's tab bar. */
+  --ground-deep: #083f40;
+  /* Text written on the table itself, and the quieter kind. */
+  --on-ground: #ffffff;
+  --on-ground-soft: #d6e8e5;
+  /* Cards, dialogs, the open tab. */
+  --surface: #fdfdf9;
+  /* Primary text, card numerals, and the edge of a button. */
+  --ink: #141a1a;
   /* Secondary text and inactive tab labels. */
-  --ink-soft: #626971;
+  --ink-soft: #485251;
   /* Dividers inside a card. */
-  --line: #eceef0;
-  /* Grey buttons, chips, date tiles, score pills. */
-  --fill: #f1f3f4;
-  /* The main button, live, confirmed, the active underline. */
-  --action: #087a4d;
-  /* The background of a green chip. */
-  --action-tint: #e2f4eb;
+  --line: #d9dcd6;
+  /* The scorer's grey body, chips, and quiet washes. */
+  --fill: #eceee7;
+  /* The next thing to tap, and the winner. Always under ink. */
+  --mark: #ffcf3f;
+  /* The height of a score card's name strip. cqh is a card's, so it is only used inside one. */
+  --strip: max(2.75rem, 15cqh);
+  /* Links on a card, live, confirmed, a chosen edge. */
+  --action: #0b5d5f;
+  /* The background of a live chip and of a picked row. */
+  --action-tint: #dcebe6;
   /* Destructive actions and error messages. */
-  --danger: #cf3f32;
+  --danger: #b3261e;
+  /* The background of an error message, and of the quiet red button while it is pressed. */
+  --danger-tint: #fbeeec;
+  /* The hanging ring, and the edges of the sheets stacked under a card. */
+  --wire: #66706e;
+  --sheet: #b9beb6;
   /*
-   * The background of an error message, and of the quiet red button while it
-   * is pressed. No chip is red. Danger sits at 4.76 to 1 on white, so its tint
-   * has to stay this close to white for danger text to reach 4.5.
-   */
-  --danger-tint: #fff7f6;
-  /*
-   * Not a role of its own: the edge of a form control, soft ink at three
-   * quarters. Line is too faint to show where a field is on a white card, and
-   * this reaches 3 to 1 there. Only the control classes below read it. A
-   * control built by hand writes border-ink-soft/75 for the same edge.
+   * Not a role of its own: the edge of a form control. Line is too faint to
+   * show where a field is on a card, and this reaches 3 to 1 there. Only the
+   * control classes below read it. A control built by hand writes
+   * border-ink-soft/75 for the same edge.
    */
   --control-line: color-mix(in srgb, var(--ink-soft) 75%, transparent);
+  /* The focus ring: yellow on the table, ink on anything that is a surface. */
+  --focus: var(--mark);
 }
-
 :root {
   /* Light only: native controls, scrollbars, and form fields stay light too. */
   color-scheme: light;
 
   /* The phone tab bar's height, above the home indicator. */
-  --tab-bar-height: 3.75rem;
+  --tab-bar-height: 4.25rem;
   /* Room the tab bar takes at the foot of the screen, for anything else fixed there. */
   --tab-bar-space: 0px;
 }
@@ -118,26 +139,441 @@
  */
 @layer components {
   /*
-   * A card: a white surface on the ground, with no border and no shadow. It
-   * fills its grid cell and stacks its head and its rows. It clips to its
-   * round corners, so a row's hover wash and a foot link stop at them, and it
-   * does that with clip, which leaves anything sticky inside it working.
+   * A card: a sheet of white on the table with two more under it. It fills
+   * its grid cell and stacks its head and its rows. The sheets are drawn as
+   * shadows, so they take no room. overflow clips a row's wash to the round
+   * corners and leaves anything sticky inside working.
    */
   .card {
+    --focus: var(--ink);
     display: flex;
     flex-direction: column;
     height: 100%;
     overflow: clip;
     border-radius: var(--radius-card);
     background: var(--surface);
+    color: var(--ink);
+    box-shadow:
+      0 2px 0 var(--sheet),
+      0 4px 0 var(--surface),
+      0 6px 0 var(--sheet),
+      0 14px 20px color-mix(in srgb, var(--ground-deep) 45%, transparent);
   }
-
+  /*
+   * Two metal rings at the top of a card that hangs from them. Only what a
+   * scorer can turn over has them: a score card, a team's win card, and a
+   * tournament's pad. --ring-inset moves them in from the sides, and
+   * --ring-width sizes them.
+   */
+  .rings::before,
+  .rings::after {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    top: calc(var(--ring-width, 13px) * -1);
+    width: var(--ring-width, 13px);
+    height: calc(var(--ring-width, 13px) * 2.3);
+    border: 3px solid var(--wire);
+    border-radius: var(--radius-pill);
+    background: linear-gradient(90deg, #ffffff88, #ffffff00);
+    box-shadow: 0 calc(var(--ring-width, 13px) * 1.05) 0 -5px var(--ink);
+    pointer-events: none;
+  }
+  .rings::before {
+    left: var(--ring-inset, 22%);
+  }
+  .rings::after {
+    right: var(--ring-inset, 22%);
+  }
+  /* The stack of sheets under a card that hangs from rings. */
+  .stack {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--sheet) 70%, transparent),
+      0 3px 0 var(--surface),
+      0 4px 0 var(--sheet),
+      0 7px 0 var(--surface),
+      0 8px 0 var(--sheet),
+      0 11px 0 var(--surface),
+      0 12px 0 var(--sheet);
+  }
+  /*
+   * The tabletop scorer: a moulded grey body with a lit top edge and a
+   * darker foot, standing on the table. It holds a pair of flip cards.
+   */
+  .scorer {
+    --focus: var(--ink);
+    position: relative;
+    color: var(--ink);
+    border-radius: var(--radius-frame) var(--radius-frame) var(--radius-card) var(--radius-card);
+    background: linear-gradient(#f3f4ee, #dfe2da);
+    box-shadow:
+      inset 0 2px 0 #ffffff,
+      inset 0 -6px 0 #c4c9c0,
+      0 16px 0 -8px var(--ground-deep),
+      0 26px 30px color-mix(in srgb, var(--ground-deep) 60%, transparent);
+  }
+  /*
+   * One flip card. The caller gives it a height, and the numeral and the name
+   * size themselves from the card, so the same card works in a row of a phone
+   * and across a whole screen. --team and --team-ink are the team's color and
+   * the letter that reads on it.
+   */
+  .flip-card {
+    position: relative;
+    display: block;
+    width: 100%;
+    container-type: size;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    color: var(--ink);
+    text-align: center;
+    perspective: 1100px;
+  }
+  .flip-leaf {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    transform-origin: 50% -4px;
+    backface-visibility: hidden;
+  }
+  button.flip-card:active .flip-leaf:last-of-type {
+    translate: 0 2px;
+  }
+  .flip-score {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-height: 0;
+    padding-top: 9cqh;
+    font-family: var(--font-numeral);
+    /* As large as the card allows, and on a short card what the name strip leaves. */
+    font-size: min(88cqw, 80cqh, (91cqh - var(--strip)) * 1.08);
+    font-weight: 900;
+    line-height: 0.8;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  /*
+   * The strip is as tall on every card, so two cards side by side keep
+   * their numbers level. A long name is set smaller to stay on one line, down
+   * to 16px, and then takes a second.
+   */
+  .flip-name {
+    display: grid;
+    flex: none;
+    place-items: center;
+    height: var(--strip);
+    padding: 0 2.6rem 0 0.4rem;
+    background: var(--team);
+    color: var(--team-ink);
+    font-size: clamp(
+      1rem,
+      min(10cqh, 13cqw, (100cqw - var(--strip-room, 3rem)) / (var(--letters, 8) * 0.53)),
+      2.25rem
+    );
+    font-weight: 800;
+    line-height: 1.08;
+  }
+  /* The plus on the strip says the whole card adds a point. It is not a control of its own. */
+  .flip-plus {
+    position: absolute;
+    z-index: 1;
+    right: 0.4rem;
+    bottom: calc((var(--strip) - 2rem) / 2);
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-tile);
+    background: var(--mark);
+    color: var(--ink);
+    pointer-events: none;
+  }
+  .flip-plus svg {
+    stroke: currentColor;
+    stroke-width: 14;
+  }
+  /* The minus takes a point off. It is a white key wherever it stands, and on the scoring page that is the other end of the strip. */
+  .minus-key {
+    --focus: var(--ink);
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3.75rem;
+    min-height: 3rem;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-tile);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .minus-key svg {
+    stroke: currentColor;
+    stroke-width: 14;
+  }
+  .minus-key:hover {
+    background: var(--fill);
+  }
+  .minus-key:disabled {
+    border-color: var(--control-line);
+    background: transparent;
+    color: var(--control-line);
+    cursor: default;
+  }
+  .flip-strip-tall {
+    --strip: max(3.75rem, 15cqh);
+  }
+  .flip-strip-tall .flip-name {
+    --strip-room: 9.2rem;
+    padding-inline: 4.6rem;
+  }
+  .flip-strip-tall > .minus-key {
+    position: absolute;
+    z-index: 4;
+    bottom: calc((var(--strip) - max(3rem, var(--strip) - 1rem)) / 2);
+    left: 0.4rem;
+    height: max(3rem, calc(var(--strip) - 1rem));
+  }
+  /* There the plus is the minus's twin. */
+  .flip-strip-tall .flip-plus {
+    bottom: calc((var(--strip) - max(3rem, var(--strip) - 1rem)) / 2);
+    width: 3.75rem;
+    height: max(3rem, calc(var(--strip) - 1rem));
+  }
+  .flip-strip-tall > .minus-key:disabled {
+    background: var(--surface);
+  }
+  /* A card that cannot be tapped has no plus, so its name takes the whole strip. */
+  .flip-card-still .flip-name {
+    --strip-room: 0.8rem;
+    padding-inline: 0.4rem;
+  }
+  /* The winner's card is yellow. The other side's stays readable and steps back. */
+  .flip-card-won .flip-leaf {
+    background: var(--mark);
+  }
+  .flip-card-lost .flip-leaf {
+    background: #e3e6df;
+    color: #747e7b;
+  }
+  /* The old sheet swings up over the rings, and a point taken back drops the last one down again. */
+  .flip-leaf-over {
+    z-index: 2;
+    animation: flip-over 0.42s cubic-bezier(0.5, 0.05, 0.7, 0.6) forwards;
+    pointer-events: none;
+  }
+  .flip-leaf-over::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+    opacity: 0;
+    animation: flip-shade 0.42s ease-in forwards;
+  }
+  .flip-leaf-back {
+    z-index: 2;
+    animation: flip-back 0.4s cubic-bezier(0.2, 0.6, 0.3, 1);
+  }
+  @keyframes flip-load {
+  0%,
+  35% {
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
+  70% {
+    transform: rotateX(100deg);
+    opacity: 1;
+  }
+  71%,
+  100% {
+    transform: rotateX(100deg);
+    opacity: 0;
+  }
+}
+@keyframes flip-over {
+    to { transform: rotateX(108deg); }
+  }
+  @keyframes flip-back {
+    from { transform: rotateX(108deg); }
+  }
+  @keyframes flip-shade {
+    to { opacity: 0.45; }
+  }
+  /* The small flip card: a numeral over the foot in the team's color, hung from two staples. */
+  .mini-card {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    flex-direction: column;
+    width: 2.75rem;
+    padding-top: 0.5rem;
+    border-radius: var(--radius-tile);
+    background: var(--surface);
+    color: var(--ink-soft);
+    text-align: center;
+    font-family: var(--font-numeral);
+    font-size: var(--text-score);
+    font-weight: 900;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    box-shadow:
+      0 0 0 1.5px #aeb5ac,
+      0 3px 0 var(--sheet);
+  }
+  .mini-card::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 22%;
+    right: 22%;
+    height: 9px;
+    border: solid var(--wire);
+    border-width: 0 3px;
+  }
+  .mini-card::after {
+    content: "";
+    height: 0.4375rem;
+    margin-top: 0.125rem;
+    border-radius: 0 0 var(--radius-chip) var(--radius-chip);
+    background: var(--team, transparent);
+  }
+  /* In a table, where a row is one line tall. */
+  .mini-card-small {
+    width: 1.875rem;
+    padding-top: 0.3125rem;
+    font-size: var(--text-section);
+  }
+  .mini-card-small::after {
+    height: 0.1875rem;
+  }
+  .mini-card-lead {
+    color: var(--ink);
+  }
+  .mini-card-won {
+    background: var(--mark);
+    color: var(--ink);
+  }
+  /*
+   * A match's place in a round. From a tablet up an ink line leaves it for
+   * the match it leads to: data-joins says whether two meet or one goes
+   * straight on, and data-joined that a line comes in.
+   */
+  .bracket-cell {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    padding-block: 0.5rem;
+  }
+  @variant sm {
+    .bracket-cell {
+      padding: 0.625rem 0.875rem;
+    }
+    .bracket-cell[data-joined]::before,
+    .bracket-cell[data-joins]::after {
+      content: "";
+      position: absolute;
+      width: 0.875rem;
+      border: 0 solid var(--ink);
+    }
+    .bracket-cell[data-joined]::before {
+      top: calc(50% - 1px);
+      left: 0;
+      border-top-width: 2px;
+    }
+    .bracket-cell[data-joins]::after {
+      top: calc(50% - 1px);
+      right: 0;
+      border-top-width: 2px;
+    }
+    .bracket-cell[data-joins="pair"]:nth-child(odd)::after {
+      bottom: 0;
+      border-right-width: 2px;
+    }
+    .bracket-cell[data-joins="pair"]:nth-child(even)::after {
+      top: 0;
+      bottom: calc(50% - 1px);
+      border-top-width: 0;
+      border-right-width: 2px;
+      border-bottom-width: 2px;
+    }
+  }
+  /* A side with many rounds shows one at a time up to a desktop, so its lines lead nowhere. */
+  @variant max-lg {
+    .bracket-cell[data-many] {
+      padding-inline: 0;
+    }
+    .bracket-cell[data-many]::before,
+    .bracket-cell[data-many]::after {
+      display: none;
+    }
+  }
+  /* A blank card that turns over and over while a page loads. */
+  .flip-loader {
+    position: relative;
+    width: 4rem;
+    height: 5.5rem;
+    border-radius: var(--radius-card);
+    background: linear-gradient(var(--surface) 74%, var(--mark) 74%);
+    box-shadow: 0 4px 0 var(--sheet);
+    perspective: 500px;
+  }
+  .flip-loader::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-card);
+    background: linear-gradient(var(--fill) 74%, var(--sheet) 74%);
+    transform-origin: top;
+    animation: flip-load 1.4s cubic-bezier(0.5, 0.05, 0.7, 0.6) var(--delay, 0s) infinite;
+  }
+  .flip-loader::after {
+    content: "";
+    position: absolute;
+    top: -0.4rem;
+    left: 24%;
+    right: 24%;
+    height: 0.8rem;
+    border: solid var(--wire);
+    border-width: 0 4px;
+  }
+  /* A file tab: it stands on whatever it opens, taller and white when it is the open one. */
+  .folder-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    background: var(--ground-deep);
+    color: var(--on-ground);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  /* In the app's own tab bar a shut tab is a grey divider, so it reads as one of a set of files. */
+  .folder-tab-shut {
+    --focus: var(--ink);
+    background: #d9dfd8;
+    color: #37413f;
+  }
+  .folder-tab-open {
+    --focus: var(--ink);
+    background: var(--surface);
+    color: var(--ink);
+  }
   /*
    * A dialog's frame: a card's surface and radius without a card's layout. The
    * overlay dims the page behind it, so it needs no border and no shadow. It
    * sets its own ink and font, because a dialog opens in a portal on <body>.
    */
   .dialog {
+    --focus: var(--ink);
     color: var(--ink);
     background: var(--surface);
     border-radius: var(--radius-card);
@@ -145,7 +581,7 @@
   }
 
   /*
-   * The one shadow, for what floats over a page that is not dimmed: a menu,
+   * The floating shadow, for what floats over a page that is not dimmed: a menu,
    * the undo toast, the fullscreen bar. A hairline marks the edge where white
    * sits on white, and a soft drop lifts it. Both are the ink, thinned.
    */
@@ -157,19 +593,13 @@
 
   /*
    * A bar on ink with white text: the undo toast and the reload banner. A
-   * green button sits on it as the one thing to tap. Every focus ring on the
-   * bar is white, because the green button's own ring is ink and the default
-   * green ring is faint on ink. The button selectors are spelled out so the
-   * bar outranks the ring each button sets for itself further down.
+   * yellow button sits on it as the one thing to tap. Every focus ring on the
+   * bar is white.
    */
   .ink-bar {
+    --focus: #ffffff;
     background: var(--ink);
     color: #fff;
-  }
-
-  .ink-bar :focus-visible,
-  .ink-bar .btn:focus-visible {
-    outline-color: #fff;
   }
 
   /*
@@ -178,6 +608,7 @@
    * <body>, so it sets its own ink and font.
    */
   .menu {
+    --focus: var(--ink);
     padding: 0.25rem;
     border-radius: var(--radius-tile);
     background: var(--surface);
@@ -223,10 +654,6 @@
     color: #fff;
   }
 
-  .menu-item-danger:focus-visible {
-    outline-color: var(--ink);
-  }
-
   /* A card's head: the title on the left, and on the right a link or the meta slot. */
   .card-head {
     display: flex;
@@ -234,7 +661,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.25rem 0.75rem;
-    min-height: 2.75rem;
+    min-height: 3.25rem;
     --head-pad: 0.375rem;
     padding: var(--head-pad) 1rem;
     border-bottom: 1px solid var(--line);
@@ -247,20 +674,8 @@
     min-width: 0;
     color: var(--ink);
     font-size: var(--text-title);
-    font-weight: 700;
+    font-weight: 800;
   }
-
-  /* The grey backing behind the glyph in a card's title. */
-  .card-icon {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: var(--radius-chip);
-    background: var(--fill);
-  }
-
   /* A text link: in a card's head, at a card's foot, or as a page's way back. */
   .card-link {
     display: inline-flex;
@@ -298,11 +713,11 @@
     gap: 0.375rem;
     flex: none;
     padding: 0.25rem 0.625rem;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-chip);
     background: var(--fill);
     color: var(--ink);
     font-size: var(--text-caption);
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.25rem;
     white-space: nowrap;
   }
@@ -312,44 +727,53 @@
     color: var(--action);
   }
 
-  /* A date tile: a short month over the day of the month. */
+  /* A date tile: a leaf of a tear-off calendar, the month on its bound edge over the day. */
   .date-tile {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
     flex: none;
-    width: 2.75rem;
-    padding: 0.3125rem 0 0.375rem;
+    width: 3.5rem;
+    overflow: hidden;
+    border: 2px solid var(--ink);
     border-radius: var(--radius-tile);
-    background: var(--fill);
+    background: var(--surface);
     color: var(--ink);
-    font-size: 1.125rem;
-    font-weight: 800;
-    line-height: 1.1;
+    text-align: center;
+    font-family: var(--font-numeral);
+    font-size: 2.375rem;
+    font-weight: 900;
+    line-height: 1;
     font-variant-numeric: tabular-nums;
   }
-
   .date-tile-month {
-    color: var(--ink-soft);
-    font-size: 0.6875rem;
-    font-weight: 600;
+    margin-bottom: 0.1875rem;
+    background: var(--action);
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.375rem;
   }
-
   /*
-   * Buttons. Five kinds on one base, each a pill at least 44px tall:
-   * btn-action is the green main button, btn-ink the black pill for a row's
-   * own action, btn-fill the grey button for secondary actions, btn-danger
-   * the red button that confirms a destructive dialog, and btn-danger-quiet
-   * the white button with red text for a destructive action on a row.
+   * Buttons. Five kinds on one base, each a square-cornered plate at least
+   * 44px tall with an ink edge: btn-action is the yellow main button, btn-ink
+   * the filled black one for a dialog's main action, btn-fill the white one
+   * for everything beside the main action, btn-danger the red button that
+   * confirms a destructive dialog, and btn-danger-quiet the white button with
+   * red text for a destructive action on a row.
    */
   .btn {
+    /* Positioned, so words kept for screen readers stay inside it and add no height to the page. */
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     min-height: 2.75rem;
-    padding: 0.5rem 1.125rem;
-    border-radius: var(--radius-pill);
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-tile);
     font-size: var(--text-label);
     font-weight: 700;
     line-height: 1.15;
@@ -357,106 +781,79 @@
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
   }
-
-  /* The main button is 52px. In a toolbar or on the ink bar, min-h-11 brings it back to 44px. */
   .btn-action {
-    background: var(--action);
-    color: #fff;
-    min-height: 3.25rem;
-    padding-inline: 1.5rem;
-    font-size: var(--text-title);
+    background: var(--mark);
+    color: var(--ink);
+    min-height: 3rem;
+    padding-inline: 1.25rem;
   }
-
   .btn-ink {
     background: var(--ink);
     color: #fff;
   }
-
-  /* On the ground this button has no edge. It belongs on a surface. */
   .btn-fill {
-    background: var(--fill);
+    background: var(--surface);
     color: var(--ink);
   }
-
   .btn-danger {
+    border-color: var(--danger);
     background: var(--danger);
     color: #fff;
   }
-
   /*
    * Remove, Discard, and Delete repeat down a list, where a column of filled
    * red reads as an alarm. This one is white with red text and the control
    * edge, so the red is in the word and the filled button is left for the
-   * confirm. Red text needs white under it: on fill it drops to 4.28 to 1.
+   * confirm.
    */
   .btn-danger-quiet {
-    border: 1px solid var(--control-line);
+    border-color: var(--control-line);
     background: var(--surface);
     color: var(--danger);
-    transition: background-color 0.15s ease, border-color 0.15s ease;
   }
-
   /* Hover, where there is a pointer to hover with. */
   @media (hover: hover) {
     .btn-action:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--action) 88%, var(--ink));
+      background: color-mix(in srgb, var(--mark) 75%, #ffffff);
     }
-
     .btn-ink:hover:not(:disabled) {
       background: color-mix(in srgb, var(--ink) 84%, var(--surface));
     }
-
     .btn-fill:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--fill) 93%, var(--ink));
+      background: var(--fill);
     }
-
     .btn-danger:hover:not(:disabled) {
       background: color-mix(in srgb, var(--danger) 88%, var(--ink));
     }
-
     .btn-danger-quiet:hover:not(:disabled) {
       border-color: var(--danger);
     }
   }
-
   /* Pressed: one step further than hover. Every <button> also shrinks a touch, below. */
   .btn-action:active:not(:disabled) {
-    background: color-mix(in srgb, var(--action) 78%, var(--ink));
+    background: color-mix(in srgb, var(--mark) 88%, var(--ink));
   }
-
   .btn-ink:active:not(:disabled) {
     background: color-mix(in srgb, var(--ink) 72%, var(--surface));
   }
-
   .btn-fill:active:not(:disabled) {
-    background: color-mix(in srgb, var(--fill) 86%, var(--ink));
+    background: color-mix(in srgb, var(--fill) 90%, var(--ink));
   }
-
   .btn-danger:active:not(:disabled) {
     background: color-mix(in srgb, var(--danger) 78%, var(--ink));
   }
-
   .btn-danger-quiet:active:not(:disabled) {
     border-color: var(--danger);
     background: var(--danger-tint);
   }
-
   .btn:focus-visible {
-    outline: 2px solid var(--action);
+    outline: 3px solid var(--focus);
     outline-offset: 2px;
   }
-
-  /* A green ring beside a green or red button reads as part of it, so theirs is ink. */
-  .btn-action:focus-visible,
-  .btn-danger:focus-visible,
-  .btn-danger-quiet:focus-visible {
-    outline-color: var(--ink);
-  }
-
   /* aria-disabled is for a link drawn as a button, which has no disabled state of its own. */
   .btn:disabled,
   .btn[aria-disabled="true"] {
-    opacity: 0.45;
+    opacity: 0.5;
     cursor: not-allowed;
   }
 
@@ -469,7 +866,7 @@
     border-radius: var(--radius-pill);
   }
 
-  /* Live is green and pulses. It sits before a count or inside a green chip. */
+  /* Live is teal and pulses. It sits before a count or inside a live chip. */
   .live-dot {
     display: inline-block;
     flex: none;
@@ -501,13 +898,6 @@
     to { transform: rotate(360deg); }
   }
 
-  /* The big score on a team-color panel: a soft shadow lifts the white digits off the color. */
-  .team-panel-score {
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    /* Tabular figures, so the digits hold their place as the score changes. */
-    font-variant-numeric: tabular-nums;
-  }
-
   /*
    * A table: column heads in soft ink over a line rule, rows divided by line
    * rules, digits held in place. The compact size tightens the columns and
@@ -516,7 +906,7 @@
   .data-table th {
     padding-block: 0.5rem;
     padding-inline: 0.5rem;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 2px solid var(--ink);
     color: var(--ink-soft);
     font-size: var(--text-caption);
     font-weight: 600;
@@ -530,9 +920,26 @@
     font-size: var(--text-label);
     font-variant-numeric: tabular-nums;
   }
+  /* A column of figures is set in the numeral face, as every score is. */
+  .data-table td.figure {
+    font-family: var(--font-numeral);
+    font-size: var(--text-section);
+    font-weight: 800;
+    line-height: 1;
+  }
 
   .data-table tr:last-child td {
     border-bottom: none;
+  }
+
+  /* A table with a wide screen to itself stands a little taller. */
+  @variant lg {
+    .data-table-compact td {
+      padding-block: 0.875rem;
+    }
+    .data-table-compact td.figure {
+      font-size: 1.625rem;
+    }
   }
 
   .data-table-compact th,
@@ -542,8 +949,8 @@
   }
 
   /*
-   * Form controls. Each is a 10px box on surface with the control edge, and
-   * on focus the edge turns green under a 2px ring. Their text is 16px, the
+   * Form controls. Each is a square-cornered box with the control
+   * edge, and on focus the edge turns teal under a 2px ring. Their text is 16px or more, the
    * size below which a phone zooms the page when a field takes focus.
    *
    * field is the box around a bare <input>, so an icon or a button can sit
@@ -555,7 +962,7 @@
     align-items: center;
     gap: 0.6rem;
     min-height: 2.75rem;
-    border: 1px solid var(--control-line);
+    border: 2px solid var(--control-line);
     border-radius: var(--radius-tile);
     background: var(--surface);
     padding: 0 0.8rem;
@@ -565,7 +972,7 @@
   .field:focus-within {
     border-color: var(--action);
     outline: 2px solid var(--action);
-    outline-offset: -1px;
+    outline-offset: -2px;
   }
 
   .field input {
@@ -581,7 +988,7 @@
 
   .field-area {
     width: 100%;
-    border: 1px solid var(--control-line);
+    border: 2px solid var(--control-line);
     border-radius: var(--radius-tile);
     background: var(--surface);
     padding: 0.625rem 0.8rem;
@@ -595,7 +1002,7 @@
   .field-area:focus {
     border-color: var(--action);
     outline: 2px solid var(--action);
-    outline-offset: -1px;
+    outline-offset: -2px;
   }
 
   /* A native select. The caller lays a chevron-down glyph over its right end. */
@@ -603,7 +1010,7 @@
     width: 100%;
     min-height: 2.75rem;
     appearance: none;
-    border: 1px solid var(--control-line);
+    border: 2px solid var(--control-line);
     border-radius: var(--radius-tile);
     background: var(--surface);
     padding: 0.5rem 2.2rem 0.5rem 0.8rem;
@@ -617,7 +1024,7 @@
   .field-select:focus {
     border-color: var(--action);
     outline: 2px solid var(--action);
-    outline-offset: -1px;
+    outline-offset: -2px;
   }
 
   /* A search field: a glyph, then a bare <input> of a fixed width. */
@@ -626,7 +1033,7 @@
     align-items: center;
     gap: 0.4rem;
     min-height: 2.75rem;
-    border: 1px solid var(--control-line);
+    border: 2px solid var(--control-line);
     border-radius: var(--radius-tile);
     background: var(--surface);
     padding: 0 0.7rem;
@@ -636,7 +1043,7 @@
   .field-search:focus-within {
     border-color: var(--action);
     outline: 2px solid var(--action);
-    outline-offset: -1px;
+    outline-offset: -2px;
   }
 
   .field-search input {
@@ -696,19 +1103,18 @@
 }
 
 /*
- * The team mark, drawn by src/components/shared/TeamMark.tsx. The shield's
- * corners are a shape of their own, 28% on top and 44% at the foot, and no
- * step of the radius scale. The guard lets this one declaration through by
- * its value and fails on any other radius that is written out. The component
- * sets the size, the letter's size, and the team's color inline. In the
- * components layer, so a utility on the mark wins over it.
+ * The team mark, drawn by src/components/shared/TeamMark.tsx: a square chip
+ * cut from the team's colored card. The component sets the size, the letter's
+ * size, and the team's color inline. In the components layer, so a utility
+ * on the mark wins over it.
  */
 @layer components {
   .team-mark {
     display: inline-grid;
     place-items: center;
     flex: none;
-    border-radius: 28% 28% 44% 44%;
+    border-radius: var(--radius-chip);
+    font-family: var(--font-numeral);
     font-weight: 800;
     line-height: 1;
   }
@@ -728,7 +1134,7 @@ body {
 
 /* The ground shows past the page's edges when it is pulled beyond them. */
 html {
-  background-color: var(--ground);
+  background: var(--ground) repeating-linear-gradient(0deg, #00000000 0 3px, #0a5a5c55 3px 4px);
 }
 
 body {
@@ -782,21 +1188,20 @@ body {
     @apply border-line outline-action/50;
   }
   body {
-    @apply bg-ground text-ink;
+    @apply text-on-ground;
   }
 
   :focus-visible {
-    outline: 2px solid var(--action);
+    outline: 3px solid var(--focus);
     outline-offset: 2px;
   }
-
   ::placeholder {
     color: var(--ink-soft);
     opacity: 1;
   }
 
   ::selection {
-    background: var(--action-tint);
+    background: var(--mark);
     color: var(--ink);
   }
 }

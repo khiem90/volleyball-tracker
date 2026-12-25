@@ -47,14 +47,11 @@ export const HelpAccordion = memo(() => {
   return (
     <div>
       <h3 className="mb-3 flex items-center gap-2 text-label font-bold">
-        <span className="card-icon text-caption" aria-hidden="true">
-          ?
-        </span>
-        Help & Information
+        About 5-1 rotations
       </h3>
 
       <div className="flex flex-col gap-1">
-        <AccordionItem title="What are Rotations 1-6?" defaultOpen>
+        <AccordionItem title="What are rotations 1 to 6?" defaultOpen>
           <p>
             In volleyball, teams rotate clockwise each time they win serve. The
             6 rotations represent the 6 possible starting positions:

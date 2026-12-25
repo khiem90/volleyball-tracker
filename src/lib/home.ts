@@ -1,5 +1,9 @@
+import { courtLabel, courtsView, matchLabel, roleFor } from "@/lib/console";
+import { entryTeams } from "@/lib/entries";
 import { isRotationFormat } from "@/lib/formats";
 import { ledgerRows, type LedgerRow } from "@/lib/history";
+import { scoringAccess } from "@/lib/scoring";
+import type { Team } from "@/lib/teamShapes";
 import type { Match, PersistentTeam, Tournament } from "@/types/game";
 
 /**
@@ -52,6 +56,117 @@ export const liveTournaments = (tournaments: Tournament[], matches: Match[]): Li
         inPlay: own.filter((m) => m.status === "in_progress").length,
       };
     });
+};
+
+// ============================================
+// The match on the table
+// ============================================
+
+/** A match Home can score or start where it stands. */
+export interface TableMatch {
+  match: Match;
+  home: Team;
+  away: Team;
+  /** Where it is played: its court, or its round. */
+  label: string;
+  canScore: boolean;
+}
+
+/** What Home opens on: one tournament's matches with the one to score first, or a quick match. */
+export interface HomeTable {
+  /** Null for a quick match. */
+  tournament: Tournament | null;
+  main: TableMatch;
+  /** The tournament's other courts, or its next match. */
+  others: TableMatch[];
+  /** The teams waiting for a court, first to play first. Empty outside the rotation formats. */
+  queue: Team[];
+}
+
+/** One tournament's matches that are being played or could start, the ones being played first. */
+const tableOf = (
+  tournament: Tournament,
+  matches: Match[],
+  roster: PersistentTeam[],
+  uid: string | null,
+): HomeTable | null => {
+  const teams = entryTeams(tournament, roster);
+  const teamOf = (id: string) => teams.find((team) => team.id === id);
+  const role = roleFor(tournament.ownerId, uid);
+  const view = courtsView(
+    tournament,
+    matches.filter((match) => match.tournamentId === tournament.id),
+  );
+  const seat = (match: Match, label: string): TableMatch[] => {
+    const home = teamOf(match.homeTeamId);
+    const away = teamOf(match.awayTeamId);
+    if (!home || !away) return [];
+    return [
+      { match, home, away, label, canScore: scoringAccess(role, match, tournament).canScore },
+    ];
+  };
+  const seats =
+    view.kind === "rotation"
+      ? view.courts.flatMap((court) =>
+          court.match ? seat(court.match, courtLabel(tournament, court.court)) : [],
+        )
+      : [...view.live, ...view.pending.slice(0, 1)].flatMap((match) =>
+          seat(match, matchLabel(tournament, match)),
+        );
+  const main = seats.find((item) => item.match.status === "in_progress") ?? seats[0];
+  if (!main) return null;
+  return {
+    tournament,
+    main,
+    others: seats.filter((item) => item !== main),
+    queue:
+      view.kind === "rotation"
+        ? view.queue.flatMap((id) => teamOf(id) ?? [])
+        : [],
+  };
+};
+
+/** When a tournament last moved: its latest result, or its start. */
+const movedAt = (tournament: Tournament, matches: Match[]): number =>
+  matches.reduce(
+    (latest, match) =>
+      match.tournamentId === tournament.id ? Math.max(latest, match.completedAt ?? 0) : latest,
+    startedAt(tournament),
+  );
+
+/**
+ * The match Home opens on. A match being played in a live tournament comes
+ * first. After that it is whichever moved last: a quick match left open, or
+ * a live tournament with a match ready to start. So the tournament stays on
+ * Home between two of its matches, and last week's quick match does not
+ * push it off. Null when there is nothing to score.
+ */
+export const homeTable = (
+  live: Tournament[],
+  matches: Match[],
+  roster: PersistentTeam[],
+  uid: string | null,
+): HomeTable | null => {
+  const tables = [...live]
+    .sort((a, b) => movedAt(b, matches) - movedAt(a, matches))
+    .flatMap((tournament) => tableOf(tournament, matches, roster, uid) ?? []);
+  const playing = tables.find((table) => table.main.match.status === "in_progress");
+  if (playing) return playing;
+
+  const quick = matches
+    .filter((match) => !match.tournamentId && match.status === "in_progress")
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .flatMap((match): TableMatch[] => {
+      const home = roster.find((team) => team.id === match.homeTeamId);
+      const away = roster.find((team) => team.id === match.awayTeamId);
+      if (!home || !away) return [];
+      return [{ match, home, away, label: "Quick match", canScore: true }];
+    })[0];
+  const next = tables[0] ?? null;
+  if (quick && !(next?.tournament && movedAt(next.tournament, matches) > quick.match.createdAt)) {
+    return { tournament: null, main: quick, others: [], queue: [] };
+  }
+  return next;
 };
 
 // ============================================
