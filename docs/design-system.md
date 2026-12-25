@@ -50,9 +50,9 @@ number printed on a card and for the figures of a table.
 | --- | --- | --- |
 | `text-page-title` | 32 to 44px | The page's name. |
 | `text-section` | 22px | A heading written on the table, a pad's name. |
-| `text-title` | 18px | A card's title, a row's name. |
-| `text-body`, `text-label` | 16px | Text, and the words on a control. |
-| `text-caption` | 15px | Secondary text. |
+| `text-title` | 19px | A card's title, a row's name. |
+| `text-body`, `text-label` | 17px | Text, and the words on a control. |
+| `text-caption` | 16px | Secondary text. |
 | `text-tab` | 14px | A phone tab, and nothing else. |
 | `text-score` | 34px | A number on a mini card. |
 
@@ -72,6 +72,8 @@ line above a heading, no dots or dashes joining facts. Write a comma.
 - `MiniCard` is one number hung from staples, with the team's color at its foot. `tone="won"` is yellow. `mini-card-small` fits a table row.
 - `ScoreLine` is a match on one line: name, two mini cards, name. With no score yet the cards carry the teams' two letters. A result with no points shows W and L, and a forfeit W and F.
 - `BracketTile` is a match in a bracket, a side to a line. Its foot is yellow when a tap scores it.
+- `OwnListCard` is an RSVP list of your own: when, a pip a spot, and the first names in.
+- On a phone a tournament with several courts shows one at a time, under a row of court buttons with their scores.
 - `TournamentPad` is a tournament: its name, its facts, what is happening, and a stripe for each team.
 - `TeamMark` is a team's two letters on its color. Its name always sits beside it.
 - `FormatPicture` draws how a format plays, in the same little cards.

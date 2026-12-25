@@ -6,59 +6,21 @@ import {
   Card,
   CardEmpty,
   CardError,
-  Chip,
-  DateTile,
-  NoDateTile,
   PageLoadingSpinner,
 } from "@/components/shared";
+import { OwnListCard } from "@/components/rsvpList/OwnListCard";
 import { AccountListsCard } from "@/components/rsvpList/AccountListsCard";
 import { PageHeader } from "@/components/shell/PageHeader";
-import { timeLabel } from "@/lib/rsvp";
-import { TAKES_LABEL } from "@/lib/rsvpList";
 import { cn } from "@/lib/utils";
 import type { RsvpList } from "@/types/game";
 
-/**
- * One list as a card that opens it: a date tile, its name, when it is, what
- * it takes and how many, and whether its link is on.
- */
-const ListCard = ({ list, zone }: { list: RsvpList; zone: string }) => {
-  const when =
-    list.scheduledAt === undefined
-      ? "No scheduled time yet"
-      : timeLabel(list.scheduledAt, list.scheduledZone, zone).viewer;
-
-  return (
-    <Link
-      href={`/rsvp/${list.id}`}
-      className="card flex-row items-start gap-4 p-4 transition-transform motion-safe:hover:-translate-y-0.5"
-    >
-      {list.scheduledAt === undefined ? (
-        <NoDateTile />
-      ) : (
-        <DateTile at={list.scheduledAt} zone={zone} />
-      )}
-      <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
-        <span className="text-section font-extrabold leading-snug wrap-anywhere">{list.name}</span>
-        <span className="font-semibold">{when}</span>
-        <span className="text-caption text-ink-soft">
-          {TAKES_LABEL[list.takes]}, room for {list.capacity}
-        </span>
-        <Chip tone={list.enabled ? "action" : "fill"} className="mt-2.5">
-          Link {list.enabled ? "on" : "off"}
-        </Chip>
-      </span>
-    </Link>
-  );
-};
-
-const Lists = ({ title, lists, zone }: { title: string; lists: RsvpList[]; zone: string }) => (
+const Lists = ({ title, lists, zone, uid }: { title: string; lists: RsvpList[]; zone: string; uid: string }) => (
   <section aria-label={title}>
     <h2 className="text-section font-extrabold">{title}</h2>
     <ul className="mt-4 grid gap-x-6 gap-y-8 sm:grid-cols-2">
       {lists.map((list) => (
         <li key={list.id}>
-          <ListCard list={list} zone={zone} />
+          <OwnListCard list={list} zone={zone} uid={uid} />
         </li>
       ))}
     </ul>
@@ -73,7 +35,7 @@ const Lists = ({ title, lists, zone }: { title: string; lists: RsvpList[]; zone:
 export default function RsvpListsPage() {
   const page = useListsPage();
 
-  if (page.isLoading) return <PageLoadingSpinner />;
+  if (page.isLoading || page.uid === null) return <PageLoadingSpinner />;
 
   const { lists } = page;
   const isEmpty = lists !== null && lists.upcoming.length === 0 && lists.over.length === 0;
@@ -113,9 +75,9 @@ export default function RsvpListsPage() {
         ) : (
           <>
             {lists.upcoming.length > 0 && (
-              <Lists title="Upcoming" lists={lists.upcoming} zone={page.zone} />
+              <Lists title="Upcoming" lists={lists.upcoming} zone={page.zone} uid={page.uid} />
             )}
-            {lists.over.length > 0 && <Lists title="Over" lists={lists.over} zone={page.zone} />}
+            {lists.over.length > 0 && <Lists title="Over" lists={lists.over} zone={page.zone} uid={page.uid} />}
           </>
         )}
       </div>

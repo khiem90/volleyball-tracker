@@ -24,6 +24,7 @@ export const useListsPage = () => {
   return {
     /** True until the account and its lists are known. */
     isLoading: isAuthLoading || !user || (lists === null && error === null),
+    uid: user?.uid ?? null,
     /** The lists in the tab's order, or null when they could not be loaded. */
     lists: ordered,
     /** The lists the account has answered, its own included. */

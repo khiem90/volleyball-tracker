@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { Card, CardEmpty } from "@/components/shared/Card";
+import { FlipCard } from "@/components/match/FlipCard";
 import { Icon } from "@/components/shared/Icon";
 import type { TeamRow } from "@/lib/console";
 import { isMixedTeam } from "@/lib/entries";
@@ -77,7 +78,8 @@ const AddTeamForm = ({
 };
 
 /**
- * The Teams tab: every entry with its record in this tournament. A mixed
+ * The Teams tab: every entry with its record in this tournament, as rows on a
+ * phone and while editing, and as win cards from a tablet up. A mixed
  * team shows its players under its name, to everyone who can open the tab,
  * and to the owner of a draft or live tournament an Edit button for its
  * name and players. A roster team has none: it is renamed on the roster.
@@ -163,7 +165,31 @@ export const TeamsPanel = ({
       ) : (
         // Positioned, so the labels written for screen readers alone stay inside
         // the wrapper. Left to the page, they made a phone's page wider than its screen.
-        <div className="relative overflow-x-auto">
+        <>
+        {!hasActions && (
+          <ul className="grid gap-x-5 gap-y-8 bg-fill px-5 pb-8 pt-8 max-md:hidden md:grid-cols-3 xl:grid-cols-4">
+            {rows.map((row, i) => (
+              <li key={row.teamId} className={row.withdrawn ? "opacity-60" : undefined}>
+                {/* Matches won, or in a draft the order the teams are entered in. */}
+                <FlipCard
+                  name={row.name}
+                  color={team(row.teamId).color}
+                  score={started ? row.won : i + 1}
+                  className="h-40 [--ring-width:11px]"
+                />
+                {(started || row.withdrawn) && (
+                  <span className="mt-4 block text-center font-semibold">
+                    {row.withdrawn ? "Withdrawn" : `${row.won} won, ${row.lost} lost`}
+                  </span>
+                )}
+                {row.players && row.players.length > 0 && (
+                  <span className={`block text-center wrap-break-word ${NOTE}`}>{row.players.join(", ")}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className={`relative overflow-x-auto ${hasActions ? "" : "md:hidden"}`}>
           <table className="data-table data-table-compact w-full border-collapse">
             <thead className={started ? undefined : "sr-only"}>
               <tr>
@@ -252,6 +278,7 @@ export const TeamsPanel = ({
             </tbody>
           </table>
         </div>
+        </>
       )}
     </Card>
   );

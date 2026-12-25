@@ -48,14 +48,14 @@
   /* text-section: the heading of a group of cards on the ground, 22px. */
   --text-section: 1.375rem;
   --text-section--line-height: 1.2;
-  /* text-title: a card's title and a row's name, 18px. */
-  --text-title: 1.125rem;
-  /* text-body: body text, 16px. */
-  --text-body: 1rem;
-  /* text-label: the label of a button or a control, 16px. */
-  --text-label: 1rem;
-  /* text-caption: secondary text, 15px. */
-  --text-caption: 0.9375rem;
+  /* text-title: a card's title and a row's name, 19px. */
+  --text-title: 1.1875rem;
+  /* text-body: body text, 17px. */
+  --text-body: 1.0625rem;
+  /* text-label: the label of a button or a control, 17px. */
+  --text-label: 1.0625rem;
+  /* text-caption: secondary text, 16px. */
+  --text-caption: 1rem;
   --text-caption--font-weight: 500;
   /* text-tab: a tab's label on a phone, 13px. */
   --text-tab: 0.875rem;
@@ -359,10 +359,12 @@
   }
   .flip-strip-tall {
     --strip: max(3.75rem, 15cqh);
+    /* Wider than the minus, since it is the one tapped most. */
+    --plus: clamp(5.25rem, 24cqw, 10rem);
   }
   .flip-strip-tall .flip-name {
-    --strip-room: 9.2rem;
-    padding-inline: 4.6rem;
+    --strip-room: calc(var(--plus) + 5.6rem);
+    padding-inline: 4.6rem calc(var(--plus) + 0.9rem);
   }
   .flip-strip-tall > .minus-key {
     position: absolute;
@@ -372,10 +374,9 @@
     width: 3.75rem;
     height: max(3rem, calc(var(--strip) - 1rem));
   }
-  /* There the plus is the minus's twin. */
   .flip-strip-tall .flip-plus {
     bottom: calc((var(--strip) - max(3rem, var(--strip) - 1rem)) / 2);
-    width: 3.75rem;
+    width: var(--plus);
     height: max(3rem, calc(var(--strip) - 1rem));
   }
   .flip-strip-tall > .minus-key:disabled {
@@ -1015,6 +1016,8 @@
   .field input {
     flex: 1;
     align-self: stretch;
+    /* Over the box's own edges, so the part that takes the tap is the full 44px. */
+    margin-block: -2px;
     min-width: 0;
     border: none;
     outline: none;
@@ -1176,6 +1179,7 @@ html {
 
 body {
   font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: var(--text-body);
 }
 
 /* Custom scrollbar - light theme */

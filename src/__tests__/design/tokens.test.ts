@@ -199,10 +199,10 @@ describe("the radius and type scales", () => {
   it.each([
     ["page-title", 32, 44],
     ["section", 22, 22],
-    ["title", 18, 18],
-    ["body", 16, 16],
-    ["label", 16, 16],
-    ["caption", 15, 15],
+    ["title", 19, 19],
+    ["body", 17, 17],
+    ["label", 17, 17],
+    ["caption", 16, 16],
     ["tab", 14, 14],
     ["score", 34, 34],
   ])("text-%s runs from %dpx to %dpx", (step, smallest, largest) => {

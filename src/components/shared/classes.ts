@@ -5,7 +5,7 @@
  */
 
 /**
- * A label over a control, a value, or a group of controls: 13px, medium, in
+ * A label over a control, a value, or a group of controls: 16px, medium, in
  * soft ink. It is the label docs/design-system.md gives a form control.
  */
 export const LABEL = "text-caption font-medium text-ink-soft";

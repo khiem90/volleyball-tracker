@@ -103,18 +103,18 @@ export default function TournamentsPage() {
           <CardEmpty message="No tournaments yet. Make one from your teams, and its courts, schedule and standings run themselves." />
         </Card>
       ) : (
-        // Side by side on a wide screen: what is on now, and beside it what is not started or is over.
+        // Side by side on a wide screen: what is on now and what is ready to start, and beside them what is over.
         <div
           className={cn(
             "grid items-start gap-x-8 gap-y-11",
-            live.length > 0 && drafts.length + completed.length > 0 && "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]",
+            completed.length > 0 && live.length + drafts.length > 0 && "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]",
           )}
         >
-          <Shelf title="Live" pads={live} wide />
           <div className="grid gap-11 empty:hidden">
-            <Shelf title="Drafts" pads={drafts} wide={live.length === 0} onDelete={setDeleting} />
-            <Shelf title="Finished" pads={completed} wide={live.length === 0} />
+            <Shelf title="Live" pads={live} wide />
+            <Shelf title="Drafts" pads={drafts} wide onDelete={setDeleting} />
           </div>
+          <Shelf title="Finished" pads={completed} wide={live.length + drafts.length === 0} />
         </div>
       )}
 

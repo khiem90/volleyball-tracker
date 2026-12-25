@@ -96,9 +96,10 @@ export const MatchScorer = ({
             {note && <span className="block">{note}</span>}
           </p>
         </div>
-        <Link href={scoringHref(match)} className="btn btn-fill shrink-0 max-sm:size-11 max-sm:p-0">
+        <Link href={scoringHref(match)} title="Full screen" className={cn("btn btn-fill shrink-0", headClass ? "size-11 p-0" : "max-sm:size-11 max-sm:p-0")}>
           <Icon id="maximize" size={18} />
-          <span className="max-sm:sr-only">Full screen</span>
+          {/* Beside another court the note needs the width, so the sign stands alone. */}
+          <span className={headClass ? "sr-only" : "max-sm:sr-only"}>Full screen</span>
         </Link>
       </header>
       <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-4">

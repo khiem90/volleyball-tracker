@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { CourtBoard, CourtStrip, MatchScorer, teamPaint } from "@/components/match";
 import { Card, CardEmpty } from "@/components/shared/Card";
 import { Icon } from "@/components/shared/Icon";
@@ -16,6 +17,7 @@ import {
 import type { Side } from "@/lib/scoring";
 import type { Team } from "@/lib/teamShapes";
 import { getChampionCount } from "@/lib/win2out";
+import { cn } from "@/lib/utils";
 import type { Match, Tournament } from "@/types/game";
 import { LatestResults } from "./LatestResults";
 import { MatchRow, WinButton, scoringLink } from "./MatchRow";
@@ -218,6 +220,51 @@ const CourtCard = ({
   );
 };
 
+/**
+ * On a phone, a button per court with its score on it. One court shows at a
+ * time, so its scorer and the queue under it stay near each other.
+ */
+const CourtSwitcher = ({
+  tournament,
+  courts,
+  shown,
+  onShow,
+}: {
+  tournament: Tournament;
+  courts: CourtView[];
+  shown: number | undefined;
+  onShow: (court: number) => void;
+}) => (
+  <div role="group" aria-label="Court shown" className="-mb-4 flex gap-2 overflow-x-auto md:hidden">
+    {courts.map(({ court, match }) => {
+      const on = court === shown;
+      return (
+        <button
+          key={court}
+          type="button"
+          aria-pressed={on}
+          onClick={() => onShow(court)}
+          className={cn(
+            "flex min-h-13 min-w-28 flex-1 cursor-pointer items-center justify-between gap-2 rounded-card px-3.5 font-bold",
+            on ? "bg-surface text-ink [--focus:var(--ink)]" : "bg-ground-deep text-on-ground",
+          )}
+        >
+          {courtLabel(tournament, court)}
+          {match?.status === "in_progress" ? (
+            <span className="font-numeral text-section font-black tabular-nums">
+              {match.homeScore}–{match.awayScore}
+            </span>
+          ) : (
+            <span className={cn("text-caption", on ? "text-ink-soft" : "text-on-ground-soft")}>
+              {match ? "Ready" : "Empty"}
+            </span>
+          )}
+        </button>
+      );
+    })}
+  </div>
+);
+
 /** The strip that says a swap is under way and how to finish or cancel it. */
 const SwapNotice = ({ teamName, onCancel }: { teamName: string; onCancel: () => void }) => (
   <div
@@ -341,6 +388,14 @@ export const CourtsPanel = ({
   onStart: (match: Match) => void;
   controls: CourtControls;
 }) => {
+  const [picked, setPicked] = useState<number | null>(null);
+  const inPlay = view.kind === "rotation" ? view.courts : [];
+  // The court a phone shows: the one picked while it is open, or the one being scored.
+  const shown = (
+    inPlay.find((court) => court.court === picked) ??
+    inPlay.find((court) => court.match?.status === "in_progress") ??
+    inPlay[0]
+  )?.court;
   const courts = courtsWord(tournament, 2);
   const title = capitalize(courts);
   const draft = tournament.status === "draft";
@@ -362,11 +417,8 @@ export const CourtsPanel = ({
             <SwapNotice teamName={team(controls.swapping).name} onCancel={controls.onCancelSwap} />
           </div>
         )}
-        {/* The queue is under the courts on a phone, so who is on next is said above them too. */}
-        {view.queue.length > 0 && (
-          <p className="-mb-4 font-semibold sm:hidden">
-            Up next: {view.queue.slice(0, 2).map((id) => team(id).name).join(", ")}
-          </p>
+        {view.courts.length > 1 && (
+          <CourtSwitcher tournament={tournament} courts={view.courts} shown={shown} onShow={setPicked} />
         )}
         {view.courts.length === 0 ? (
           <Card title={title} className="h-auto">
@@ -376,8 +428,8 @@ export const CourtsPanel = ({
           // A court needs about a phone's width to keep its names whole, so two sit side by side from a tablet up.
           <div className="grid items-start gap-x-6 gap-y-9 md:grid-cols-[repeat(auto-fit,minmax(20rem,1fr))]">
             {view.courts.map((court) => (
+              <div key={court.court} className={cn("min-w-0", court.court !== shown && "max-md:hidden")}>
               <CourtCard
-                key={court.court}
                 first={court === toStart}
                 alone={view.courts.length === 1}
                 tournament={tournament}
@@ -388,6 +440,7 @@ export const CourtsPanel = ({
                 onStart={onStart}
                 controls={controls}
               />
+              </div>
             ))}
           </div>
         )}

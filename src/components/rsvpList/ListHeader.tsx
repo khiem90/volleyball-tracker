@@ -4,20 +4,33 @@ import { useState } from "react";
 import { DateTile, NoDateTile } from "@/components/shared";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { deviceZone, type TimeLabel } from "@/lib/rsvp";
+import { cn } from "@/lib/utils";
 import type { RsvpList } from "@/types/game";
 import type { ListRsvpView } from "./useListRsvpView";
 
 /** The capacity as a row of pips, one a spot, filled for each one taken. Past forty it would be a blur, so it is left out. */
-const Pips = ({ taken, capacity }: { taken: number; capacity: number }) =>
+export const Pips = ({
+  taken,
+  capacity,
+  onCard = false,
+}: {
+  taken: number;
+  capacity: number;
+  /** On a white card the filled ones are teal. */
+  onCard?: boolean;
+}) =>
   capacity > 40 ? null : (
-    <div aria-hidden="true" className="flex flex-wrap gap-1">
+    <span aria-hidden="true" className="flex flex-wrap gap-1">
       {Array.from({ length: capacity }, (_, i) => (
         <span
           key={i}
-          className={`h-5 w-3.5 rounded-chip ${i < taken ? "bg-surface" : "bg-ground-deep"}`}
+          className={cn(
+            "h-5 w-3.5 rounded-chip",
+            i < taken ? (onCard ? "bg-action" : "bg-surface") : onCard ? "bg-line" : "bg-ground-deep",
+          )}
         />
       ))}
-    </div>
+    </span>
   );
 
 /**
