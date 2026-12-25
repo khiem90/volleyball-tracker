@@ -80,6 +80,7 @@ export const FlipCard = ({
   onAdd,
   onTakeOff,
   result = null,
+  ahead = false,
   className,
 }: {
   name: string;
@@ -89,6 +90,8 @@ export const FlipCard = ({
   onAdd?: () => void;
   /** Takes a point off, on a minus at the end of the name strip. */
   onTakeOff?: () => void;
+  /** The side has enough to win and the match is still open: its sheet turns yellow. */
+  ahead?: boolean;
   /** How the match ended for this side, once it has. */
   result?: "won" | "lost" | null;
   className?: string;
@@ -120,7 +123,7 @@ export const FlipCard = ({
   const boxed = onAdd !== undefined && onTakeOff !== undefined;
   const look = cn(
     "flip-card rings stack",
-    result === "won" && "flip-card-won",
+    (result === "won" || ahead) && "flip-card-won",
     result === "lost" && "flip-card-lost",
     !onAdd && "flip-card-still",
     boxed ? "h-full" : className,

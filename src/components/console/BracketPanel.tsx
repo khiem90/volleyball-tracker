@@ -51,7 +51,8 @@ const leadsTo = (rounds: Round[], round: number, at: number, team: TeamLookup): 
 /**
  * One side of the bracket. From a tablet up its rounds are columns joined by
  * lines, scrolling sideways when they do not fit. A phone shows one round at
- * a time under a row of round buttons, and opens on the one being played.
+ * a time under a row of round buttons, with the edge of the next beside it,
+ * and opens on the one being played.
  */
 const Rounds = ({
   rounds,
@@ -85,14 +86,18 @@ const Rounds = ({
           ))}
         </div>
       )}
-      <div className="-mx-4 flex items-stretch overflow-x-auto px-4 pb-2">
+      <div className={cn("-mx-4 flex items-stretch overflow-x-auto px-4 pb-2", many ? "max-lg:gap-3" : "max-sm:gap-3")}>
         {rounds.map((round, i) => (
           <div
             key={round.label}
             className={cn(
               "flex min-w-48 max-w-96 flex-1 shrink-0 flex-col",
-              many ? "max-lg:min-w-full max-lg:max-w-none" : "max-sm:min-w-full max-sm:max-w-none",
-              i !== shown && (many ? "max-lg:hidden" : "max-sm:hidden"),
+              many ? "max-lg:max-w-none" : "max-sm:max-w-none",
+              // The edge of the next round shows beside this one, so it is plain that it goes on.
+              i === shown && i === rounds.length - 1
+                ? many ? "max-lg:min-w-full" : "max-sm:min-w-full"
+                : many ? "max-lg:min-w-[88%]" : "max-sm:min-w-[88%]",
+              i !== shown && i !== shown + 1 && (many ? "max-lg:hidden" : "max-sm:hidden"),
             )}
           >
             <p className={cn(

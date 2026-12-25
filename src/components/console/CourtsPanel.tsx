@@ -84,10 +84,10 @@ const SwapButton = ({
       className={
         controls.swapping
           ? `${ROW_BUTTON} ${starting ? "btn-ink" : "btn-fill"}`
-          : "grid size-11 shrink-0 cursor-pointer place-items-center rounded-tile hover:bg-line disabled:opacity-40"
+          : "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-tile px-2 font-bold hover:bg-line disabled:opacity-40"
       }
     >
-      {starting ? "Cancel" : controls.swapping ? "Swap here" : <Icon id="swap" size={22} />}
+      {starting ? "Cancel" : controls.swapping ? "Swap here" : "Swap"}
     </button>
   );
 };
@@ -356,6 +356,12 @@ export const CourtsPanel = ({
           <div className="lg:col-span-2">
             <SwapNotice teamName={team(controls.swapping).name} onCancel={controls.onCancelSwap} />
           </div>
+        )}
+        {/* The queue is under the courts on a phone, so who is on next is said above them too. */}
+        {view.queue.length > 0 && (
+          <p className="-mb-4 font-semibold sm:hidden">
+            Up next: {view.queue.slice(0, 2).map((id) => team(id).name).join(", ")}
+          </p>
         )}
         {view.courts.length === 0 ? (
           <Card title={title} className="h-auto">

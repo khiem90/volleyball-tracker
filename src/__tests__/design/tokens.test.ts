@@ -203,7 +203,7 @@ describe("the radius and type scales", () => {
     ["body", 16, 16],
     ["label", 16, 16],
     ["caption", 15, 15],
-    ["tab", 13, 13],
+    ["tab", 14, 14],
     ["score", 34, 34],
   ])("text-%s runs from %dpx to %dpx", (step, smallest, largest) => {
     expect(pxRange(tokens[`text-${step}`] ?? "")).toEqual([smallest, largest]);

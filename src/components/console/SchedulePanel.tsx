@@ -1,6 +1,8 @@
 "use client";
 
 import { Card, CardEmpty } from "@/components/shared/Card";
+import { Icon } from "@/components/shared/Icon";
+import { ResultRow } from "@/components/shared/ResultRow";
 import {
   isCorrectable,
   takesInstantWin,
@@ -65,9 +67,6 @@ export const SchedulePanel = ({
           team={team}
           label={label}
           href={scoringLink(match, access)}
-          onCorrect={
-            onCorrect && isCorrectable(tournament, match) ? () => onCorrect(match) : undefined
-          }
           onInstantWin={
             onInstantWin && takesInstantWin(match)
               ? (winnerId) => onInstantWin(match, winnerId)
@@ -86,7 +85,33 @@ export const SchedulePanel = ({
       )}
       {played.length > 0 && (
         <Card title="Played" meta={plural(played.length, "match", "matches")} className="h-auto">
-          {list(played)}
+          <div className="divide-y divide-line">
+            {played.map(({ match, label }) =>
+              // A bye and a slot nobody held have no two teams for a result row.
+              match.isBye || !match.homeTeamId || !match.awayTeamId ? (
+                <MatchRow key={match.id} match={match} team={team} label={label} />
+              ) : (
+                <ResultRow
+                  key={match.id}
+                  match={match}
+                  home={team(match.homeTeamId)}
+                  away={team(match.awayTeamId)}
+                  onClick={
+                    onCorrect && isCorrectable(tournament, match) ? () => onCorrect(match) : undefined
+                  }
+                >
+                  <span className="font-semibold">{label}</span>
+                  {match.forfeitedBy && <span className="block">Forfeit</span>}
+                  {onCorrect && isCorrectable(tournament, match) && (
+                    <span className="flex items-center gap-1 font-bold text-ink">
+                      <Icon id="pencil" size={14} />
+                      Correct
+                    </span>
+                  )}
+                </ResultRow>
+              ),
+            )}
+          </div>
         </Card>
       )}
     </div>

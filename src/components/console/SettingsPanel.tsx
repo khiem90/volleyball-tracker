@@ -269,8 +269,8 @@ export const SettingsPanel = ({
         />
       )}
       {hasActions && (
-        <Card className="h-auto">
-          <div className="flex flex-col gap-4 p-4">
+        <Card title="Copy or finish" className="h-auto">
+          <div className="flex flex-col gap-5 p-4">
             {access.canDuplicate && (
               <Action
                 icon="clipboard"

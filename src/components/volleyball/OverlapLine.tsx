@@ -43,7 +43,7 @@ export const OverlapLine = memo(
         x2={coords2.x}
         y2={coords2.y}
         stroke={OVERLAP_COLORS[overlap.type]}
-        strokeOpacity={isHighlighted ? 1 : 0.5}
+        strokeOpacity={isHighlighted ? 1 : 0.35}
         strokeWidth={isHighlighted ? 3 : 1.5}
         strokeDasharray={overlap.type === "front-back" ? "6 3" : "3 3"}
         className="transition-all duration-200"

@@ -20,3 +20,4 @@ export { BracketTile } from "./BracketTile";
 export { Brand } from "./Brand";
 export { TournamentPad } from "./TournamentPad";
 export { CannotConnect } from "./CannotConnect";
+export { ResultRow } from "./ResultRow";

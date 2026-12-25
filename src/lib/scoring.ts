@@ -187,10 +187,19 @@ export const keepsScreenAwake = (match: Pick<Match, "status">): boolean =>
 // The words under the score
 // ============================================
 
-/** How the match stands, in one line: "Riptide lead by 3", "Level at 11". */
+/**
+ * The side that has the game whichever target it is played to: 25 or more and
+ * two clear, since no volleyball game asks for more. Null before that, and
+ * the players know better than the app.
+ */
+export const gameWonBy = ({ home, away }: Score): Side | null =>
+  Math.max(home, away) >= 25 && Math.abs(home - away) >= 2 ? (home > away ? "home" : "away") : null;
+
+/** How the match stands, in one line: "Riptide lead by 3", "Level at 11", "Riptide have won it". */
 export const standingLine = (score: Score, names: { home: string; away: string }): string => {
   const lead = score.home - score.away;
   if (lead === 0) return score.home === 0 ? "No points yet" : `Level at ${score.home}`;
+  if (gameWonBy(score)) return `${lead > 0 ? names.home : names.away} have won it`;
   return `${lead > 0 ? names.home : names.away} lead by ${Math.abs(lead)}`;
 };
 

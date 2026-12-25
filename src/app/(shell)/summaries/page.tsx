@@ -11,7 +11,7 @@ import {
   CardError,
   Icon,
   PageLoadingSpinner,
-  TeamMark,
+  ResultRow,
   TournamentPad,
 } from "@/components/shared";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -29,7 +29,6 @@ import {
 } from "@/lib/history";
 import { shelves, type Pad } from "@/lib/pads";
 import { csvFile, saveFile } from "@/lib/saveFile";
-import { matchLine, type ScoreSide } from "@/lib/scoreLine";
 import { plural } from "@/lib/utils";
 import { LABEL } from "@/components/shared/classes";
 
@@ -119,57 +118,6 @@ const FilterSelect = ({
     </span>
   </label>
 );
-
-/**
- * One result, as a line a team with the score at its end, and beside them
- * where it was played and when. It is half as tall as a score line with its
- * cards, since this list is the long one.
- */
-const LedgerRowView = ({ row }: { row: LedgerRow }) => {
-  const { homeScore, awayScore, winner, decidedBy } = matchLine(row.match);
-  const side = (which: ScoreSide) => {
-    const team = row[which];
-    const points = which === "home" ? homeScore : awayScore;
-    const won = winner === which;
-    const text =
-      points ?? (decidedBy === "tap" ? (won ? "W" : "L") : decidedBy === "forfeit" ? (won ? "W" : "F") : "");
-    return (
-      <span className="flex items-center gap-2.5">
-        <TeamMark name={team.name} color={team.color} size={26} />
-        <span className={`min-w-0 flex-1 truncate ${won ? "font-extrabold" : "text-ink-soft"}`}>
-          {team.name}
-        </span>
-        <span
-          className={`w-10 shrink-0 rounded-chip text-center font-numeral text-section font-black leading-[1.625rem] tabular-nums ${
-            won ? "bg-mark" : "text-ink-soft"
-          }`}
-        >
-          {text}
-        </span>
-      </span>
-    );
-  };
-  const body = (
-    <>
-      <span className="flex min-w-0 flex-col gap-1.5">
-        {side("home")}
-        {side("away")}
-      </span>
-      <span className="min-w-0 text-caption leading-snug text-ink-soft">
-        <span className="line-clamp-2 font-semibold wrap-anywhere">{playedIn(row)}</span>
-        {timeLabel(row.match.completedAt)}
-      </span>
-    </>
-  );
-  const look = "grid grid-cols-[minmax(0,1fr)_7.75rem] items-center gap-3 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_12rem]";
-  return row.href ? (
-    <Link href={row.href} className={`${look} transition-colors hover:bg-fill focus-visible:-outline-offset-2`}>
-      {body}
-    </Link>
-  ) : (
-    <div className={look}>{body}</div>
-  );
-};
 
 const LedgerCard = ({ rows, error }: { rows: LedgerRow[]; error: string | null }) => {
   const [filters, setFilters] = useState<LedgerFilters>(NO_FILTERS);
@@ -282,7 +230,10 @@ const LedgerCard = ({ rows, error }: { rows: LedgerRow[]; error: string | null }
                     <ul className="divide-y divide-line">
                       {day.rows.map((row) => (
                         <li key={row.match.id}>
-                          <LedgerRowView row={row} />
+                          <ResultRow match={row.match} home={row.home} away={row.away} href={row.href}>
+                            <span className="line-clamp-2 font-semibold wrap-anywhere">{playedIn(row)}</span>
+                            {timeLabel(row.match.completedAt)}
+                          </ResultRow>
                         </li>
                       ))}
                     </ul>

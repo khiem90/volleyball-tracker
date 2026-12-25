@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/shared/Icon";
 import { useMatchScoring } from "@/hooks/useMatchScoring";
-import { looksFinished, scoringHref, seriesInfo, standingLine, type Side } from "@/lib/scoring";
+import { gameWonBy, looksFinished, scoringHref, seriesInfo, standingLine, type Side } from "@/lib/scoring";
 import { fallbackColor } from "@/lib/teamColors";
 import type { Team } from "@/lib/teamShapes";
 import { cn } from "@/lib/utils";
@@ -54,6 +54,7 @@ export const MatchScorer = ({
       name={team.name}
       color={team.color}
       score={score[side]}
+      ahead={gameWonBy(score) === side}
       onAdd={canScore ? () => scoring.addPoint(side) : undefined}
       className={heightClass}
     />

@@ -53,7 +53,7 @@ number printed on a card and for the figures of a table.
 | `text-title` | 18px | A card's title, a row's name. |
 | `text-body`, `text-label` | 16px | Text, and the words on a control. |
 | `text-caption` | 15px | Secondary text. |
-| `text-tab` | 13px | A phone tab, and nothing else. |
+| `text-tab` | 14px | A phone tab, and nothing else. |
 | `text-score` | 34px | A number on a mini card. |
 
 Headings and labels are in sentence case. No forced capitals, no letterspaced
@@ -109,7 +109,7 @@ problem adds `border-danger` and a `text-danger` line with `role="alert"`.
 ## Dialogs, the toast, and loading
 
 - A dialog is `src/components/ui/dialog.tsx`: a white sheet on the dimmed table. Its confirm is the yellow button, or `btn-danger`, and the way out is a white one before it.
-- The undo toast reports a result and what it led to: who plays there next, and the title when the winner is champion, which turns it yellow. It hangs at the top of a phone, so it never covers the court to start next, and at the foot from a tablet up.
+- The undo toast reports a result and what it led to: who plays there next, and the title when the winner is champion, which turns it yellow. It sits at the foot of the page, above a phone's tab bar, so it never covers the title or the way back.
 - `PageLoadingSpinner` is two blank cards turning over. After six seconds it says the connection may be slow. A page asks the server (`useServerReach`) before it says something is not found, and shows `CannotConnect` when nobody answers.
 - An error is a `CardError` beside what failed. There is no toast for one.
 

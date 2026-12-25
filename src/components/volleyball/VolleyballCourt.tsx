@@ -134,8 +134,8 @@ export const VolleyballCourt = memo(
             strokeDasharray="8 4"
           />
           <text
-            x={VIEWBOX_WIDTH - 2}
-            y={attackLineY + 9}
+            x={PADDING + WIDTH - 10}
+            y={attackLineY - 10}
             textAnchor="end"
             className="fill-ink-soft text-[26px] font-semibold"
           >

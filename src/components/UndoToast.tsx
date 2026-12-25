@@ -56,7 +56,7 @@ export const UndoToast = memo(
         exit="exit"
         variants={toastVariants}
         transition={{ type: "spring", stiffness: 400, damping: 30 }}
-        className="fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.5rem)] z-50 mx-auto w-full max-w-md px-3 font-sans md:bottom-6 md:top-auto"
+        className="fixed inset-x-0 bottom-[calc(var(--tab-bar-space)+env(safe-area-inset-bottom)+0.75rem)] z-50 mx-auto w-full max-w-md px-3 font-sans lg:bottom-6"
         role="alert"
         aria-live="polite"
       >

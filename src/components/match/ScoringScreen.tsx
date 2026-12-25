@@ -9,6 +9,7 @@ import { useWakeLock } from "@/hooks/useWakeLock";
 import {
   canComplete as resultCanBeConfirmed,
   keepsScreenAwake,
+  gameWonBy,
   looksFinished,
   standingLine,
   statusLabel,
@@ -111,6 +112,7 @@ export const ScoringScreen = ({
       name={team.name}
       color={color}
       score={team.score}
+      ahead={status !== "completed" && gameWonBy(score) === which}
       onAdd={canScore ? () => onAddPoint(which) : undefined}
       onTakeOff={canScore ? () => onDeductPoint(which) : undefined}
       result={status !== "completed" || !winner ? null : winner === which ? "won" : "lost"}
