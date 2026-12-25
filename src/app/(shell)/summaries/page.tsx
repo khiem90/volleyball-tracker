@@ -231,7 +231,7 @@ const LedgerCard = ({ rows, error }: { rows: LedgerRow[]; error: string | null }
                       {day.rows.map((row) => (
                         <li key={row.match.id}>
                           <ResultRow match={row.match} home={row.home} away={row.away} href={row.href}>
-                            <span className="line-clamp-2 font-semibold wrap-anywhere">{playedIn(row)}</span>
+                            <span className="line-clamp-1 font-semibold wrap-anywhere">{playedIn(row)}</span>
                             {timeLabel(row.match.completedAt)}
                           </ResultRow>
                         </li>

@@ -14,6 +14,10 @@ import type { Match, Tournament } from "@/types/game";
 import { MatchRow, scoringLink } from "./MatchRow";
 import type { TeamLookup } from "./teamRefs";
 
+/** The matches of one card: a list on a phone, and two or three abreast where there is room. */
+const GRID =
+  "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 [&>*]:border-b [&>*]:border-line md:[&>*]:border-r";
+
 /**
  * The Schedule tab: the matches being played, those still to play
  * in order, then the results,
@@ -59,7 +63,7 @@ export const SchedulePanel = ({
   // The latest result is the one somebody opens this tab to check or put right.
   const played = rows.filter(over).reverse();
   const list = (shown: ScheduleRow[]) => (
-    <div className="divide-y divide-line">
+    <div className={GRID}>
       {shown.map(({ match, label }) => (
         <MatchRow
           key={match.id}
@@ -77,7 +81,7 @@ export const SchedulePanel = ({
     </div>
   );
   return (
-    <div className="grid items-start gap-x-6 gap-y-8 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-y-8">
       {toPlay.length > 0 && (
         <Card title="To play" meta={plural(toPlay.length, "match", "matches")} className="h-auto">
           {list(toPlay)}
@@ -85,7 +89,7 @@ export const SchedulePanel = ({
       )}
       {played.length > 0 && (
         <Card title="Played" meta={plural(played.length, "match", "matches")} className="h-auto">
-          <div className="divide-y divide-line">
+          <div className={GRID}>
             {played.map(({ match, label }) =>
               // A bye and a slot nobody held have no two teams for a result row.
               match.isBye || !match.homeTeamId || !match.awayTeamId ? (
@@ -94,6 +98,7 @@ export const SchedulePanel = ({
                 <ResultRow
                   key={match.id}
                   match={match}
+                  narrow
                   home={team(match.homeTeamId)}
                   away={team(match.awayTeamId)}
                   onClick={

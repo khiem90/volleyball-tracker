@@ -108,7 +108,7 @@ const SkipTheScore = ({
   away: Team;
   onWin: (side: Side) => void;
 }) => (
-  <details className="group -mb-2 mt-1">
+  <details className="group -mb-2 mt-1 open:mb-1">
     <summary className="mx-auto flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 px-2 text-caption font-semibold text-ink-soft hover:text-ink [&::-webkit-details-marker]:hidden">
       Record the winner without a score
       <Icon id="chevron-down" size={14} className="group-open:rotate-180" />
@@ -245,7 +245,7 @@ const CourtSwitcher = ({
           aria-pressed={on}
           onClick={() => onShow(court)}
           className={cn(
-            "flex min-h-13 min-w-28 flex-1 cursor-pointer items-center justify-between gap-2 rounded-card px-3.5 font-bold",
+            "flex min-h-13 min-w-fit flex-1 cursor-pointer items-center justify-between gap-2 whitespace-nowrap rounded-card px-3 font-bold",
             on ? "bg-surface text-ink [--focus:var(--ink)]" : "bg-ground-deep text-on-ground",
           )}
         >
@@ -475,9 +475,10 @@ export const CourtsPanel = ({
   // With nothing being played the first match waiting stands ready, so there is always a scorer to start.
   const ready = view.live.length === 0 && access.canScore ? view.pending[0] : undefined;
   const waiting = ready ? view.pending.slice(1) : view.pending;
+  const hasBoard = view.live.length > 0 || ready !== undefined;
   return (
     <div className="grid grid-cols-1 items-start gap-x-6 gap-y-9 lg:grid-cols-2">
-      {(view.live.length > 0 || ready) && (
+      {hasBoard && (
         <div className="grid gap-9">
           {view.live.map((match) => (
             <MatchScorer
@@ -509,6 +510,8 @@ export const CourtsPanel = ({
               startClass="btn-action"
             />
           )}
+          {/* Under the court where there are two columns, so neither runs on alone. */}
+          {waiting.length > 0 && <LatestResults results={results} team={team} className="h-auto max-lg:hidden" />}
         </div>
       )}
       <div className="grid gap-8">
@@ -527,7 +530,7 @@ export const CourtsPanel = ({
           </div>
         </Card>
       )}
-      <LatestResults results={results} team={team} />
+      <LatestResults results={results} team={team} className={cn("h-auto", hasBoard && waiting.length > 0 && "lg:hidden")} />
       </div>
     </div>
   );

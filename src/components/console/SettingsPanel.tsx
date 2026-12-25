@@ -5,7 +5,7 @@ import { Card } from "@/components/shared/Card";
 import { Icon } from "@/components/shared/Icon";
 import { MiniCard } from "@/components/shared/MiniCard";
 import { FormatPicture } from "@/components/creation/FormatPicture";
-import { courtsWord, type ConsoleAccess } from "@/lib/console";
+import { capitalize, courtsWord, type ConsoleAccess } from "@/lib/console";
 import { formatLabel, isRotationFormat } from "@/lib/formats";
 import type { Tournament } from "@/types/game";
 import { ShareLinks } from "./ShareLinks";
@@ -215,20 +215,17 @@ export const SettingsPanel = ({
 }) => {
   const { settings } = tournament;
   const editableCourts = access.canManage && isRotationFormat(tournament.format);
+  // The rules that are numbers hang on cards.
+  const cards: [string, number][] = [
+    ...(editableCourts
+      ? []
+      : [[capitalize(courtsWord(tournament, settings.courts)), settings.courts] as [string, number]]),
+    [settings.seriesLength > 1 ? "Games at most" : "Game a match", settings.seriesLength],
+    ["Points for a win", settings.pointsForWin],
+    ["Points for a loss", settings.pointsForLoss],
+  ];
   const facts: [string, string | null][] = [
-    [
-      "In play",
-      editableCourts ? null : `${settings.courts} ${courtsWord(tournament, settings.courts)}`,
-    ],
-    [
-      "Matches",
-      settings.seriesLength > 1 ? `Best of ${settings.seriesLength}` : "One game each",
-    ],
     ["Instant win", settings.instantWin ? "On" : "Off"],
-    [
-      "Standings points",
-      `${settings.pointsForWin} for a win, ${settings.pointsForLoss} for a loss`,
-    ],
     ["Created", longDate(tournament.createdAt)],
     ["Started", longDate(tournament.startedAt)],
     ["Completed", longDate(tournament.completedAt)],
@@ -242,6 +239,14 @@ export const SettingsPanel = ({
           <FormatPicture format={tournament.format} className="w-20" />
           <p className="text-section font-extrabold leading-tight">{formatLabel(tournament.format)}</p>
         </div>
+        <ul className="flex gap-3 border-b border-line bg-fill px-4 pb-4 pt-6">
+          {cards.map(([label, value]) => (
+            <li key={label} className="flex min-w-0 flex-1 flex-col items-center gap-2.5 text-center">
+              <MiniCard className="w-16 text-[3.25rem]">{value}</MiniCard>
+              <span className="text-caption font-semibold leading-tight">{label}</span>
+            </li>
+          ))}
+        </ul>
         {access.canRename && <RenameForm name={tournament.name} onRename={onRename} />}
         {editableCourts && (
           <CourtsStepper

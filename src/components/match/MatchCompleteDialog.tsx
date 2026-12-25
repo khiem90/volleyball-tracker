@@ -113,7 +113,7 @@ export const MatchCompleteDialog = memo(function MatchCompleteDialog({
           <DialogDescription>
             {finished
               ? description
-              : "Nobody has reached 21 with two clear yet. Finish now only if the game is over."}
+              : "That is an early finish. Save it only if the game is over."}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">

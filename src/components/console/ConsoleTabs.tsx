@@ -43,7 +43,7 @@ export const ConsoleTabs = ({
   active: ConsoleTab;
   onChange: (tab: ConsoleTab) => void;
 }) => (
-  <div role="tablist" aria-label="Tournament sections" className="mt-4 flex items-end gap-1 border-b-4 border-surface">
+  <div role="tablist" aria-label="Tournament sections" className="relative mt-4 flex items-end gap-1 overflow-x-auto border-b-4 border-surface [scrollbar-width:none]">
     {tabs.map((tab) => {
       const selected = tab.id === active;
       return (
@@ -55,7 +55,7 @@ export const ConsoleTabs = ({
           aria-selected={selected}
           aria-controls={panelId(tab.id)}
           onClick={() => onChange(tab.id)}
-          className={`folder-tab flex-auto min-w-11 cursor-pointer px-1.5 text-caption focus-visible:-outline-offset-4 sm:flex-none sm:px-5 sm:text-body ${
+          className={`folder-tab flex-auto shrink-0 min-w-11 cursor-pointer px-1.5 text-caption max-[22.4rem]:px-3 focus-visible:-outline-offset-4 sm:flex-none sm:px-5 sm:text-body ${
             selected ? "folder-tab-open min-h-12" : "hover:bg-ground-deep/70"
           }`}
         >

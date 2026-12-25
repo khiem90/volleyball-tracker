@@ -131,7 +131,7 @@ const ResultsCard = ({ results, error }: { results: RecentResult[]; error: strin
         {results.map((result) => (
           <li key={result.match.id}>
             <ResultRow match={result.match} home={result.home} away={result.away} href={result.href}>
-              <span className="line-clamp-2 font-semibold wrap-anywhere">{playedIn(result)}</span>
+              <span className="line-clamp-1 font-semibold wrap-anywhere">{playedIn(result)}</span>
               {whenLabel(result.match.completedAt)}
             </ResultRow>
           </li>

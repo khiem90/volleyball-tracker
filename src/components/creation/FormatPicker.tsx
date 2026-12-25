@@ -2,7 +2,6 @@
 
 import { Icon } from "@/components/shared";
 import { FORMATS } from "@/lib/formats";
-import { cn } from "@/lib/utils";
 import type { TournamentFormat } from "@/types/game";
 import { FormatPicture } from "./FormatPicture";
 
@@ -59,11 +58,9 @@ export const FormatPicker = ({
             <FormatPicture format={format} className="w-16 sm:w-20" />
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-title font-semibold">{FORMATS[format].label}</span>
-              {/* A phone keeps the list short: a format says how it plays once it is tapped. */}
-              <span
-                className={cn("text-pretty text-caption leading-snug text-ink-soft", !selected && "max-sm:sr-only")}
-              >
-                {how} At least {FORMATS[format].minTeams} teams.
+              <span className="text-pretty text-caption leading-snug text-ink-soft">
+                {how}
+                <span className="max-sm:sr-only"> At least {FORMATS[format].minTeams} teams.</span>
               </span>
             </span>
             {selected && <Icon id="check" size={24} className="shrink-0 text-action" />}

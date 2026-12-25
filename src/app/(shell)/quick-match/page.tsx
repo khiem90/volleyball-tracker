@@ -223,6 +223,7 @@ export default function QuickMatchPage() {
       <PageHeader title="Quick match" />
 
       <div className="grid grid-cols-1 items-start gap-x-8 gap-y-9 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="flex min-w-0 flex-col gap-9">
         {availableTeams.length < 2 ? (
           <section className="scorer flex flex-col items-start gap-4 px-5 pb-7 pt-6">
             <p className="text-section font-bold leading-snug">
@@ -276,8 +277,6 @@ export default function QuickMatchPage() {
             </div>
           </section>
         )}
-
-        <div className="flex min-w-0 flex-col gap-9">
           {data.abandonedQuickMatches.length > 0 && (
             <Card title="Left midway" className="h-auto">
               <ul className="divide-y divide-line">
@@ -287,6 +286,9 @@ export default function QuickMatchPage() {
               </ul>
             </Card>
           )}
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-9">
           {home && away && <Comparison home={home} away={away} />}
           <Card title="Last quick matches" className="h-auto">
             {data.recentQuickMatches.length === 0 ? (

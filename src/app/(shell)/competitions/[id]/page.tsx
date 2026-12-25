@@ -83,6 +83,8 @@ const TournamentConsole = () => {
   // The Tournaments tab stays lit here and lists a finished tournament too, so the way back is always there.
   const back = { href: "/competitions", label: "Tournaments" };
   const latest = latestResults(page.schedule);
+  // Beside a table there is room for a few more.
+  const latestFive = latestResults(page.schedule, 5);
   const notice = page.actionError ?? page.staleNotice;
 
   return (
@@ -178,7 +180,7 @@ const TournamentConsole = () => {
             <StandingsPanel
               tournament={tournament}
               view={page.standings}
-              results={latest}
+              results={latestFive}
               team={page.team}
               withdrawn={page.withdrawn}
             />
@@ -212,7 +214,7 @@ const TournamentConsole = () => {
             onEdit={page.openTeamEdit}
             busy={page.isApplying}
           />
-            <LatestResults results={latest} team={page.team} />
+            <LatestResults results={latestFive} team={page.team} />
           </div>
         </Section>
         <Section id="settings" active={page.tab}>

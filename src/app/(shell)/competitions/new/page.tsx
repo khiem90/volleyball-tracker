@@ -31,6 +31,8 @@ function NewTournamentContent() {
   const summary = problemsInOrder(problems).join(" ");
   const alert = page.error ?? (summary || null);
 
+  const pad = setupPad(setup, page.entering);
+
   return (
     <>
       <PageHeader
@@ -100,8 +102,8 @@ function NewTournamentContent() {
           importProblem={problems.imported}
         />
 
-        <div aria-hidden="true">
-          <TournamentPad pad={setupPad(setup, page.entering)} preview />
+        <div aria-hidden="true" className="max-lg:hidden">
+          <TournamentPad pad={pad} preview />
         </div>
 
         {/* The two ways to finish sit on a card, with what is still missing said above them. */}
@@ -121,7 +123,7 @@ function NewTournamentContent() {
               type="button"
               onClick={() => page.create("start")}
               disabled={page.busy !== null}
-              className="btn btn-action sm:flex-1"
+              className="btn btn-action max-lg:hidden sm:flex-1"
             >
               <Icon id="live" size={18} />
               {page.busy === "start" ? "Starting..." : "Create and start"}
@@ -129,6 +131,23 @@ function NewTournamentContent() {
           </div>
         </div>
         </div>
+      </div>
+
+      {/* The list of teams is long on a phone, so what is set up and the way to start stay in reach. */}
+      <div className="h-20 lg:hidden" />
+      <div className="fixed inset-x-0 bottom-[calc(var(--tab-bar-space)+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-3 bg-surface px-4 py-2.5 text-ink [--focus:var(--ink)] lg:hidden">
+        <p className="min-w-0 leading-tight">
+          <span className="block truncate font-bold">{pad.now}</span>
+          <span className="block truncate text-caption text-ink-soft">{pad.facts}</span>
+        </p>
+        <button
+          type="button"
+          onClick={() => page.create("start")}
+          disabled={page.busy !== null}
+          className="btn btn-action shrink-0"
+        >
+          {page.busy === "start" ? "Starting..." : "Create and start"}
+        </button>
       </div>
     </>
   );
