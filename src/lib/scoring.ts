@@ -62,7 +62,7 @@ export const blockMessage = (reason: ScoringBlock, kind: MatchKind): string => {
   switch (reason) {
     case "match_completed":
       if (kind === "tournament") {
-        return `${OVER} The owner can correct its result from the console's Schedule tab.`;
+        return `${OVER} The owner can put its result right in the tournament, under Schedule.`;
       }
       if (kind === "quick") return `${OVER} Its result is in your history.`;
       return `${OVER} Play again to start a fresh one.`;
@@ -182,3 +182,33 @@ export const fullscreenSupported = (host: FullscreenHost): boolean => {
 /** The screen is kept awake while the match is still to be played. */
 export const keepsScreenAwake = (match: Pick<Match, "status">): boolean =>
   match.status !== "completed";
+
+// ============================================
+// The words under the score
+// ============================================
+
+/**
+ * The side that has the game whichever target it is played to: 25 or more and
+ * two clear, since no volleyball game asks for more. Null before that, and
+ * the players know better than the app.
+ */
+export const gameWonBy = ({ home, away }: Score): Side | null =>
+  Math.max(home, away) >= 25 && Math.abs(home - away) >= 2 ? (home > away ? "home" : "away") : null;
+
+/** How the match stands, in one line: "Riptide lead by 3", "Level at 11", "Riptide have won it". */
+export const standingLine = (score: Score, names: { home: string; away: string }): string => {
+  const lead = score.home - score.away;
+  if (lead === 0) return score.home === 0 ? "No points yet" : `Level at ${score.home}`;
+  if (gameWonBy(score)) return `${lead > 0 ? names.home : names.away} have won it`;
+  const line = `${lead > 0 ? names.home : names.away} lead by ${Math.abs(lead)}`;
+  // Some games go to 21 and some to 25, so from 21 on it asks.
+  return looksFinished(score) ? `${line}. Game over?` : line;
+};
+
+/**
+ * Whether a score reads like a finished game: 21 or more to the leader and
+ * two clear. The app holds no target score, so this only makes the finish
+ * button stand out and words its confirm, and never decides anything.
+ */
+export const looksFinished = (score: Score): boolean =>
+  Math.max(score.home, score.away) >= 21 && Math.abs(score.home - score.away) >= 2;

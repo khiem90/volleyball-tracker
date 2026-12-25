@@ -134,7 +134,7 @@ export const StartTournamentDialog = ({
                           : "border-ink-soft/75 hover:bg-ink/4"
                     }`}
                   >
-                    <TeamMark name={team.name} color={team.color} size={22} />
+                    <TeamMark name={team.name} color={team.color} size={28} />
                     <span className="min-w-0 flex-1 truncate text-body font-medium">{team.name}</span>
                     {isSelected && <Icon id="check" size={18} className="shrink-0 text-action" />}
                   </button>

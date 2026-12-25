@@ -1,3 +1,4 @@
+import { INSTANT_WIN_SCORE } from "@/lib/engine";
 import type { Match } from "@/types/game";
 
 /** One of the two sides of a match. */
@@ -23,8 +24,8 @@ export const boldSide = (
   return homeScore > awayScore ? "home" : "away";
 };
 
-/** How a match ended when nobody played it: a bye, or one team's forfeit. */
-export type DecidedBy = "bye" | "forfeit";
+/** How a match ended when it has no score to show: a bye, one team's forfeit, or a tap on the winner. */
+export type DecidedBy = "bye" | "forfeit" | "tap";
 
 /** What a score line is told about one match. */
 export interface MatchLine {
@@ -59,18 +60,28 @@ const winnerOf = (match: LineMatch): ScoreSide | null => {
   return match.winnerId === match.awayTeamId ? "away" : null;
 };
 
+/**
+ * Whether a completed match was recorded by naming its winner. An instant
+ * win is stored as a full score to nothing, which nobody played.
+ */
+const wasTapped = (match: LineMatch): boolean =>
+  match.status === "completed" &&
+  Math.max(match.homeScore, match.awayScore) === INSTANT_WIN_SCORE &&
+  Math.min(match.homeScore, match.awayScore) === 0;
+
 const NO_SCORE = { homeScore: null, awayScore: null, live: false };
 
 /**
  * What a match shows on its score line. A stored match holds 0 and 0 from
  * the moment it is made, so the scores are passed on only once play has
- * started. A bye and a forfeit have a result and no score. Nobody lost a
+ * started. A bye, a forfeit, and an instant win have a result and no score. Nobody lost a
  * bye, so it names no winner and neither side is dimmed.
  */
 export const matchLine = (match: LineMatch): MatchLine => {
   if (match.isBye) return { ...NO_SCORE, winner: null, decidedBy: "bye" };
   if (match.forfeitedBy) return { ...NO_SCORE, winner: winnerOf(match), decidedBy: "forfeit" };
   if (match.status === "pending") return { ...NO_SCORE, winner: null, decidedBy: null };
+  if (wasTapped(match)) return { ...NO_SCORE, winner: winnerOf(match), decidedBy: "tap" };
   return {
     homeScore: match.homeScore,
     awayScore: match.awayScore,

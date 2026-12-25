@@ -1,9 +1,11 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Brand, CardError, Icon, InlineSpinner, PageLoadingSpinner } from "@/components/shared";
+import { FlipCard } from "@/components/match";
+import { GUEST_AWAY_TEAM, GUEST_HOME_TEAM } from "@/constants/guestTeams";
 import { useLoginPage } from "@/hooks/useLoginPage";
 import { GOOGLE_MARK_SRC } from "@/lib/assetPaths";
 import { LABEL } from "@/components/shared/classes";
@@ -13,10 +15,38 @@ const FIELD_LABEL = `mb-1 block ${LABEL}`;
 
 /** The shared spinner on the page's ground, while the app checks who is signed in. */
 const SignInLoading = () => (
-  <main className="grid min-h-dvh place-items-center bg-ground">
+  <main className="grid min-h-dvh place-items-center">
     <PageLoadingSpinner />
   </main>
 );
+
+/** A scorer to try beside the form, on a screen with room for it. Its score goes nowhere. */
+const TryIt = () => {
+  const [score, setScore] = useState({ home: 0, away: 0 });
+  return (
+    <section className="hidden w-full max-w-lg lg:block" aria-label="Try the scorer">
+      <h2 className="text-page-title font-extrabold">Tap a card to flip the score.</h2>
+      <div className="scorer mt-6 px-5 pb-8 pt-9">
+        <div className="grid grid-cols-2 gap-4">
+          <FlipCard
+            name="Home"
+            color={GUEST_HOME_TEAM.color}
+            score={score.home}
+            onAdd={() => setScore({ ...score, home: score.home + 1 })}
+            className="h-72"
+          />
+          <FlipCard
+            name="Away"
+            color={GUEST_AWAY_TEAM.color}
+            score={score.away}
+            onAdd={() => setScore({ ...score, away: score.away + 1 })}
+            className="h-72"
+          />
+        </div>
+      </div>
+    </section>
+  );
+};
 
 const LoginPageContent = () => {
   const {
@@ -50,22 +80,25 @@ const LoginPageContent = () => {
   };
 
   return (
-    /* A white page. Its padding keeps clear of the status bar, the notch, and the home indicator under cover fit. */
-    <main className="flex min-h-dvh flex-col items-center justify-center bg-surface pt-[max(1.5rem,env(safe-area-inset-top))] pr-[max(1.25rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))]">
-      {/* Full width on a phone, a centered column on anything wider. */}
-      <div className="w-full max-w-[25rem]">
+    /* The card on the table. The page's padding keeps clear of the status bar, the notch, and the home indicator under cover fit. */
+    <main className="flex min-h-dvh items-center justify-center gap-20 pt-[max(1.5rem,env(safe-area-inset-top))] pr-[max(1.25rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))]">
+      <TryIt />
+
+      {/* Full width on a phone, a column on anything wider. */}
+      <div className="w-full max-w-[26rem]">
         {/* The brand, as a link home. */}
-        <Link href="/" className="inline-flex min-h-11 items-center">
+        <Link href="/" className="mb-4 inline-flex min-h-11 items-center">
           <Brand size="page" />
         </Link>
 
-        <h1 className="mt-6 text-page-title font-bold">
-          {isSignUp ? "Join the Club" : "Welcome Back"}
+        <div className="card h-auto px-5 pb-5 pt-6">
+        <h1 className="text-page-title font-extrabold">
+          {isSignUp ? "Make an account" : "Sign in"}
         </h1>
-        <p className="mt-2 text-body text-ink-soft">
+        <p className="mt-1.5 text-body text-ink-soft">
           {isSignUp
-            ? "Sign up to save your teams, tournaments, and match history."
-            : "Sign in to manage your teams and tournaments."}
+            ? "Keep your teams, tournaments, and every result."
+            : "Your teams and tournaments are where you left them."}
         </p>
 
         <div className="mt-6 flex flex-col gap-4" onKeyDown={handleKeyDown}>
@@ -79,7 +112,7 @@ const LoginPageContent = () => {
             </p>
           )}
 
-          {/* Google's mark keeps its own colors and sits on a plain grey button. */}
+          {/* Google's mark keeps its own colors and sits on a plain white button. */}
           <button
             type="button"
             onClick={handleGoogleSignIn}
@@ -92,7 +125,7 @@ const LoginPageContent = () => {
 
           <div className="flex items-center gap-3">
             <span className="h-px flex-1 bg-line" />
-            <span className="text-caption font-medium text-ink-soft">Or continue with email</span>
+            <span className="text-caption font-medium text-ink-soft">or with email</span>
             <span className="h-px flex-1 bg-line" />
           </div>
 
@@ -102,7 +135,7 @@ const LoginPageContent = () => {
               <input
                 id="login-email"
                 type="email"
-                placeholder="Email"
+                placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={isSubmitting}
@@ -119,7 +152,7 @@ const LoginPageContent = () => {
                 <input
                   id="login-password"
                   type="password"
-                  placeholder={isSignUp ? "Password (min 6 characters)" : "Password"}
+                  placeholder={isSignUp ? "At least 6 characters" : ""}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={isSubmitting}
@@ -136,7 +169,7 @@ const LoginPageContent = () => {
                   disabled={isSubmitting}
                   className="card-link disabled:cursor-not-allowed disabled:opacity-45"
                 >
-                  Forgot Password?
+                  Forgot your password?
                 </button>
               </div>
             )}
@@ -148,38 +181,37 @@ const LoginPageContent = () => {
             disabled={isSubmitting}
             className="btn btn-action w-full"
           >
-            {isSubmitting ? <InlineSpinner /> : <Icon id="login" size={16} />}
+            {isSubmitting && <InlineSpinner />}
             {isSubmitting
               ? "Please wait..."
               : isSignUp
-                ? "Create Account"
-                : "Sign In"}
+                ? "Make an account"
+                : "Sign in"}
           </button>
 
           <p className="text-center text-label text-ink-soft">
-            {isSignUp ? "Already have an account?" : "Don't have an account?"}{" "}
+            {isSignUp ? "Have an account?" : "New here?"}{" "}
             <button
               type="button"
               onClick={toggleMode}
-              className="min-h-11 font-semibold text-ink underline underline-offset-4 hover:text-action"
+              className="min-h-11 font-bold text-ink underline underline-offset-4 hover:text-action"
             >
-              {isSignUp ? "Sign In" : "Sign Up"}
+              {isSignUp ? "Sign in" : "Make an account"}
             </button>
           </p>
         </div>
 
+        </div>
+
         {/* Guest option */}
-        <div className="mt-2 border-t border-line pt-4">
+        <div className="mt-6">
           <button
             type="button"
             onClick={handleContinueAsGuest}
             className="btn btn-fill w-full"
           >
             <Icon id="quick" size={16} />
-            <span className="sm:hidden">Continue as Guest</span>
-            <span className="hidden sm:inline">
-              Continue as Guest — Quick Match Only
-            </span>
+            Score a match without signing in
           </button>
         </div>
       </div>

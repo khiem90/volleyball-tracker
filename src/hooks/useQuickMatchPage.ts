@@ -4,7 +4,7 @@ import { useApp } from "@/context/AppContext";
 
 export const useQuickMatchPage = () => {
   const router = useRouter();
-  const { roster, isRosterLoading, addTeams, addQuickMatch, discardQuickMatch } = useApp();
+  const { roster, isRosterLoading, isUnread, addTeams, addQuickMatch, discardQuickMatch } = useApp();
 
   const [homeTeamId, setHomeTeamId] = useState<string>("");
   const [awayTeamId, setAwayTeamId] = useState<string>("");
@@ -101,6 +101,7 @@ export const useQuickMatchPage = () => {
     handleSwapTeams,
     homeTeamId,
     isRosterLoading,
+    isUnread,
     setDiscardingId,
   };
 };

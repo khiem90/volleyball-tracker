@@ -37,7 +37,7 @@ const ScoreField = ({
 }) => (
   <label htmlFor={id} className="flex min-w-0 flex-1 flex-col gap-1.5">
     <span className="flex min-w-0 items-center gap-2">
-      <TeamMark name={team.name} color={team.color} size={22} />
+      <TeamMark name={team.name} color={team.color} size={28} />
       <span className="truncate text-label font-bold">{team.name}</span>
     </span>
     <span className="field min-h-14">

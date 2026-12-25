@@ -1,34 +1,54 @@
 "use client";
 
 import { Card, CardEmpty } from "@/components/shared/Card";
-import { courtLabel, type StandingsView } from "@/lib/console";
+import { MiniCard } from "@/components/shared/MiniCard";
+import { courtLabel, type ScheduleRow, type StandingsView } from "@/lib/console";
 import type { Tournament } from "@/types/game";
+import { LatestResults } from "./LatestResults";
 import { NOTE, TEAM_CELL, TeamLabel } from "./parts";
 import type { TeamLookup } from "./teamRefs";
 
-/** A team's place in the table. The leader's number is green. */
+/** A team's place in the table, on a small hung card. The leader's card is yellow. */
 const Place = ({ index }: { index: number }) => (
-  <td className={`pl-4 text-center font-bold ${index === 0 ? "text-action" : ""}`}>{index + 1}</td>
+  <td className="w-12 pl-4 pr-0">
+    <MiniCard tone={index === 0 ? "won" : "lead"} className="mini-card-small">
+      {index + 1}
+    </MiniCard>
+  </td>
 );
 
 /**
- * A column of figures in the round robin table. Nine columns have to fit a
- * phone, so these give up a little of the table's padding between them.
+ * A column of figures in the round robin table. They have to fit a
+ * phone, which leaves out two of them, so these give up a little of the table's padding between them.
  */
-const FIGURE = "px-1 text-center tabular-nums";
+const FIGURE = "px-1 text-center tabular-nums sm:px-3 xl:px-5";
+
+/** A column's name: in full where there is room, a letter or two on a phone. */
+const Head = ({ short, full }: { short: string; full: string }) => (
+  <>
+    <span aria-hidden="true" className="sm:hidden">
+      {short}
+    </span>
+    <span className="max-sm:sr-only">{full}</span>
+  </>
+);
 
 const TeamCell = ({
   teamId,
   team,
   withdrawn,
+  where = "",
 }: {
   teamId: string;
   team: TeamLookup;
   withdrawn: boolean;
+  /** What a phone has no column for: its court or place in the queue, or nothing. */
+  where?: string;
 }) => (
   <td className={`${TEAM_CELL} ${withdrawn ? "opacity-60" : ""}`}>
     <TeamLabel team={team(teamId)}>
       {withdrawn && <span className={`${NOTE} font-medium`}>Withdrawn</span>}
+      {where && <span className={`${NOTE} sm:hidden`}>{where}</span>}
     </TeamLabel>
   </td>
 );
@@ -38,7 +58,7 @@ const TeamCell = ({
  * The legend above the standings says what the mark means.
  */
 const Tally = ({ count, byForfeit }: { count: number; byForfeit: number }) => (
-  <td className={FIGURE}>
+  <td className={`figure ${FIGURE}`}>
     {count}
     {byForfeit > 0 && (
       <sup
@@ -70,11 +90,14 @@ const where = (
 export const StandingsPanel = ({
   tournament,
   view,
+  results,
   team,
   withdrawn,
 }: {
   tournament: Tournament;
   view: StandingsView;
+  /** The latest results, beside the table where there is room. */
+  results: ScheduleRow[];
   team: TeamLookup;
   withdrawn: ReadonlySet<string>;
 }) => {
@@ -83,7 +106,12 @@ export const StandingsPanel = ({
   const hasForfeits =
     view.kind === "round_robin" && view.rows.some((row) => row.forfeitWins + row.forfeitLosses > 0);
   return (
-    <Card title="Standings">
+    <div className="grid grid-cols-1 items-start gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
+    <Card
+      title="Standings"
+      meta={!empty && view.kind === "win2out" ? "Times champion, then wins" : undefined}
+      className="h-auto"
+    >
       {empty ? (
         <CardEmpty message="Standings fill in once the tournament starts." />
       ) : (
@@ -102,15 +130,17 @@ export const StandingsPanel = ({
                 <>
                   <thead>
                     <tr>
-                      <th className="pl-4 text-center">#</th>
+                      <th className="w-12 pl-4 pr-0">
+                        <span className="sr-only">Place</span>
+                      </th>
                       <th>Team</th>
-                      <th className={FIGURE}>P</th>
-                      <th className={FIGURE}>W</th>
-                      <th className={FIGURE}>L</th>
-                      <th className={FIGURE}>PF</th>
-                      <th className={FIGURE}>PA</th>
-                      <th className={FIGURE}>PD</th>
-                      <th className="pl-1 pr-4 text-center">Pts</th>
+                      <th className={FIGURE}><Head short="P" full="Played" /></th>
+                      <th className={FIGURE}><Head short="W" full="Won" /></th>
+                      <th className={FIGURE}><Head short="L" full="Lost" /></th>
+                      <th className={`${FIGURE} max-sm:hidden`}>For</th>
+                      <th className={`${FIGURE} max-sm:hidden`}>Against</th>
+                      <th className={FIGURE}><Head short="+/−" full="Difference" /></th>
+                      <th className="pl-1 pr-4 text-center"><Head short="Pts" full="Points" /></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -118,16 +148,16 @@ export const StandingsPanel = ({
                       <tr key={row.teamId}>
                         <Place index={i} />
                         <TeamCell teamId={row.teamId} team={team} withdrawn={withdrawn.has(row.teamId)} />
-                        <td className={FIGURE}>{row.played}</td>
+                        <td className={`figure ${FIGURE}`}>{row.played}</td>
                         <Tally count={row.won} byForfeit={row.forfeitWins} />
                         <Tally count={row.lost} byForfeit={row.forfeitLosses} />
-                        <td className={FIGURE}>{row.pointsFor}</td>
-                        <td className={FIGURE}>{row.pointsAgainst}</td>
-                        <td className={FIGURE}>
+                        <td className={`figure ${FIGURE} max-sm:hidden`}>{row.pointsFor}</td>
+                        <td className={`figure ${FIGURE} max-sm:hidden`}>{row.pointsAgainst}</td>
+                        <td className={`figure ${FIGURE}`}>
                           {row.pointsDiff > 0 ? "+" : ""}
                           {row.pointsDiff}
                         </td>
-                        <td className="pl-1 pr-4 text-center font-bold tabular-nums">
+                        <td className="figure pl-1 pr-4 text-center font-bold tabular-nums">
                           {row.competitionPoints}
                         </td>
                       </tr>
@@ -140,23 +170,27 @@ export const StandingsPanel = ({
                 <>
                   <thead>
                     <tr>
-                      <th className="pl-4 text-center">#</th>
+                      <th className="w-12 pl-4 pr-0">
+                        <span className="sr-only">Place</span>
+                      </th>
                       <th>Team</th>
                       <th className="text-center">Champion</th>
-                      <th className="text-center">Played</th>
-                      <th className="pr-4 text-right">Where</th>
+                      <th className="text-center"><Head short="W" full="Won" /></th>
+                      <th className="text-center max-sm:pr-4"><Head short="P" full="Played" /></th>
+                      <th className="pr-4 text-right max-sm:hidden">Where</th>
                     </tr>
                   </thead>
                   <tbody>
                     {view.rows.map((row, i) => (
                       <tr key={row.teamId}>
                         <Place index={i} />
-                        <TeamCell teamId={row.teamId} team={team} withdrawn={withdrawn.has(row.teamId)} />
-                        <td className="text-center font-bold tabular-nums">
-                          {row.championCount > 0 ? `×${row.championCount}` : "–"}
+                        <TeamCell teamId={row.teamId} team={team} withdrawn={withdrawn.has(row.teamId)} where={where(tournament, row)} />
+                        <td className="figure text-center font-bold tabular-nums">
+                          {row.championCount}
                         </td>
-                        <td className="text-center tabular-nums">{row.matchesPlayed}</td>
-                        <td className="pr-4 text-right text-caption text-ink-soft">
+                        <td className="figure text-center tabular-nums">{row.won}</td>
+                        <td className="figure text-center tabular-nums max-sm:pr-4">{row.matchesPlayed}</td>
+                        <td className="pr-4 text-right text-caption text-ink-soft max-sm:hidden">
                           {where(tournament, row)}
                         </td>
                       </tr>
@@ -169,25 +203,27 @@ export const StandingsPanel = ({
                 <>
                   <thead>
                     <tr>
-                      <th className="pl-4 text-center">#</th>
+                      <th className="w-12 pl-4 pr-0">
+                        <span className="sr-only">Place</span>
+                      </th>
                       <th>Team</th>
-                      <th className="text-center">P</th>
-                      <th className="text-center">W</th>
-                      <th className="text-center">L</th>
-                      <th className="pr-4 text-right">Where</th>
+                      <th className="text-center"><Head short="P" full="Played" /></th>
+                      <th className="text-center"><Head short="W" full="Won" /></th>
+                      <th className="text-center max-sm:pr-4"><Head short="L" full="Lost" /></th>
+                      <th className="pr-4 text-right max-sm:hidden">Where</th>
                     </tr>
                   </thead>
                   <tbody>
                     {view.rows.map((row, i) => (
                       <tr key={row.teamId}>
                         <Place index={i} />
-                        <TeamCell teamId={row.teamId} team={team} withdrawn={withdrawn.has(row.teamId)} />
-                        <td className="text-center tabular-nums">{row.played}</td>
-                        <td className="text-center font-bold tabular-nums">
+                        <TeamCell teamId={row.teamId} team={team} withdrawn={withdrawn.has(row.teamId)} where={where(tournament, row)} />
+                        <td className="figure text-center tabular-nums">{row.played}</td>
+                        <td className="figure text-center font-bold tabular-nums">
                           {row.won}
                         </td>
-                        <td className="text-center tabular-nums">{row.lost}</td>
-                        <td className="pr-4 text-right text-caption text-ink-soft">
+                        <td className="figure text-center tabular-nums max-sm:pr-4">{row.lost}</td>
+                        <td className="pr-4 text-right text-caption text-ink-soft max-sm:hidden">
                           {where(tournament, row)}
                         </td>
                       </tr>
@@ -200,5 +236,7 @@ export const StandingsPanel = ({
         </>
       )}
     </Card>
+    <LatestResults results={results} team={team} />
+    </div>
   );
 };

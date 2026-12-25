@@ -13,6 +13,14 @@ const ROWS = [
   { x: 537.5, label: "Back row" },
 ];
 
+/** Each row's zones, top to bottom. The two sides face each other, so theirs run opposite ways. */
+const ZONES = [
+  { x: 102.5, zones: [5, 6, 1] },
+  { x: 247.5, zones: [4, 3, 2] },
+  { x: 392.5, zones: [2, 3, 4] },
+  { x: 537.5, zones: [1, 6, 5] },
+];
+
 export const CourtReference = ({ className = "" }: { className?: string }) => (
   <svg
     viewBox="0 0 640 360"
@@ -38,6 +46,17 @@ export const CourtReference = ({ className = "" }: { className?: string }) => (
           {row.label}
         </text>
       ))}
+    </g>
+
+    {/* The zones, numbered as each side sees them: zone 1 is back right, and serves. */}
+    <g textAnchor="middle" fontSize="56" fontWeight="900" className="fill-ink font-numeral">
+      {ZONES.map((column) =>
+        column.zones.map((zone, row) => (
+          <text key={`${column.x}-${zone}`} x={column.x} y={102 + row * 96}>
+            {zone}
+          </text>
+        )),
+      )}
     </g>
   </svg>
 );

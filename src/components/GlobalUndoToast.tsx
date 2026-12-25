@@ -8,10 +8,12 @@ import {
   useEffect,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence } from "framer-motion";
 import { UndoToast } from "@/components/UndoToast";
 import { useApp } from "@/context/AppContext";
 import { generateUndoId, stackAfterFailure, stackAfterUndo } from "@/lib/undo";
+import { cn } from "@/lib/utils";
 import type { UndoEntry, UndoContextValue } from "@/types/undo";
 import { MAX_UNDO_STACK_SIZE } from "@/types/undo";
 
@@ -25,6 +27,11 @@ export const GlobalUndoToast = ({ children }: GlobalUndoToastProps) => {
   const { undoResult } = useApp();
   const [undoStack, setUndoStack] = useState<UndoEntry[]>([]);
   const [isUndoing, setIsUndoing] = useState(false);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+
+  // Whether the page's place for the message is on screen as a result lands.
+  const [slotSeen, setSlotSeen] = useState(true);
+  const inPage = slot !== null && slotSeen;
 
   const stackSize = undoStack.length;
   const currentEntry = undoStack.length > 0 ? undoStack[0] : null;
@@ -36,6 +43,8 @@ export const GlobalUndoToast = ({ children }: GlobalUndoToastProps) => {
         id: generateUndoId(),
         timestamp: Date.now(),
       };
+      // Scrolled down to the winner buttons, the slot is above the screen: float instead.
+      setSlotSeen(!slot || (slot.parentElement?.getBoundingClientRect().top ?? 0) >= 0);
       setUndoStack((prev) => {
         // Add new entry at the front, keep max 5 entries
         const newStack = [newEntry, ...prev];
@@ -43,7 +52,7 @@ export const GlobalUndoToast = ({ children }: GlobalUndoToastProps) => {
       });
       return newEntry.id;
     },
-    []
+    [slot]
   );
 
   const clearUndo = useCallback(() => {
@@ -108,22 +117,28 @@ export const GlobalUndoToast = ({ children }: GlobalUndoToastProps) => {
     resultFailed,
     undoStack,
     stackSize,
+    setSlot,
   };
+
+  const toast = (
+    <AnimatePresence>
+      {currentEntry && (
+        <UndoToast
+          entry={currentEntry}
+          additionalUndos={stackSize - 1}
+          onUndo={performUndo}
+          onDismiss={handleDismiss}
+          isUndoing={isUndoing}
+          inPage={inPage}
+        />
+      )}
+    </AnimatePresence>
+  );
 
   return (
     <UndoContext.Provider value={contextValue}>
       {children}
-      <AnimatePresence>
-        {currentEntry && (
-          <UndoToast
-            entry={currentEntry}
-            additionalUndos={stackSize - 1}
-            onUndo={performUndo}
-            onDismiss={handleDismiss}
-            isUndoing={isUndoing}
-          />
-        )}
-      </AnimatePresence>
+      {inPage ? createPortal(toast, slot) : toast}
     </UndoContext.Provider>
   );
 };
@@ -134,4 +149,13 @@ export const useUndo = (): UndoContextValue => {
     throw new Error("useUndo must be used within a GlobalUndoToast provider");
   }
   return context;
+};
+
+/**
+ * Where a page wants the result message: over its courts, so it pushes them
+ * down and covers nothing. A page without one gets it floating at the foot.
+ */
+export const UndoSlot = ({ className }: { className?: string }) => {
+  const { setSlot } = useUndo();
+  return <div ref={setSlot} className={cn("empty:hidden", className)} />;
 };

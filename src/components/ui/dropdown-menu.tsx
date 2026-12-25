@@ -6,7 +6,7 @@ import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
 import { cn } from "@/lib/utils"
 
 /*
- * The one menu. The content is a white surface with a 10px radius and the
+ * The one menu. The content is a white surface with the tile radius and the
  * lift, and each item is a 44px row. The look is the menu, menu-item, and
  * menu-item-danger classes in globals.css. Radix keeps the arrow keys,
  * Escape, and the return of focus to the trigger.

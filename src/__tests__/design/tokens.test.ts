@@ -122,31 +122,37 @@ describe("the role tokens", () => {
 
   /* A misspelled token throws, so it cannot pass a check as undefined. */
   it("reads one token by name, and refuses a name the stylesheet lacks", () => {
-    expect(token("radius-card")).toBe("14px");
+    expect(token("radius-card")).toBe("6px");
     expect(() => token("inky")).toThrow("No --inky in globals.css");
   });
 
-  /* The spec's token table. */
+  /* The token table in docs/design-system.md. */
   it.each([
-    ["ground", "#f1f3f4"],
-    ["surface", "#ffffff"],
-    ["ink", "#15181b"],
-    ["ink-soft", "#626971"],
-    ["line", "#eceef0"],
-    ["fill", "#f1f3f4"],
-    ["action", "#087a4d"],
-    ["action-tint", "#e2f4eb"],
-    ["danger", "#cf3f32"],
+    ["ground", "#0d6466"],
+    ["ground-deep", "#083f40"],
+    ["on-ground", "#ffffff"],
+    ["on-ground-soft", "#d6e8e5"],
+    ["surface", "#fdfdf9"],
+    ["ink", "#141a1a"],
+    ["ink-soft", "#3d4746"],
+    ["line", "#d9dcd6"],
+    ["fill", "#eceee7"],
+    ["mark", "#ffcf3f"],
+    ["action", "#0b5d5f"],
+    ["action-tint", "#dcebe6"],
+    ["danger", "#b3261e"],
   ])("%s is %s", (role, value) => {
     expect(tokens[role]).toBe(value);
   });
 
-  /* Text on what it sits on. White is the text on a green or red button. */
+  /* Text on what it sits on. White is the text on a black or red button, and yellow only ever holds ink. */
   it.each([
     ["ink", "surface"],
-    ["ink", "ground"],
+    ["on-ground", "ground"],
+    ["on-ground", "ground-deep"],
+    ["on-ground-soft", "ground"],
+    ["ink", "mark"],
     ["ink-soft", "surface"],
-    ["ink-soft", "ground"],
     ["ink-soft", "fill"],
     ["#ffffff", "action"],
     ["action", "surface"],
@@ -178,25 +184,27 @@ describe("the radius and type scales", () => {
     expect(pxRange("clamp(1.75rem, 1.6rem + 0.6vw, 1.875rem)")).toEqual([28, 30]);
   });
 
-  /* Cards and dialogs, tiles and square controls, small chips and icon backings, buttons and status chips. */
+  /* The scorer, cards and dialogs, buttons and fields, chips and team marks, dots. */
   it.each([
-    ["card", 14],
-    ["tile", 10],
-    ["chip", 8],
+    ["frame", 12],
+    ["card", 6],
+    ["tile", 4],
+    ["chip", 3],
     ["pill", 9999],
   ])("rounded-%s is %dpx", (step, size) => {
     expect(pxRange(tokens[`radius-${step}`] ?? "")).toEqual([size, size]);
   });
 
-  /* A page title, a card title or a row's name, body, a control's label, secondary text, a tab label, a court's score. */
+  /* A page title, a heading on the table, a card title or a row's name, body, a control's label, secondary text, a tab label, a small card's score. */
   it.each([
-    ["page-title", 28, 30],
-    ["title", 16, 16],
-    ["body", 15, 15],
-    ["label", 14, 14],
-    ["caption", 13, 13],
-    ["tab", 10.5, 10.5],
-    ["score", 44, 44],
+    ["page-title", 32, 44],
+    ["section", 22, 22],
+    ["title", 19, 19],
+    ["body", 17, 17],
+    ["label", 17, 17],
+    ["caption", 16, 16],
+    ["tab", 14, 14],
+    ["score", 34, 34],
   ])("text-%s runs from %dpx to %dpx", (step, smallest, largest) => {
     expect(pxRange(tokens[`text-${step}`] ?? "")).toEqual([smallest, largest]);
   });
@@ -207,24 +215,25 @@ describe("the typeface", () => {
     fileURLToPath(new URL("../../app/layout.tsx", import.meta.url)),
     "utf8",
   );
-  /* The custom property next/font writes the loaded face to. */
-  const fontVariable = layout.match(/variable:\s*"(--[\w-]+)"/)?.[1];
+  /* The custom properties next/font writes the two loaded faces to. */
+  const fontVariables = [...layout.matchAll(/variable:\s*"(--[\w-]+)"/g)].map((match) => match[1]);
 
-  it("is Figtree alone, with Oswald and Outfit no longer loaded", () => {
-    expect(layout).toMatch(/import \{ Figtree \} from "next\/font\/google"/);
+  it("is Sofia Sans, with its extra condensed cut for numerals", () => {
+    expect(layout).toMatch(/import \{ Sofia_Sans, Sofia_Sans_Extra_Condensed \} from "next\/font\/google"/);
     expect(layout).not.toMatch(/oswald|outfit/i);
     expect(stylesheet).not.toMatch(/oswald|outfit/i);
   });
 
   /*
-   * The stylesheet's theme reads the font on :root, so the font's variable
-   * has to be set on <html>. Set one element lower, on <body>, it is not
+   * The stylesheet's theme reads the fonts on :root, so their variables
+   * have to be set on <html>. Set one element lower, on <body>, it is not
    * there to read and every screen falls back to the system font.
    */
   it("is set on the element the stylesheet reads it from", () => {
-    expect(fontVariable).toBeDefined();
-    expect(tokens["font-sans"]).toContain(`var(${fontVariable})`);
-    expect(layout).toMatch(/<html[^>]*className=\{\w+\.variable\}/);
+    expect(fontVariables).toHaveLength(2);
+    expect(tokens["font-sans"]).toContain(`var(${fontVariables[0]})`);
+    expect(tokens["font-numeral"]).toContain(`var(${fontVariables[1]})`);
+    expect(layout).toMatch(/<html[^>]*className=\{`\$\{\w+\.variable\} \$\{\w+\.variable\}`\}/);
     expect(layout).not.toMatch(/<body[^>]*\.variable/);
   });
 });
@@ -256,11 +265,11 @@ describe("the legacy tokens", () => {
     }
   });
 
-  /* Every element's border color and the page's ground and ink come from the role tokens. */
+  /* Every element's border color and the color of text on the table come from the role tokens. */
   it("are not what the base layer's defaults read", () => {
     const base = stylesheet.slice(stylesheet.indexOf("@layer base"));
     expect(base).toMatch(/\*\s*\{\s*@apply border-line\b/);
-    expect(base).toMatch(/body\s*\{\s*@apply bg-ground text-ink;/);
+    expect(base).toMatch(/body\s*\{\s*@apply text-on-ground;/);
   });
 });
 
@@ -300,8 +309,8 @@ const radiusUtility = new RegExp(
   "g",
 );
 
-/* The four steps on any corner or side, plus rounded-full for a circle and rounded-none for a square corner. */
-const onTheScale = /(?:^|:)rounded(?:-(?:[trblse]|tl|tr|bl|br|ss|se|es|ee))?-(?:card|tile|chip|pill|full|none)$/;
+/* The five steps on any corner or side, plus rounded-full for a circle and rounded-none for a square corner. */
+const onTheScale = /(?:^|:)rounded(?:-(?:[trblse]|tl|tr|bl|br|ss|se|es|ee))?-(?:frame|card|tile|chip|pill|full|none)$/;
 
 /*
  * Every radius in one piece of source text that is not a step of the scale.
@@ -318,7 +327,7 @@ const radiusDeclaration =
   /(?<![\w-])border-(?:(?:top|bottom|start|end)-(?:left|right|start|end)-)?radius\s*:\s*([^;{}]+)/g;
 
 /* What a declaration may hold: a step of the scale, 0 for a square corner, 50% for a circle. */
-const radiusValueOnTheScale = /^(?:var\(--radius-(?:card|tile|chip|pill)\)|0|50%)$/;
+const radiusValueOnTheScale = /^(?:var\(--radius-(?:frame|card|tile|chip|pill)\)|0|50%)$/;
 
 /* A radius set through an inline style, on all four corners or on one: style={{ borderRadius: 6 }}. */
 const inlineRadius =
@@ -410,8 +419,9 @@ describe("the named radius rule", () => {
     expect(radiiOffTheScaleIn('className="rounded border"')).toEqual(["rounded"]);
   });
 
-  it("lets the four steps, a circle, and a square corner through", () => {
+  it("lets the five steps, a circle, and a square corner through", () => {
     const allowed = [
+      "rounded-frame",
       "rounded-card",
       "rounded-tile",
       "rounded-chip",
@@ -446,7 +456,6 @@ describe("the written radius rule", () => {
     expect(writtenRadiiOffTheScaleIn("border-radius: var(--radius-card) 4px;")).toEqual([
       "border-radius: var(--radius-card) 4px",
     ]);
-    /* The team mark's shield. The stylesheet may hold it once, and the whole-source check says where. */
     expect(writtenRadiiOffTheScaleIn("border-radius: 28% 28% 44% 44%;")).toEqual([
       "border-radius: 28% 28% 44% 44%",
     ]);
@@ -549,14 +558,8 @@ describe("the whole source", () => {
     expect(offendersOf(radiiOffTheScaleIn)).toEqual([]);
   });
 
-  /*
-   * The team mark's shield is the one shape that is not a step of the scale.
-   * The stylesheet holds it once, in the team-mark class, and nothing else
-   * writes a radius out.
-   */
-  it("writes no radius out but the team mark's shield, once, in the stylesheet", () => {
-    const withoutLine = offendersOf(writtenRadiiOffTheScaleIn).map((hit) => hit.replace(/:\d+ /, " "));
-    expect(withoutLine).toEqual(["app/globals.css border-radius: 28% 28% 44% 44%"]);
+  it("writes no radius out", () => {
+    expect(offendersOf(writtenRadiiOffTheScaleIn)).toEqual([]);
   });
 });
 

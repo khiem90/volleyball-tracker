@@ -21,7 +21,7 @@ export const QuickActions = memo(function QuickActions({
       <h3 className={LABEL}>Quick Actions</h3>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={onCopyFrame} className="btn btn-fill px-4">
-          Copy Frame
+          Copy frame
         </button>
         <button
           type="button"
@@ -29,10 +29,10 @@ export const QuickActions = memo(function QuickActions({
           disabled={!hasCopiedFrame}
           className="btn btn-fill px-4"
         >
-          Paste Frame
+          Paste frame
         </button>
         <button type="button" onClick={onResetRotation} className="btn btn-danger-quiet px-4">
-          Reset Rotation
+          Reset rotation
         </button>
       </div>
     </div>

@@ -1,120 +1,82 @@
 "use client";
 
 import { memo } from "react";
-import type { PlayerPosition, RotationNumber, GameMode } from "@/lib/volleyball/types";
-import { PLAYER_COLORS, PLAYER_INFO } from "@/lib/volleyball/constants";
+import type { PlayerPosition, RotationNumber } from "@/lib/volleyball/types";
+import { PLAYER_INFO } from "@/lib/volleyball/constants";
 import { isSetterFrontRow } from "@/lib/volleyball/rotations";
-import { Chip } from "@/components/shared/Chip";
+import { MiniCard } from "@/components/shared/MiniCard";
+import { cn } from "@/lib/utils";
 
-type LegendPanelProps = {
-  players: PlayerPosition[];
-  rotation: RotationNumber;
-  mode: GameMode;
-  selectedPlayer: string | null;
-  onPlayerSelect: (role: string | null) => void;
-};
+/** The zones as the court shows them, left to right from the net. */
+const ROWS = [
+  { title: "Front row", zones: [4, 3, 2] },
+  { title: "Back row", zones: [5, 6, 1] },
+];
 
+/**
+ * Who stands where in the rotation on show: the front row, then the back
+ * row, each player beside a card with their zone's number and their own
+ * color along its foot. A tap picks the player out on the court.
+ */
 export const LegendPanel = memo(
   ({
     players,
     rotation,
-    mode,
     selectedPlayer,
     onPlayerSelect,
-  }: LegendPanelProps) => {
-    // Get unique roles currently on court
-    const activeRoles = [...new Set(players.map((p) => p.role))];
-
-    return (
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-title font-bold">Players</h3>
-          <Chip>
-            R{rotation} • {mode === "serving" ? "Serve" : "Receive"}
-          </Chip>
-        </div>
-
-        {/* Rotation info */}
-        <div className="rounded-tile bg-fill p-3">
-          <div className="text-label">
-            <span className="font-medium">Setter position: </span>
-            <span className="font-bold">
-              {isSetterFrontRow(rotation) ? "Front Row" : "Back Row"}
-            </span>
-          </div>
-          <div className="mt-1 text-caption text-ink-soft">
-            {isSetterFrontRow(rotation)
-              ? "2 front-row attackers available"
-              : "3 front-row attackers available"}
-          </div>
-        </div>
-
-        {/* Player legend */}
-        <div className="flex flex-col gap-2">
-          {activeRoles.map((role) => {
-            const info = PLAYER_INFO[role];
-            const player = players.find((p) => p.role === role);
-            const isSelected = selectedPlayer === role;
-
-            return (
-              <button
-                key={role}
-                type="button"
-                onClick={() => onPlayerSelect(isSelected ? null : role)}
-                className={`w-full rounded-tile border bg-fill p-3 text-left transition-colors ${
-                  isSelected ? "border-ink" : "border-transparent hover:border-ink-soft/75"
-                }`}
-                aria-pressed={isSelected}
-              >
-                <div className="flex items-center gap-3">
-                  {/* Color indicator */}
-                  <div
-                    className={`flex size-10 shrink-0 items-center justify-center rounded-full text-label font-bold ${
-                      info.textColor === "ink" ? "text-ink" : "text-white"
-                    }`}
-                    style={{ backgroundColor: info.color }}
-                  >
-                    {info.shortName}
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-label font-semibold">
-                        {info.fullName}
-                      </span>
-                      {player?.isBackRow && <Chip className="bg-surface py-0">Back</Chip>}
-                    </div>
-                    <div className="line-clamp-1 text-caption text-ink-soft">
-                      {info.description}
-                    </div>
-                    {player && (
-                      <div className="mt-0.5 text-caption text-ink-soft">
-                        Zone {player.zone}
-                      </div>
+  }: {
+    players: PlayerPosition[];
+    rotation: RotationNumber;
+    selectedPlayer: string | null;
+    onPlayerSelect: (role: string | null) => void;
+  }) => (
+    <div className="flex flex-col gap-5">
+      <p>
+        The setter is in the{" "}
+        <span className="font-bold">{isSetterFrontRow(rotation) ? "front row" : "back row"}</span>,
+        which leaves {isSetterFrontRow(rotation) ? "2" : "3"} attackers at the net.
+      </p>
+      {ROWS.map(({ title, zones }) => (
+        <section key={title} aria-label={title}>
+          <h3 className="border-b-2 border-ink pb-1.5 text-title font-extrabold">{title}</h3>
+          <ul className="divide-y divide-line">
+            {zones.map((zone) => {
+              const player = players.find((p) => p.zone === zone);
+              if (!player) return null;
+              const info = PLAYER_INFO[player.role];
+              const selected = selectedPlayer === player.role;
+              return (
+                <li key={zone}>
+                  <button
+                    type="button"
+                    onClick={() => onPlayerSelect(selected ? null : player.role)}
+                    aria-pressed={selected}
+                    aria-label={`${info.fullName}, zone ${zone}`}
+                    className={cn(
+                      "flex w-full cursor-pointer items-center gap-3.5 px-2 pb-3 pt-4 text-left transition-colors",
+                      selected ? "bg-action-tint" : "hover:bg-fill",
                     )}
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Quick reference */}
-        <div className="flex flex-col gap-1 border-t border-line pt-3 text-caption text-ink-soft">
-          <div className="flex items-center gap-2">
-            <div className="w-4 border-t-2 border-dashed border-ink-soft"></div>
-            <span>Back row player indicator</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div
-              className="size-3 rounded-full"
-              style={{ backgroundColor: PLAYER_COLORS.L.bg }}
-            ></div>
-            <span>Libero (replaces back-row MB)</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
+                  >
+                    <MiniCard color={info.color}>{zone}</MiniCard>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-title font-bold leading-tight">
+                        {info.fullName}{" "}
+                        <span className="font-semibold text-ink-soft">({info.shortName})</span>
+                      </span>
+                      <span className="block text-ink-soft">{info.description}</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+      <p className="text-ink-soft">
+        A dashed ring on the court marks a back row player. The libero stands in for the middle
+        blockers there.
+      </p>
+    </div>
+  )
 );
 LegendPanel.displayName = "LegendPanel";

@@ -36,7 +36,7 @@ export const FormationCard = memo(
       });
     };
 
-    // Edit, Duplicate, and Share are the grey button. On the green tint it
+    // Edit, Duplicate, and Share are the white button. On the teal tint it
     // turns white, as the chips do, so it keeps an edge.
     const secondary = cn("btn btn-fill px-3", isSelected && "bg-surface hover:bg-fill");
 
@@ -59,7 +59,7 @@ export const FormationCard = memo(
             </h4>
           </button>
 
-          {/* Visibility chip. On the green tint a grey chip turns white, so it still shows. */}
+          {/* Visibility chip. On the teal tint a grey chip turns white, so it still shows. */}
           <Chip
             tone={formation.visibility === "unlisted" ? "action" : "fill"}
             className={isSelected ? "bg-surface" : ""}
@@ -164,9 +164,9 @@ export const FormationCard = memo(
               type="button"
               onClick={onDuplicate}
               className={secondary}
-              aria-label="Copy to My Formations"
+              aria-label="Copy to My formations"
             >
-              Copy to My Formations
+              Copy to My formations
             </button>
           )}
         </div>

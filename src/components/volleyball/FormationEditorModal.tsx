@@ -198,8 +198,8 @@ export const FormationEditorModal = memo(
           <div className="flex min-h-15 flex-wrap items-center justify-between gap-x-3 border-b border-line py-2 pr-14 pl-4 sm:pl-6">
             <DialogTitle>
               <Icon id="court" size={18} className="shrink-0" />
-              {mode === "create" && "Create Formation"}
-              {mode === "edit" && "Edit Formation"}
+              {mode === "create" && "Create formation"}
+              {mode === "edit" && "Edit formation"}
               {mode === "duplicate" && "Duplicate Formation"}
             </DialogTitle>
             {editor.hasUnsavedChanges && (
@@ -214,15 +214,15 @@ export const FormationEditorModal = memo(
                 You have an unsaved draft. Would you like to continue?
               </span>
               <div className="flex gap-2">
-                <button type="button" onClick={handleLoadDraft} className="btn btn-ink px-4">
-                  Load Draft
+                <button type="button" onClick={handleLoadDraft} className="btn btn-fill px-4">
+                  Load draft
                 </button>
                 <button
                   type="button"
                   onClick={handleDiscardDraft}
                   className="btn bg-surface px-4 text-ink hover:bg-fill"
                 >
-                  Start Fresh
+                  Start fresh
                 </button>
               </div>
             </div>
@@ -307,7 +307,7 @@ export const FormationEditorModal = memo(
               <div className="text-center text-label text-ink-soft">
                 <p>Drag players to reposition. Use arrow keys for fine adjustments.</p>
                 <p className="mt-1 text-caption">
-                  Shift + Arrow for larger steps • Ctrl + Arrow for fast moves • Press Esc to cancel
+                  Hold Shift with an arrow key for bigger steps, or Ctrl for the biggest. Esc cancels.
                 </p>
               </div>
             </div>

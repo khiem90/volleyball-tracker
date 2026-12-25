@@ -10,7 +10,6 @@ import { Card, Chip, LinkField } from "@/components/shared";
 export const ListLinkPanel = ({ link }: { link: string | null }) => (
   <Card
     title="RSVP link"
-    icon="share"
     meta={<Chip tone={link ? "action" : "fill"}>{link ? "On" : "Off"}</Chip>}
   >
     <div className="flex flex-col gap-2 p-4">

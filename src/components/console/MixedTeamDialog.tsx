@@ -67,7 +67,7 @@ const NameForm = ({
             enterKeyHint="done"
           />
         </span>
-        <button type="submit" className="btn btn-ink" disabled={!canSave}>
+        <button type="submit" className="btn btn-fill" disabled={!canSave}>
           Save
         </button>
       </div>
@@ -103,7 +103,7 @@ const AddPlayerForm = ({ busy, onAdd }: { busy: boolean; onAdd: (name: string) =
           enterKeyHint="done"
         />
       </label>
-      <button type="submit" className="btn btn-ink" disabled={!canAdd}>
+      <button type="submit" className="btn btn-fill" disabled={!canAdd}>
         Add
       </button>
     </form>

@@ -93,7 +93,7 @@ describe("listWording", () => {
       "Change your team's name or note. Your team keeps its place on the list.",
     );
     expect(people.dialog.withdraw("Friday pickup")).toBe(
-      "You come off the list for Friday pickup, and the first person waiting takes your place. If you RSVP again, you go to the back of the line.",
+      "You come off the list for Friday pickup. If anyone is waiting, the first in line takes your place. If you RSVP again, you go to the back of the line.",
     );
     expect(teams.dialog.withdraw("Friday teams")).toBe(
       "Your team comes off the list for Friday teams, and the first team waiting takes its place. If you RSVP again, your team goes to the back of the line.",

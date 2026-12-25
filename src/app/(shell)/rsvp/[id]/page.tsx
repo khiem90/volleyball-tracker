@@ -55,29 +55,43 @@ export default function RsvpListPage() {
 
   return (
     <>
-      <ListHeader list={list} when={page.when} view={rsvp} isOwner={page.isOwner} />
+      <ListHeader list={list} when={page.when} view={rsvp} />
 
-      <div className="grid gap-4 lg:grid-cols-12 lg:items-start">
-        <div className="flex flex-col gap-4 lg:col-span-5">
-          <ListRsvpPanel list={list} view={rsvp} />
+      {/* On a phone the two columns become one, with who is coming right after your own RSVP and any notices. */}
+      <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+        <div className="contents min-w-0 flex-col gap-8 lg:col-span-5 lg:flex">
+          <div className="order-1 min-w-0">
+            <ListRsvpPanel list={list} view={rsvp} />
+          </div>
 
+          {/* A notice is news to a reader, and a box to write in for the owner, so only a reader's comes before the names. */}
+          <div className={page.isOwner ? "order-3 min-w-0" : "order-2 min-w-0 empty:hidden"}>
+            <ListNoticesPanel
+              listId={list.id}
+              isOwner={page.isOwner}
+              readerUid={rsvp.mine?.uid ?? null}
+            />
+          </div>
+
+          <div className="order-3 flex min-w-0 flex-col gap-8 empty:hidden">
           <ListTournamentsPanel list={list} />
-
-          <ListNoticesPanel
-            listId={list.id}
-            isOwner={page.isOwner}
-            readerUid={rsvp.mine?.uid ?? null}
-          />
 
           {page.isOwner && <ListLinkPanel link={page.link} />}
 
           {page.owner && <ListOwnerPanel controls={page.owner} wording={rsvp.wording} />}
+          </div>
         </div>
 
-        <div className="flex flex-col gap-4 lg:col-span-7">
-          <ListPeoplePanel view={rsvp} takes={list.takes} controls={page.owner} />
+        <div className="contents min-w-0 flex-col gap-8 lg:col-span-7 lg:flex">
+          <div className="order-2 min-w-0">
+            <ListPeoplePanel view={rsvp} takes={list.takes} controls={page.owner} />
+          </div>
 
-          {settings && <ListSettingsPanel settings={settings} />}
+          {settings && (
+            <div className="order-4 min-w-0">
+              <ListSettingsPanel settings={settings} />
+            </div>
+          )}
         </div>
       </div>
 

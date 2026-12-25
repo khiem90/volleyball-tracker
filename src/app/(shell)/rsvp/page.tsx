@@ -6,56 +6,25 @@ import {
   Card,
   CardEmpty,
   CardError,
-  CARD_ROW,
-  Chip,
-  DateTile,
-  Icon,
-  NoDateTile,
   PageLoadingSpinner,
 } from "@/components/shared";
+import { OwnListCard } from "@/components/rsvpList/OwnListCard";
+import { AccountListsCard } from "@/components/rsvpList/AccountListsCard";
 import { PageHeader } from "@/components/shell/PageHeader";
-import { timeLabel } from "@/lib/rsvp";
-import { TAKES_LABEL } from "@/lib/rsvpList";
-import { plural } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { RsvpList } from "@/types/game";
 
-/**
- * One list: a date tile, its name, when it is, what it takes and how many,
- * and whether its link is on. The row is built like the RSVP rows on Home.
- */
-const ListRow = ({ list, zone }: { list: RsvpList; zone: string }) => {
-  const when =
-    list.scheduledAt === undefined
-      ? "No scheduled time yet"
-      : timeLabel(list.scheduledAt, list.scheduledZone, zone).viewer;
-
-  return (
-    <Link href={`/rsvp/${list.id}`} className={`flex items-center gap-3 ${CARD_ROW}`}>
-      {list.scheduledAt === undefined ? (
-        <NoDateTile />
-      ) : (
-        <DateTile at={list.scheduledAt} zone={zone} />
-      )}
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-title font-semibold leading-snug wrap-anywhere">{list.name}</span>
-        <span className="text-caption text-ink-soft">{when}</span>
-        <span className="text-caption text-ink-soft">
-          {TAKES_LABEL[list.takes]} • Capacity {list.capacity}
-        </span>
-      </span>
-      <Chip tone={list.enabled ? "action" : "fill"}>Link {list.enabled ? "on" : "off"}</Chip>
-    </Link>
-  );
-};
-
-const ListRows = ({ lists, zone }: { lists: RsvpList[]; zone: string }) => (
-  <ul className="divide-y divide-line">
-    {lists.map((list) => (
-      <li key={list.id}>
-        <ListRow list={list} zone={zone} />
-      </li>
-    ))}
-  </ul>
+const Lists = ({ title, lists, zone, uid }: { title: string; lists: RsvpList[]; zone: string; uid: string }) => (
+  <section aria-label={title}>
+    <h2 className="text-section font-extrabold">{title}</h2>
+    <ul className="mt-4 grid gap-x-6 gap-y-8 sm:grid-cols-2">
+      {lists.map((list) => (
+        <li key={list.id}>
+          <OwnListCard list={list} zone={zone} uid={uid} />
+        </li>
+      ))}
+    </ul>
+  </section>
 );
 
 /**
@@ -66,7 +35,7 @@ const ListRows = ({ lists, zone }: { lists: RsvpList[]; zone: string }) => (
 export default function RsvpListsPage() {
   const page = useListsPage();
 
-  if (page.isLoading) return <PageLoadingSpinner />;
+  if (page.isLoading || page.uid === null) return <PageLoadingSpinner />;
 
   const { lists } = page;
   const isEmpty = lists !== null && lists.upcoming.length === 0 && lists.over.length === 0;
@@ -74,23 +43,29 @@ export default function RsvpListsPage() {
   return (
     <>
       <PageHeader
-        title="RSVP Lists"
-        line="Find out who will play before you create the tournament."
+        title="Who can play?"
+        line="Send a list, see who is in, then make the teams."
         action={
           <Link href="/rsvp/new" className="btn btn-action">
-            <Icon id="plus" size={18} />
             New list
           </Link>
         }
       />
 
-      <div className="flex max-w-3xl flex-col gap-4">
+      {/* The lists this account runs, and beside them the ones it has answered. */}
+      <div
+        className={cn(
+          "grid items-start gap-x-8 gap-y-10",
+          page.answered.length > 0 && "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]",
+        )}
+      >
+      <div className="grid gap-10">
         {page.hasError || lists === null ? (
-          <Card title="Upcoming" icon="calendar">
+          <Card title="Upcoming">
             <CardError message="Your lists could not be loaded. Check your connection and reload." />
           </Card>
         ) : isEmpty ? (
-          <Card title="Upcoming" icon="calendar">
+          <Card title="Upcoming">
             <CardEmpty
               message="You have no RSVP lists yet. Create one, turn its link on, and share it."
               actionLabel="New list"
@@ -99,20 +74,14 @@ export default function RsvpListsPage() {
           </Card>
         ) : (
           <>
-            <Card title="Upcoming" icon="calendar" meta={plural(lists.upcoming.length, "list")}>
-              {lists.upcoming.length === 0 ? (
-                <CardEmpty message="No upcoming lists." />
-              ) : (
-                <ListRows lists={lists.upcoming} zone={page.zone} />
-              )}
-            </Card>
-            {lists.over.length > 0 && (
-              <Card title="Over" icon="history" meta={plural(lists.over.length, "list")}>
-                <ListRows lists={lists.over} zone={page.zone} />
-              </Card>
+            {lists.upcoming.length > 0 && (
+              <Lists title="Upcoming" lists={lists.upcoming} zone={page.zone} uid={page.uid} />
             )}
+            {lists.over.length > 0 && <Lists title="Over" lists={lists.over} zone={page.zone} uid={page.uid} />}
           </>
         )}
+      </div>
+      {page.answered.length > 0 && <AccountListsCard title="Lists you’re on" lists={page.answered} />}
       </div>
     </>
   );

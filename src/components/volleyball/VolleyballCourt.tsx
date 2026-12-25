@@ -9,7 +9,6 @@ import type {
   PlayerPosition,
   OverlapConstraint,
   MovementArrow as ArrowType,
-  GameMode,
 } from "@/lib/volleyball/types";
 import { COURT_SVG } from "@/lib/volleyball/constants";
 
@@ -19,7 +18,6 @@ type VolleyballCourtProps = {
   arrows: ArrowType[];
   selectedPlayer: string | null;
   onPlayerSelect: (role: string | null) => void;
-  mode: GameMode;
   showOverlaps: boolean;
   showArrows: boolean;
 };
@@ -35,7 +33,6 @@ export const VolleyballCourt = memo(
     arrows,
     selectedPlayer,
     onPlayerSelect,
-    mode,
     showOverlaps,
     showArrows,
   }: VolleyballCourtProps) => {
@@ -121,7 +118,7 @@ export const VolleyballCourt = memo(
             x={PADDING + WIDTH / 2}
             y={PADDING - 12}
             textAnchor="middle"
-            className="fill-ink-soft text-xs font-semibold"
+            className="fill-ink-soft text-[26px] font-semibold"
           >
             Net
           </text>
@@ -137,9 +134,10 @@ export const VolleyballCourt = memo(
             strokeDasharray="8 4"
           />
           <text
-            x={PADDING + WIDTH + 8}
-            y={attackLineY + 4}
-            className="fill-ink-soft text-[10px] font-medium"
+            x={PADDING + WIDTH - 10}
+            y={attackLineY - 10}
+            textAnchor="end"
+            className="fill-ink-soft text-[26px] font-semibold"
           >
             3m
           </text>
@@ -147,11 +145,11 @@ export const VolleyballCourt = memo(
           {/* End line label */}
           <text
             x={PADDING + WIDTH / 2}
-            y={PADDING + HEIGHT + 18}
+            y={PADDING + HEIGHT + 24}
             textAnchor="middle"
-            className="fill-ink-soft text-xs font-semibold"
+            className="fill-ink-soft text-[26px] font-semibold"
           >
-            End Line
+            End line
           </text>
 
           {/* Center line (vertical) */}
@@ -165,18 +163,14 @@ export const VolleyballCourt = memo(
             strokeDasharray="4 4"
           />
 
-          {/*
-            Zone numbers, as a faint watermark on the floor. They stay under
-            4.5 to 1 on purpose: each player carries its own "Z" label, and at
-            full strength the two would run into each other in the back row.
-          */}
+          {/* Zone numbers, painted on the floor in the back corner of each zone, clear of the players. */}
           {[
-            { zone: 4, x: 0.17, y: 0.88 },
-            { zone: 3, x: 0.5, y: 0.88 },
-            { zone: 2, x: 0.83, y: 0.88 },
-            { zone: 5, x: 0.17, y: 0.12 },
-            { zone: 6, x: 0.5, y: 0.12 },
-            { zone: 1, x: 0.83, y: 0.12 },
+            { zone: 4, x: 0.05, y: 0.93 },
+            { zone: 3, x: 0.38, y: 0.93 },
+            { zone: 2, x: 0.95, y: 0.93 },
+            { zone: 5, x: 0.05, y: 0.07 },
+            { zone: 6, x: 0.38, y: 0.07 },
+            { zone: 1, x: 0.95, y: 0.07 },
           ].map(({ zone, x, y }) => {
             const coords = toSvgCoords(x, y);
             return (
@@ -185,9 +179,9 @@ export const VolleyballCourt = memo(
                 x={coords.x}
                 y={coords.y}
                 textAnchor="middle"
-                dominantBaseline="middle"
+                dominantBaseline="central"
                 aria-hidden="true"
-                className="fill-ink/10 text-2xl font-bold select-none pointer-events-none"
+                className="fill-ink-soft font-numeral text-[28px] font-black select-none pointer-events-none"
               >
                 {zone}
               </text>
@@ -234,16 +228,6 @@ export const VolleyballCourt = memo(
               />
             ))}
           </AnimatePresence>
-
-          {/* Mode indicator */}
-          <text
-            x={PADDING + WIDTH / 2}
-            y={VIEWBOX_HEIGHT - 8}
-            textAnchor="middle"
-            className="fill-ink text-sm font-bold"
-          >
-            {mode === "serving" ? "Serving" : "Receiving"}
-          </text>
         </svg>
       </div>
     );

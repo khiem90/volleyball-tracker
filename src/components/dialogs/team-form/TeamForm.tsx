@@ -102,7 +102,7 @@ export const TeamForm = ({ open, onOpenChange, team, onSubmit }: TeamFormProps) 
           {/* Team name. The box turns red with the message, focused or not. */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="team-name" className={LABEL}>
-              Team Name
+              Team name
             </label>
             <span className={error ? "field border-danger" : "field"}>
               <input

@@ -1,41 +1,49 @@
 "use client";
 
+import type { CSSProperties, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { useQuickMatchData } from "@/hooks/useQuickMatchData";
 import { useQuickMatchPage } from "@/hooks/useQuickMatchPage";
 import { ConfirmDialog } from "@/components/console/ConfirmDialog";
+import { FlipCard, teamPaint } from "@/components/match";
 import {
   CARD_FOOT_LINK,
   Card,
   CardEmpty,
   CardError,
-  Chip,
   FormLetters,
   Icon,
-  PageLoadingSpinner,
+  CannotConnect, PageLoadingSpinner,
   ScoreLine,
-  TeamMark,
 } from "@/components/shared";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { GUEST_AWAY_TEAM, GUEST_HOME_TEAM } from "@/constants/guestTeams";
 import type { AbandonedMatchRow, TeamFormSummary } from "@/lib/quickMatchData";
 import { signInHref } from "@/lib/shell";
-import type { Team } from "@/lib/teamShapes";
-import { LABEL } from "@/components/shared/classes";
 
-/* ------------------------- Small building blocks ------------------------- */
+/* ------------------------------- The scorer ------------------------------ */
 
-/** A team on one side with the score in the middle, which stays centered whatever the names' lengths. */
-const SIDES = "grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2";
-
-/** Where a team's mark will sit once a team is picked: the mark's shape in grey, with no letter. */
-const EmptyMark = ({ size }: { size: number }) => (
-  <span aria-hidden="true" className="team-mark bg-fill" style={{ width: size, height: size }} />
+/** A side of the scorer before a team is picked: a blank card with a question mark on a grey strip. */
+const BlankCard = ({ className }: { className: string }) => (
+  <div
+    aria-hidden="true"
+    className={`flip-card flip-card-still rings stack ${className}`}
+    style={{ "--team": "var(--line)", "--team-ink": "var(--ink)" } as CSSProperties}
+  >
+    <span className="flip-leaf">
+      <span className="flip-score text-line">?</span>
+      <span className="flip-name">Pick team</span>
+    </span>
+  </div>
 );
 
-const TeamSelect = ({
+/**
+ * One side: its card at 0 with the picked team on it. The whole card is the
+ * picker, a native select laid over it, so a tap anywhere opens the list.
+ */
+const Side = ({
   label,
   value,
   disabledId,
@@ -49,141 +57,107 @@ const TeamSelect = ({
   onChange: (id: string) => void;
 }) => {
   const picked = teams.find((team) => team.id === value);
+  // The chevron at the end of the strip keeps clear of a long name.
+  const height = "flip-card-picker h-52 sm:h-72 xl:h-80";
   return (
-    <div className="flex min-w-0 flex-1 flex-col items-center gap-2">
-      <p className={LABEL}>{label}</p>
-      {/* The same size with a team picked or not, so the select below does not jump. */}
+    <div className="relative min-w-0 rounded-card has-focus-visible:outline-3 has-focus-visible:outline-offset-4 has-focus-visible:outline-(--focus)">
       {picked ? (
-        <TeamMark name={picked.name} color={picked.color} size={56} />
+        <FlipCard name={picked.name} color={picked.color} score={0} className={height} />
       ) : (
-        <EmptyMark size={56} />
+        <BlankCard className={height} />
       )}
-      <div className="relative w-full">
-        <select
-          className="field-select"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          aria-label={label}
-        >
-          <option value="">Select team…</option>
-          {teams.map((team) => (
-            <option key={team.id} value={team.id} disabled={team.id === disabledId}>
-              {team.name}
-            </option>
-          ))}
-        </select>
-        <Icon
-          id="chevron-down"
-          size={14}
-          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-soft"
-        />
-      </div>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-3 right-2"
+        style={{ color: picked ? teamPaint(picked.name, picked.color)["--team-ink" as keyof CSSProperties] as string : "var(--ink)" }}
+      >
+        <Icon id="chevron-down" size={20} />
+      </span>
+      <select
+        className="absolute inset-0 z-10 size-full cursor-pointer opacity-0"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-label={label}
+      >
+        <option value="">Pick a team</option>
+        {teams.map((team) => (
+          <option key={team.id} value={team.id} disabled={team.id === disabledId}>
+            {team.name}
+          </option>
+        ))}
+      </select>
     </div>
   );
 };
 
-/** One of the guest's two fixed teams: its mark over its name. */
-const GuestSide = ({ team }: { team: Team }) => (
-  <div className="flex flex-col items-center gap-2">
-    <TeamMark name={team.name} color={team.color} size={56} />
-    <span className="text-body font-bold">{team.name}</span>
-  </div>
-);
+/** The two teams' records side by side, once both are picked. */
+const Comparison = ({ home, away }: { home: TeamFormSummary; away: TeamFormSummary }) => {
+  const row = (label: string, left: ReactNode, right: ReactNode) => (
+    <tr>
+      <td className="pl-4">{left}</td>
+      <th scope="row" className="border-b border-line! py-2.5! text-center! font-medium!">
+        {label}
+      </th>
+      <td className="pr-4 text-right">{right}</td>
+    </tr>
+  );
+  const number = (value: number) => (
+    <span className="font-numeral text-[1.75rem] font-black leading-none">{value}</span>
+  );
+  return (
+    <Card title="How they compare" className="h-auto">
+      <table className="data-table w-full table-fixed">
+        <thead>
+          <tr>
+            <th className="pl-4 text-ink! wrap-anywhere">{home.team.name}</th>
+            <th className="w-28">
+              <span className="sr-only">Fact</span>
+            </th>
+            <th className="pr-4 text-right! text-ink! wrap-anywhere">{away.team.name}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {row("Won", number(home.won), number(away.won))}
+          {row("Lost", number(home.lost), number(away.lost))}
+          {row("Points for", number(home.pointsFor), number(away.pointsFor))}
+          {row("Last matches", <FormLetters form={home.form} />, <FormLetters form={away.form} />)}
+        </tbody>
+      </table>
+    </Card>
+  );
+};
 
-const ScorePreviewSide = ({
-  summary,
-  placeholder,
-}: {
-  summary: TeamFormSummary | null;
-  placeholder: string;
-}) => (
-  <div className="flex min-w-0 flex-col items-center gap-1 text-center">
-    {summary ? (
-      <>
-        <TeamMark name={summary.team.name} color={summary.team.color} size={64} />
-        {/* The selects cut a long name to one line. Here it takes up to three before it is cut. */}
-        <span
-          title={summary.team.name}
-          className="mt-1 line-clamp-3 max-w-full text-body font-bold leading-tight wrap-break-word"
-        >
-          {summary.team.name}
-        </span>
-        <span className={`${LABEL} tabular-nums`}>({summary.record})</span>
-      </>
-    ) : (
-      <>
-        <EmptyMark size={64} />
-        <span className="mt-1 text-label text-ink-soft">{placeholder}</span>
-      </>
-    )}
-  </div>
-);
-
-/** One side of the form comparison: the team's mark and name over its last results. */
-const FormSide = ({ summary }: { summary: TeamFormSummary }) => (
-  <div className="flex min-w-0 flex-col items-center gap-1.5">
-    <TeamMark name={summary.team.name} color={summary.team.color} size={40} />
-    <span className="max-w-full truncate text-caption font-semibold">{summary.team.name}</span>
-    <FormLetters form={summary.form} />
-  </div>
-);
-
-const FormStatRow = ({
-  left,
-  label,
-  right,
-}: {
-  left: string | number;
-  label: string;
-  right: string | number;
-}) => (
-  <div className="grid grid-cols-[1fr_auto_1fr] items-center border-b border-line py-2 tabular-nums last:border-b-0">
-    <span className="text-title font-bold">{left}</span>
-    <span className={LABEL}>{label}</span>
-    <span className="text-right text-title font-bold">{right}</span>
-  </div>
-);
-
-/** A quick match left mid-way: the score so far, and Resume or Discard. */
-const AbandonedMatch = ({
-  match,
-  onDiscard,
-}: {
-  match: AbandonedMatchRow;
-  onDiscard: () => void;
-}) => (
-  <li className="flex flex-col gap-3 px-4 py-3">
+/** A quick match left midway: the score so far, and Resume or Discard. */
+const LeftMatch = ({ match, onDiscard }: { match: AbandonedMatchRow; onDiscard: () => void }) => (
+  <li className="flex flex-col gap-3.5 px-4 py-4">
+    <p className="text-center text-caption text-ink-soft">Started {match.started}</p>
     <ScoreLine
       home={match.home}
       away={match.away}
       homeScore={match.homeScore}
       awayScore={match.awayScore}
     />
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <p className="text-caption text-ink-soft">Started {match.started}</p>
-      {/* On a phone the buttons take a line of their own and share it. */}
-      <div className="flex w-full items-center gap-2 sm:w-auto">
-        <button
-          type="button"
-          onClick={onDiscard}
-          className="btn btn-danger-quiet flex-1 sm:flex-none"
-        >
-          <Icon id="trash" size={14} />
-          Discard
-        </button>
-        {match.resumable && (
-          <Link href={`/match/${match.id}`} className="btn btn-ink flex-1 sm:flex-none">
-            <Icon id="quick" size={14} />
-            Resume
-          </Link>
-        )}
-      </div>
+    <div className="flex justify-center gap-2.5">
+      <button type="button" onClick={onDiscard} className="btn btn-danger-quiet">
+        Discard
+      </button>
+      {match.resumable && (
+        <Link href={`/match/${match.id}`} className="btn btn-fill">
+          Resume
+        </Link>
+      )}
     </div>
   </li>
 );
 
 /* --------------------------------- Page ---------------------------------- */
 
+/**
+ * Quick match: the scorer with its two cards at nothing, waiting for teams.
+ * Tap a card to pick its team, and start. Beside it are the matches left
+ * midway, how the two teams compare, and the last quick matches. A guest
+ * gets two stock teams and no choice to make.
+ */
 export default function QuickMatchPage() {
   const router = useRouter();
   const { isGuest, isLoading } = useAuth();
@@ -203,267 +177,147 @@ export default function QuickMatchPage() {
     handleSwapTeams,
     homeTeamId,
     isRosterLoading,
+    isUnread,
     setDiscardingId,
   } = useQuickMatchPage();
 
   if (isLoading || (!isGuest && isRosterLoading)) {
     return <PageLoadingSpinner />;
   }
+  if (isUnread) return <CannotConnect what="Your teams" />;
 
-  const guestHome = { name: "Team A", color: GUEST_HOME_TEAM.color };
-  const guestAway = { name: "Team B", color: GUEST_AWAY_TEAM.color };
+  if (isGuest) {
+    return (
+      <>
+        <PageHeader title="Quick match" line="Two teams, no sign-in. The match is not saved." />
+        <section className="scorer max-w-2xl px-4 pb-5 pt-9">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            <FlipCard name="Team A" color={GUEST_HOME_TEAM.color} score={0} className="h-52 sm:h-64" />
+            <FlipCard name="Team B" color={GUEST_AWAY_TEAM.color} score={0} className="h-52 sm:h-64" />
+          </div>
+          <button
+            type="button"
+            onClick={() => router.push("/match/guest")}
+            className="btn btn-action mt-7 w-full"
+          >
+            Start match
+          </button>
+        </section>
+        <p className="mt-8 max-w-2xl">
+          Want your own teams, and the result kept?{" "}
+          <Link
+            href={signInHref("/quick-match")}
+            className="font-bold underline decoration-2 underline-offset-4 hover:decoration-mark"
+          >
+            Sign in
+          </Link>
+        </p>
+      </>
+    );
+  }
 
-  const homeSummary = isGuest
-    ? { team: guestHome, form: [], record: "0–0", won: 0, lost: 0, pointsFor: 0, pointsAgainst: 0 }
-    : data.summaryFor(homeTeamId || null);
-  const awaySummary = isGuest
-    ? { team: guestAway, form: [], record: "0–0", won: 0, lost: 0, pointsFor: 0, pointsAgainst: 0 }
-    : data.summaryFor(awayTeamId || null);
-
+  const home = data.summaryFor(homeTeamId || null);
+  const away = data.summaryFor(awayTeamId || null);
   const discarding = data.abandonedQuickMatches.find((m) => m.id === discardingId);
-
-  const startScoring = isGuest ? () => router.push("/match/guest") : handleStartMatch;
-  const startEnabled = isGuest || canStart;
 
   return (
     <>
-      <PageHeader
-        title="Quick Match"
-        status={
-          isGuest ? undefined : <Chip className="tabular-nums">Match {data.nextMatchNumber}</Chip>
-        }
-        line={
-          <>
-            <span suppressHydrationWarning>{data.dateLine}</span> • {data.matchesCompleted} matches
-            completed
-          </>
-        }
-        action={
-          /* The page's one green button. The preview card's own start button is the black pill. */
-          <button
-            type="button"
-            onClick={startScoring}
-            disabled={!startEnabled}
-            className="btn btn-action"
-          >
-            <Icon id="quick" size={18} />
-            Start Match
-          </button>
-        }
-      />
+      <PageHeader title="Quick match" />
 
-      {/* Card grid */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        {/* Quick matches left mid-way */}
-        {!isGuest && data.abandonedQuickMatches.length > 0 && (
-          <div className="min-w-0 xl:col-span-12">
-            <Card
-              title="Left Mid-Way"
-              meta={
-                data.abandonedQuickMatches.length === 1
-                  ? "1 match"
-                  : `${data.abandonedQuickMatches.length} matches`
-              }
-            >
+      <div className="grid grid-cols-1 items-start gap-x-8 gap-y-9 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="flex min-w-0 flex-col gap-9">
+        {availableTeams.length < 2 ? (
+          <section className="scorer flex flex-col items-start gap-4 px-5 pb-7 pt-6">
+            <p className="text-section font-bold leading-snug">
+              {availableTeams.length === 0
+                ? "A quick match needs two teams, and you have none yet."
+                : "A quick match needs two teams, and you have one."}
+            </p>
+            <button type="button" onClick={handleQuickCreateTeam} className="btn btn-action">
+              Add a team
+            </button>
+          </section>
+        ) : (
+          <section aria-label="Set up the match" className="scorer px-3.5 pb-5 pt-9 sm:px-5">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              <Side
+                label="Home team"
+                value={homeTeamId}
+                disabledId={awayTeamId}
+                teams={availableTeams}
+                onChange={handleHomeTeamSelect}
+              />
+              <Side
+                label="Away team"
+                value={awayTeamId}
+                disabledId={homeTeamId}
+                teams={availableTeams}
+                onChange={handleAwayTeamSelect}
+              />
+            </div>
+            {error && <CardError message={error} className="mt-3" />}
+            <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-4">
+              <button
+                type="button"
+                onClick={handleSwapTeams}
+                disabled={!homeTeamId && !awayTeamId}
+                className="btn btn-fill px-2"
+              >
+                Swap sides
+              </button>
+              <button type="button" onClick={handleRandomSelect} className="btn btn-fill px-2">
+                Pick at random
+              </button>
+              <button
+                type="button"
+                onClick={handleStartMatch}
+                disabled={!canStart}
+                className="btn btn-action col-span-2"
+              >
+                Start match
+              </button>
+            </div>
+          </section>
+        )}
+          {data.abandonedQuickMatches.length > 0 && (
+            <Card title="Left midway" className="h-auto">
               <ul className="divide-y divide-line">
                 {data.abandonedQuickMatches.map((m) => (
-                  <AbandonedMatch key={m.id} match={m} onDiscard={() => setDiscardingId(m.id)} />
+                  <LeftMatch key={m.id} match={m} onDiscard={() => setDiscardingId(m.id)} />
                 ))}
               </ul>
             </Card>
-          </div>
-        )}
+          )}
+        </div>
 
-        {/* Match setup */}
-        <div className="min-w-0 xl:col-span-7">
-          <Card title="Match Setup">
-            {isGuest ? (
-              <div className="flex flex-1 flex-col gap-4 p-4">
-                <div className="flex items-center justify-center gap-5">
-                  <GuestSide team={guestHome} />
-                  <span className="chip text-ink-soft">VS</span>
-                  <GuestSide team={guestAway} />
-                </div>
-                <p className="text-center text-label text-ink-soft">
-                  You&apos;re playing as a guest with two default teams. Sign in to
-                  pick your own teams and keep the match in your history.
-                </p>
-                <Link href={signInHref("/quick-match")} className="btn btn-ink mx-auto">
-                  <Icon id="login" size={14} />
-                  Sign In to Use Your Teams
-                </Link>
-              </div>
-            ) : availableTeams.length < 2 ? (
-              <CardEmpty
-                message={
-                  availableTeams.length === 0
-                    ? "No teams exist yet — a quick match needs two teams."
-                    : "Only one team exists — a quick match needs two."
-                }
-                action={
-                  <button type="button" onClick={handleQuickCreateTeam} className="btn btn-fill">
-                    <Icon id="plus" size={14} />
-                    Create a team
-                  </button>
-                }
-              />
+        <div className="flex min-w-0 flex-col gap-9">
+          {home && away && <Comparison home={home} away={away} />}
+          <Card title="Last quick matches" className="h-auto">
+            {data.recentQuickMatches.length === 0 ? (
+              <CardEmpty message="No quick matches yet. Finished ones show here." />
             ) : (
-              <div className="flex flex-1 flex-col gap-4 p-4">
-                {/* End-aligned, so the swap button sits level with the two selects. */}
-                <div className="flex items-end gap-2 sm:gap-5">
-                  <TeamSelect
-                    label="Home Team"
-                    value={homeTeamId}
-                    disabledId={awayTeamId}
-                    teams={availableTeams}
-                    onChange={handleHomeTeamSelect}
-                  />
-                  {/* A circle on a phone, where the selects need the width. The word shows from sm up. */}
-                  <button
-                    type="button"
-                    onClick={handleSwapTeams}
-                    title="Swap home and away"
-                    className="btn btn-fill min-w-11 shrink-0 px-2.5 sm:px-4"
-                  >
-                    <Icon id="swap" size={16} />
-                    <span className="sr-only sm:not-sr-only">Swap</span>
-                  </button>
-                  <TeamSelect
-                    label="Away Team"
-                    value={awayTeamId}
-                    disabledId={homeTeamId}
-                    teams={availableTeams}
-                    onChange={handleAwayTeamSelect}
-                  />
-                </div>
-
-                {error && <CardError message={error} className="text-center" />}
-
-                <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-                  <p className="text-caption text-ink-soft">
-                    Scores are tracked point by point once the match starts.
-                  </p>
-                  <button type="button" onClick={handleRandomSelect} className="btn btn-fill">
-                    <Icon id="swap" size={14} />
-                    Random Teams
-                  </button>
-                </div>
-              </div>
+              <>
+                <ul className="divide-y divide-line">
+                  {data.recentQuickMatches.map((m) => (
+                    <li key={m.id} className="flex flex-col gap-2.5 px-4 pb-4 pt-3">
+                      <p className="text-center text-caption text-ink-soft">{m.date}</p>
+                      <ScoreLine
+                        home={m.home}
+                        away={m.away}
+                        homeScore={m.homeScore}
+                        awayScore={m.awayScore}
+                        winner={m.winner}
+                      />
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/summaries" className={CARD_FOOT_LINK}>
+                  All results
+                </Link>
+              </>
             )}
           </Card>
         </div>
-
-        {/* Scoreboard preview */}
-        <div className="min-w-0 xl:col-span-5">
-          <Card title="Scoreboard Preview" icon="live">
-            <div className="flex flex-1 flex-col gap-4 p-4">
-              {/* The sides hang from the top and the score is as tall as a mark, so the
-                  two marks and the score stay level when one name wraps further. */}
-              <div className={`${SIDES} items-start`}>
-                <ScorePreviewSide summary={homeSummary} placeholder="Home team" />
-                <div className="flex h-16 items-center gap-2 text-score font-extrabold leading-none tabular-nums">
-                  <span>0</span>
-                  <span className="chip text-ink-soft">VS</span>
-                  <span>0</span>
-                </div>
-                <ScorePreviewSide summary={awaySummary} placeholder="Away team" />
-              </div>
-              <button
-                type="button"
-                onClick={startScoring}
-                disabled={!startEnabled}
-                className="btn btn-ink mt-auto w-full"
-              >
-                <Icon id="quick" size={16} />
-                Start Scoring
-              </button>
-              {!startEnabled && !isGuest && (
-                <p className="text-center text-caption text-ink-soft">
-                  Select both teams to start scoring.
-                </p>
-              )}
-            </div>
-          </Card>
-        </div>
-
-        {!isGuest && (
-          <>
-            {/* Recent quick matches */}
-            <div className="min-w-0 xl:col-span-7">
-              <Card title="Recent Quick Matches" action="View All" href="/summaries">
-                {data.recentQuickMatches.length === 0 ? (
-                  <CardEmpty message="No quick matches exist yet — your finished quick matches will be listed here." />
-                ) : (
-                  <ul className="divide-y divide-line">
-                    {data.recentQuickMatches.map((m) => (
-                      <li key={m.id} className="flex flex-col gap-1.5 px-4 pt-2.5 pb-3">
-                        <p className="text-center text-caption text-ink-soft">{m.date}</p>
-                        <ScoreLine
-                          home={m.home}
-                          away={m.away}
-                          homeScore={m.homeScore}
-                          awayScore={m.awayScore}
-                          winner={m.winner}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <Link
-                  href="/summaries"
-                  className={CARD_FOOT_LINK}
-                >
-                  View Full Match History
-                  <Icon id="chevron-right" size={14} />
-                </Link>
-              </Card>
-            </div>
-
-            {/* Team form comparison */}
-            <div className="min-w-0 xl:col-span-5">
-              <Card title="Team Form" meta="Last 5 Matches">
-                {!homeSummary || !awaySummary ? (
-                  <CardEmpty message="No comparison exists yet — select both teams to compare their form." />
-                ) : (
-                  <div className="flex flex-1 flex-col p-4">
-                    <div className={`${SIDES} items-center border-b border-line pb-3`}>
-                      <FormSide summary={homeSummary} />
-                      <div className="text-center">
-                        <p className={LABEL}>Record</p>
-                        <p className="text-title font-bold tabular-nums">
-                          {homeSummary.record} · {awaySummary.record}
-                        </p>
-                      </div>
-                      <FormSide summary={awaySummary} />
-                    </div>
-                    <div className="pt-1">
-                      <FormStatRow
-                        left={homeSummary.won}
-                        label="Wins"
-                        right={awaySummary.won}
-                      />
-                      <FormStatRow
-                        left={homeSummary.lost}
-                        label="Losses"
-                        right={awaySummary.lost}
-                      />
-                      <FormStatRow
-                        left={homeSummary.pointsFor}
-                        label="Points For"
-                        right={awaySummary.pointsFor}
-                      />
-                      <FormStatRow
-                        left={homeSummary.pointsAgainst}
-                        label="Points Against"
-                        right={awaySummary.pointsAgainst}
-                      />
-                    </div>
-                  </div>
-                )}
-              </Card>
-            </div>
-          </>
-        )}
       </div>
 
       <ConfirmDialog

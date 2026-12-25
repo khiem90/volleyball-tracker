@@ -10,9 +10,9 @@ import { stylesheet, tokens } from "./stylesheet";
  * controls. This file reads the stylesheet's rules and checks two things. A
  * class's text reaches 4.5 to 1 on the class's own background. And the rules
  * on the forbidden list in docs/design-system.md that a stylesheet can break
- * are kept: 44px to tap, no forced uppercase, no border or shadow on a card,
- * no shadow but the lift, no color of the lift's own, and no red off a
- * destructive class. How a class looks is not pinned here. The owner's eye
+ * are kept: 44px to tap, no forced uppercase, no border on a card, shadows
+ * only where a sheet or a ring is drawn, no color of the lift's own, and no
+ * red off a destructive class. How a class looks is not pinned here. The owner's eye
  * checks that.
  */
 
@@ -142,8 +142,8 @@ const labelContrast = (look: Record<string, string>) => contrastRatio(hexOf(look
 describe("reading a class's colors", () => {
   it("resolves white and the role tokens to hex", () => {
     expect(hexOf("#fff")).toBe("#ffffff");
-    expect(hexOf("var(--action)")).toBe("#087a4d");
-    expect(hexOf("var(--ink)")).toBe("#15181b");
+    expect(hexOf("var(--action)")).toBe("#0b5d5f");
+    expect(hexOf("var(--ink)")).toBe("#141a1a");
     expect(hexOf("blue")).toBe("not a color: blue");
     /* The control edge is a mix, not a hex color. */
     expect(hexOf("var(--control-line)")).toBe("not a color: var(--control-line)");
@@ -152,14 +152,14 @@ describe("reading a class's colors", () => {
 
   it("measures a label on its background", () => {
     expect(labelContrast({ color: "#fff", background: "var(--action)" })).toBeGreaterThanOrEqual(4.5);
-    /* Red text on the grey button is the pair that does not work. */
-    expect(labelContrast({ color: "var(--danger)", background: "var(--fill)" })).toBeLessThan(4.5);
+    /* White on yellow is the pair that does not work. */
+    expect(labelContrast({ color: "#fff", background: "var(--mark)" })).toBeLessThan(4.5);
   });
 });
 
 describe("the buttons", () => {
   /*
-   * The green main button, the black pill, the grey button, the red button,
+   * The yellow main button, the black one, the white one, the red one,
    * and the quiet red one for a destructive action that repeats down a list.
    */
   const kinds = ["action", "ink", "fill", "danger", "danger-quiet"];
@@ -186,10 +186,10 @@ const edges = (look: Record<string, string>) =>
   Object.keys(look).filter((property) => /^(border(?!-radius)|box-shadow|outline)/.test(property));
 
 describe("the card", () => {
-  /* It separates from the ground by its color alone. */
-  it("has no border and no shadow", () => {
+  /* The sheets under it are shadows, so they take no room. A border would. */
+  it("has no border", () => {
     expect(classLook("card")).not.toEqual({});
-    expect(edges(classLook("card"))).toEqual([]);
+    expect(edges(classLook("card"))).toEqual(["box-shadow"]);
   });
 
   it("gives the link in its head or at its foot 44px to tap", () => {
@@ -217,10 +217,10 @@ describe("the lift", () => {
     expect(lift["box-shadow"]).not.toMatch(/#[0-9a-f]{3}|rgba?\(/i);
   });
 
-  /* A card has none, and neither has the dialog, which the dimmed page sets apart. */
-  it("is the only shadow a class draws", () => {
+  /* The rest draw what a scorer is made of: sheets, rings, and its body. A dialog has none. */
+  it("is the only shadow that is not a sheet, a ring, or the scorer", () => {
     const shadowed = rules.filter((rule) => "box-shadow" in rule.declarations).flatMap((rule) => rule.selectors);
-    expect(shadowed).toEqual([".lift"]);
+    expect(shadowed).toEqual([".card", ".rings::before", ".rings::after", ".stack", ".scorer", ".mini-card", ".flip-loader", ".lift"]);
   });
 });
 
@@ -255,23 +255,22 @@ describe("the ink bar", () => {
   });
 
   /*
-   * The green button's focus ring is ink, which cannot be seen on ink, and the
-   * default green ring gives 3.3 to 1 there. On the bar every ring takes a
-   * color that reaches 4.5 to 1 on it.
+   * The focus ring is ink on a surface, which cannot be seen on ink, so the
+   * bar sets the ring's color for everything on it.
    */
-  it.each([[".ink-bar :focus-visible"], [".ink-bar .btn:focus-visible"]])("%s draws a ring that shows on the bar", (selector) => {
-    const ring = hexOf(lookOf(selector)["outline-color"]);
+  it("draws a focus ring that shows on the bar", () => {
+    const ring = hexOf(classLook("ink-bar")["--focus"]);
     expect(contrastRatio(ring, hexOf(classLook("ink-bar").background))).toBeGreaterThanOrEqual(4.5);
   });
 });
 
 describe("the status chip", () => {
-  const green = () => ({ ...classLook("chip"), ...classLook("chip-action") });
+  const live = () => ({ ...classLook("chip"), ...classLook("chip-action") });
 
   it("is readable in both tones", () => {
     expect(classLook("chip-action")).not.toEqual({});
     expect(labelContrast(classLook("chip"))).toBeGreaterThanOrEqual(4.5);
-    expect(labelContrast(green())).toBeGreaterThanOrEqual(4.5);
+    expect(labelContrast(live())).toBeGreaterThanOrEqual(4.5);
   });
 });
 
@@ -298,7 +297,7 @@ function mixedOver(value: string | undefined, ground: string): string {
 describe("the form controls", () => {
   it("reads a part-transparent color as it shows over a ground", () => {
     expect(mixedOver("color-mix(in srgb, #000000 50%, transparent)", "#ffffff")).toBe("#808080");
-    expect(mixedOver("color-mix(in srgb, var(--ink) 100%, transparent)", "#ffffff")).toBe("#15181b");
+    expect(mixedOver("color-mix(in srgb, var(--ink) 100%, transparent)", "#ffffff")).toBe("#141a1a");
     expect(mixedOver("var(--line)", "#ffffff")).toBe("not a mix: var(--line)");
   });
 

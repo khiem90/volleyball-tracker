@@ -71,7 +71,6 @@ export const ListNoticesPanel = ({
   return (
     <Card
       title="Notices"
-      icon="bell"
       meta={notices && notices.length > 0 ? String(notices.length) : undefined}
       className={className}
     >
@@ -106,7 +105,7 @@ export const ListNoticesPanel = ({
               {error}
             </p>
           )}
-          <button type="submit" className="btn btn-ink mt-1.5 self-start" disabled={!!problem}>
+          <button type="submit" className="btn btn-fill mt-1.5 self-start" disabled={!!problem}>
             <Icon id="bell" size={14} />
             Post
           </button>

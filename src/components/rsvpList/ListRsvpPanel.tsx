@@ -9,9 +9,9 @@ import type { ListRsvpView } from "./useListRsvpView";
 /** A standing on the list: in, or waiting. */
 type OnTheListKind = Exclude<RsvpStanding["kind"], "none">;
 
-/** The band's ground and text. Green is for in and nothing else. */
+/** The band's ground and text. Yellow is for in, and nothing else. */
 const STANDING_TONE: Record<OnTheListKind, string> = {
-  confirmed: "bg-action-tint text-action",
+  confirmed: "bg-mark text-ink",
   waitlisted: "bg-fill text-ink",
 };
 
@@ -23,12 +23,12 @@ const STANDING_ICONS: Record<OnTheListKind, string> = {
 
 /**
  * Where the viewer stands, as the band the card opens with and the largest
- * type under the page's title: in on green, or waiting with the position
+ * type under the page's title: in on yellow, or waiting with the position
  * on grey.
  */
 const StandingBand = ({ kind, text }: { kind: OnTheListKind; text: string }) => (
   <p
-    className={`flex items-center gap-2.5 px-4 py-4 text-page-title font-extrabold ${STANDING_TONE[kind]}`}
+    className={`flex items-center gap-2.5 px-4 py-4 text-[1.75rem] leading-tight font-extrabold ${STANDING_TONE[kind]}`}
   >
     <Icon id={STANDING_ICONS[kind]} size={28} className="shrink-0" />
     <span className="min-w-0 wrap-anywhere">{text}</span>
@@ -40,7 +40,7 @@ const StandingBand = ({ kind, text }: { kind: OnTheListKind; text: string }) => 
  * their team. For someone on the list it opens with where they stand, then
  * says it in a sentence with the name they gave. Someone with no RSVP gets
  * no band. Before the open time the card counts down over a disabled
- * button. From then the green button opens the RSVP dialog, and
+ * button. From then the yellow button opens the RSVP dialog, and
  * once every spot is taken it joins the waitlist. Someone on the list gets
  * a button to change their RSVP or withdraw, until the scheduled time. A
  * list that takes no RSVPs says why in place of the button.
@@ -51,7 +51,7 @@ export const ListRsvpPanel = ({ list, view }: { list: RsvpList; view: ListRsvpVi
   const isFull = state?.kind === "full";
 
   return (
-    <Card>
+    <Card className="h-auto">
       {view.mine && standing.kind !== "none" && (
         <StandingBand kind={standing.kind} text={wording.homeStanding(standing)} />
       )}
@@ -74,11 +74,10 @@ export const ListRsvpPanel = ({ list, view }: { list: RsvpList; view: ListRsvpVi
           ? view.canChange && (
               <button
                 type="button"
-                className="btn btn-ink w-full sm:w-auto sm:self-start"
+                className="btn btn-fill w-full sm:w-auto sm:self-start"
                 onClick={view.dialog.open}
               >
-                <Icon id="pencil" size={14} />
-                Your RSVP
+                Change your RSVP
               </button>
             )
           : showsButton && (
@@ -94,8 +93,7 @@ export const ListRsvpPanel = ({ list, view }: { list: RsvpList; view: ListRsvpVi
                   disabled={!view.canRsvp}
                   onClick={view.dialog.open}
                 >
-                  <Icon id="calendar" size={18} />
-                  {isFull ? "Join the waitlist" : "RSVP"}
+                  {isFull ? "Join the waitlist" : "I'm in"}
                 </button>
               </>
             )}

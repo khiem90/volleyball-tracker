@@ -3,7 +3,7 @@
 import { Suspense, useState, useCallback, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Card, Chip, Icon, PageLoadingSpinner } from "@/components/shared";
+import { Card, PageLoadingSpinner } from "@/components/shared";
 import { PageHeader } from "@/components/shell/PageHeader";
 import {
   VolleyballCourt,
@@ -24,7 +24,7 @@ import { signInHref } from "@/lib/shell";
 
 const RotationLab = () => {
   const router = useRouter();
-  // My Formations opens a saved formation here by its id.
+  // My formations opens a saved formation here by its id.
   const linkedFormationId = formationIdIn(useSearchParams());
   const {
     formations: userFormations,
@@ -180,64 +180,36 @@ const RotationLab = () => {
   return (
     <>
       <PageHeader
-        title="5-1 Rotation Lab"
-        status={
-          <Chip>
-            R{rotation} • {mode === "serving" ? "Serve" : "Receive"}
-          </Chip>
-        }
+        title="5-1 rotations"
         line="All six rotations with overlap rules, formations, and movement transitions."
         action={
-          <>
-            {/* On a phone the green button comes first and this one sits under it. */}
+          <div className="flex gap-2.5">
             {isAuthenticated && (
               <Link
                 href="/tools/volleyball-rotations/my-formations"
-                className="btn btn-fill order-last sm:order-none"
+                className="btn btn-fill flex-1 px-2 sm:flex-none sm:px-5"
               >
-                <Icon id="save" size={14} />
-                My Formations
+                My formations
               </Link>
             )}
             <button
               type="button"
               onClick={isAuthenticated ? handleCreateFormation : handleSignInClick}
-              className="btn btn-action"
+              className="btn btn-action flex-1 px-2 sm:flex-none sm:px-5"
             >
-              <Icon id="plus" size={18} />
-              Create Formation
+              Create formation
             </button>
-          </>
+          </div>
         }
       />
 
-      {/* Rotation controls strip */}
-      <Card className="mb-4 h-auto">
-        <div className="p-4">
-          <RotationControls
-            rotation={rotation}
-            mode={mode}
-            liberoActive={liberoActive}
-            showOverlaps={showOverlaps}
-            showArrows={showArrows}
-            onRotationChange={setRotation}
-            onModeChange={setMode}
-            onLiberoToggle={setLiberoActive}
-            onShowOverlapsToggle={setShowOverlaps}
-            onShowArrowsToggle={setShowArrows}
-            onNext={nextRotation}
-            onPrev={prevRotation}
-          />
-        </div>
-      </Card>
-
       {/* Template or custom formation indicator */}
       {templateOrCustom && (
-        <Card className="mb-4 h-auto">
+        <Card className="mb-8 h-auto">
           <div className="flex flex-wrap items-center justify-between gap-3 p-4">
             <div className="min-w-0">
               <p className="text-caption font-medium text-ink-soft">
-                {templateOrCustom.source === "template" ? "Template Formation" : "Custom Formation"}
+                {templateOrCustom.source === "template" ? "Template formation" : "Custom formation"}
               </p>
               <p className="text-title font-bold wrap-anywhere">{templateOrCustom.name}</p>
               {templateOrCustom.description && (
@@ -249,53 +221,67 @@ const RotationLab = () => {
               onClick={() => handleFormationChange("traditional")}
               className="btn btn-fill"
             >
-              Switch to Built-in
+              Use the built-in one
             </button>
           </div>
         </Card>
       )}
 
       {/* Court + guide grid. Start-aligned so each card is as tall as what it holds. */}
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
-        <div className="min-w-0 xl:col-span-7">
-          <Card title="Court Diagram" icon="court">
-            <div className="p-4">
-              <VolleyballCourt
-                players={players}
-                overlaps={overlaps}
-                arrows={arrows}
-                selectedPlayer={selectedPlayer}
-                onPlayerSelect={setSelectedPlayer}
-                mode={mode}
-                showOverlaps={showOverlaps}
-                showArrows={showArrows}
-              />
-            </div>
-          </Card>
-        </div>
-
-        <div className="flex min-w-0 flex-col gap-4 xl:col-span-5">
-          <Card title="Position Guide" icon="teams">
-            <div className="p-4">
-              <LegendPanel
-                players={players}
+      <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-12">
+        <div className="contents min-w-0 flex-col gap-8 xl:col-span-7 xl:flex">
+          <Card>
+            <div className="p-3 sm:p-4">
+              <RotationControls
                 rotation={rotation}
                 mode={mode}
-                selectedPlayer={selectedPlayer}
-                onPlayerSelect={setSelectedPlayer}
-              />
+                liberoActive={liberoActive}
+                showOverlaps={showOverlaps}
+                showArrows={showArrows}
+                onRotationChange={setRotation}
+                onModeChange={setMode}
+                onLiberoToggle={setLiberoActive}
+                onShowOverlapsToggle={setShowOverlaps}
+                onShowArrowsToggle={setShowArrows}
+                onNext={nextRotation}
+                onPrev={prevRotation}
+              >
+                <VolleyballCourt
+                  players={players}
+                  overlaps={overlaps}
+                  arrows={arrows}
+                  selectedPlayer={selectedPlayer}
+                  onPlayerSelect={setSelectedPlayer}
+                  showOverlaps={showOverlaps}
+                  showArrows={showArrows}
+                />
+              </RotationControls>
             </div>
           </Card>
 
-          <Card title="Rotation Notes" icon="help">
+          {/* Under the court on a wide screen, and after the players on a phone. */}
+          <Card title="Rotation notes" className="order-1 xl:order-none">
             <div className="p-4">
               <HelpAccordion />
             </div>
           </Card>
         </div>
 
-        <div className="min-w-0 xl:col-span-12">
-          <Card title="Formations" icon="clipboard">
+        <div className="flex min-w-0 flex-col gap-8 xl:col-span-5">
+          <Card title="Position guide">
+            <div className="p-4">
+              <LegendPanel
+                players={players}
+                rotation={rotation}
+                selectedPlayer={selectedPlayer}
+                onPlayerSelect={setSelectedPlayer}
+              />
+            </div>
+          </Card>
+        </div>
+
+        <div className="order-2 min-w-0 xl:order-none xl:col-span-12">
+          <Card title="Formations">
             <div className="p-4">
               <FormationSelector
                 enhanced={true}

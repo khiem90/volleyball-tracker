@@ -7,7 +7,7 @@ import type { Rsvp } from "@/types/game";
 
 /**
  * A section heading inside a list card: "In" or "Waitlist", with its count.
- * It is a band across the card, green for who is in and grey for who is
+ * It is a band across the card, teal for who is in and grey for who is
  * waiting, so the two sections read apart before any row is read.
  */
 export const RsvpSectionHead = ({
@@ -21,8 +21,8 @@ export const RsvpSectionHead = ({
   tone?: "action" | "fill";
 }) => (
   <div
-    className={`flex items-baseline justify-between gap-3 px-4 py-2 text-caption font-semibold ${
-      tone === "action" ? "bg-action-tint text-action" : "bg-fill text-ink"
+    className={`flex items-baseline justify-between gap-3 px-4 py-2 text-caption font-extrabold ${
+      tone === "action" ? "bg-action text-white" : "bg-fill text-ink"
     }`}
   >
     <span>{label}</span>
@@ -57,13 +57,13 @@ export const RsvpRows = ({
   <ol className="flex flex-col divide-y divide-line">
     {rsvps.map((rsvp) => (
       <li key={rsvp.id} className="flex items-center gap-2.5 px-4 py-2.5">
-        <span className="min-w-6 shrink-0 text-label font-semibold tabular-nums text-ink-soft">
+        <span className="min-w-6 shrink-0 text-center font-numeral text-[1.75rem] font-black leading-none tabular-nums">
           {rsvp.position}
         </span>
         {teams && <TeamMark name={rsvp.name} />}
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="min-w-0 text-body font-semibold wrap-anywhere">{rsvp.name}</span>
+            <span className="min-w-0 text-body font-bold wrap-anywhere">{rsvp.name}</span>
             {rsvp.held && <Badge>Held</Badge>}
             {viewerUid !== null && rsvp.uid === viewerUid && <Badge>{mineLabel}</Badge>}
           </span>

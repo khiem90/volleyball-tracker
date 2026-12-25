@@ -9,8 +9,8 @@ import { extendTailwindMerge } from "tailwind-merge"
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      text: ["page-title", "title", "body", "label", "caption", "tab", "score"],
-      radius: ["card", "tile", "chip", "pill"],
+      text: ["page-title", "section", "title", "body", "label", "caption", "tab", "score"],
+      radius: ["frame", "card", "tile", "chip", "pill"],
     },
   },
 })

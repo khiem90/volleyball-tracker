@@ -13,29 +13,6 @@ export interface Team {
 
 export type FormResult = "W" | "L";
 
-export interface ScheduleItem {
-  day: string;
-  date: string;
-  time: string;
-  home: Team;
-  away: Team;
-  venue: string;
-}
-
-export type ReadinessStatus = "READY" | "GOOD" | "NEEDS ATTN";
-
-export interface ReadinessRow {
-  team: Team;
-  percent: number;
-  form: FormResult[];
-  status: ReadinessStatus;
-}
-
-export interface StatTotal {
-  label: string;
-  value: string;
-}
-
 /* ----------------------------- Team directory ----------------------------- */
 
 export type TeamStatus = "ACTIVE" | "IDLE";
@@ -63,19 +40,8 @@ export interface TeamRow {
   form: FormResult[];
 }
 
-export interface FormRow {
-  team: Team;
-  form: FormResult[];
-  record: string;
-}
-
 export interface TeamsData {
-  dateLine: string;
   matchesCompleted: number;
   teamCount: number;
   rows: TeamRow[];
-  snapshot: StatTotal[];
-  readiness: ReadinessRow[];
-  fixtures: ScheduleItem[];
-  recentForm: FormRow[];
 }

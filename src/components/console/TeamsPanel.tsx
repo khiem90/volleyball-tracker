@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { Card, CardEmpty } from "@/components/shared/Card";
+import { FlipCard } from "@/components/match/FlipCard";
 import { Icon } from "@/components/shared/Icon";
 import type { TeamRow } from "@/lib/console";
 import { isMixedTeam } from "@/lib/entries";
@@ -46,14 +47,13 @@ const AddTeamForm = ({
     <div className="border-b border-line">
       <form onSubmit={submit} className="flex items-center gap-2 px-4 py-3">
         <label className="field min-w-0 flex-1">
-          <Icon id="plus" size={16} className="shrink-0 text-ink-soft" />
           <input
             ref={nameInput}
             type="text"
             value={name}
             onChange={(event) => setName(event.target.value)}
             list={SUGGESTIONS_ID}
-            placeholder="Team name, then Enter"
+            placeholder="Team name"
             aria-label="Team to add"
             autoComplete="off"
             enterKeyHint="done"
@@ -64,7 +64,7 @@ const AddTeamForm = ({
             <option key={suggestion} value={suggestion} />
           ))}
         </datalist>
-        <button type="submit" className="btn btn-ink" disabled={busy || name.trim().length === 0}>
+        <button type="submit" className="btn btn-fill" disabled={busy || name.trim().length === 0}>
           Add
         </button>
       </form>
@@ -78,7 +78,8 @@ const AddTeamForm = ({
 };
 
 /**
- * The Teams tab: every entry with its record in this tournament. A mixed
+ * The Teams tab: every entry with its record in this tournament, as rows on a
+ * phone and while editing, and as win cards from a tablet up. A mixed
  * team shows its players under its name, to everyone who can open the tab,
  * and to the owner of a draft or live tournament an Edit button for its
  * name and players. A roster team has none: it is renamed on the roster.
@@ -90,6 +91,7 @@ const AddTeamForm = ({
 export const TeamsPanel = ({
   rows,
   team,
+  started,
   canAdd,
   canWithdraw,
   canEditMixed,
@@ -104,6 +106,8 @@ export const TeamsPanel = ({
 }: {
   rows: TeamRow[];
   team: TeamLookup;
+  /** Whether anything has been played. A draft has no records to show. */
+  started: boolean;
   /** Whether a team can be added or brought back: the owner of a live rotation or round robin tournament. */
   canAdd: boolean;
   /** Whether a team can be withdrawn: the owner of any live tournament. */
@@ -126,9 +130,30 @@ export const TeamsPanel = ({
 }) => {
   const editable = (row: TeamRow) => canEditMixed && isMixedTeam(row);
   // A draft has nobody to withdraw, so the column is there only for Edit.
-  const hasActions = canWithdraw || rows.some(editable);
+  const canEdit = canWithdraw || rows.some(editable);
+  // The buttons stay off the rows until they are asked for, so the table reads as a table.
+  const [editing, setEditing] = useState(false);
+  const hasActions = canEdit && editing;
   return (
-    <Card title="Teams" meta={`${rows.length} entered`}>
+    <Card
+      title="Teams"
+      className="h-auto"
+      meta={
+        <span className="flex items-center gap-3">
+          <span className="text-caption text-ink-soft">{rows.length} entered</span>
+          {canEdit && (
+            <button
+              type="button"
+              onClick={() => setEditing(!editing)}
+              aria-pressed={editing}
+              className={`btn ${editing ? "btn-ink" : "btn-fill"}`}
+            >
+              {editing ? "Done" : "Edit"}
+            </button>
+          )}
+        </span>
+      }
+    >
       {canAdd && (
         <AddTeamForm suggestions={suggestions} joinedNote={joinedNote} onAdd={onAdd} busy={busy} />
       )}
@@ -140,14 +165,41 @@ export const TeamsPanel = ({
       ) : (
         // Positioned, so the labels written for screen readers alone stay inside
         // the wrapper. Left to the page, they made a phone's page wider than its screen.
-        <div className="relative overflow-x-auto">
+        <>
+        {!hasActions && (
+          <ul className="grid gap-x-5 gap-y-8 bg-fill px-5 pb-8 pt-8 max-md:hidden md:grid-cols-3 xl:grid-cols-4">
+            {rows.map((row, i) => (
+              <li key={row.teamId} className={row.withdrawn ? "opacity-60" : undefined}>
+                {/* Matches won, or in a draft the order the teams are entered in. */}
+                <FlipCard
+                  name={row.name}
+                  color={team(row.teamId).color}
+                  score={started ? row.won : i + 1}
+                  className="h-40 [--ring-width:11px]"
+                />
+                {(started || row.withdrawn) && (
+                  <span className="mt-4 block text-center font-semibold">
+                    {row.withdrawn ? "Withdrawn" : `${row.won} won, ${row.lost} lost`}
+                  </span>
+                )}
+                {row.players && row.players.length > 0 && (
+                  <span className={`block text-center wrap-break-word ${NOTE}`}>{row.players.join(", ")}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className={`relative overflow-x-auto ${hasActions ? "" : "md:hidden"}`}>
           <table className="data-table data-table-compact w-full border-collapse">
-            <thead>
+            <thead className={started ? undefined : "sr-only"}>
               <tr>
-                <th className="pl-4 text-center">#</th>
-                <th>Team</th>
-                <th className="text-center">W</th>
-                <th className={hasActions ? "text-center" : "pr-4 text-center"}>L</th>
+                <th className="pl-4">Team</th>
+                {started && (
+                  <>
+                    <th className="text-center">Won</th>
+                    <th className={hasActions ? "text-center" : "pr-4 text-center"}>Lost</th>
+                  </>
+                )}
                 {hasActions && (
                   <th className="pr-4">
                     <span className="sr-only">Actions</span>
@@ -156,13 +208,12 @@ export const TeamsPanel = ({
               </tr>
             </thead>
             <tbody>
-              {rows.map((row, i) => {
+              {rows.map((row) => {
                 // A withdrawn team's record is dimmed. Its buttons are not, or Rejoin would read as switched off.
                 const dim = row.withdrawn ? "opacity-60" : "";
                 return (
                   <tr key={row.teamId}>
-                    <td className={`pl-4 text-center font-bold ${dim}`}>{i + 1}</td>
-                    <td className={`${TEAM_CELL} ${dim}`}>
+                    <td className={`pl-4 ${TEAM_CELL} ${dim}`}>
                       <TeamLabel team={team(row.teamId)}>
                         {row.withdrawn && <span className={`font-medium ${NOTE}`}>Withdrawn</span>}
                         {row.players && row.players.length > 0 && (
@@ -173,10 +224,14 @@ export const TeamsPanel = ({
                         )}
                       </TeamLabel>
                     </td>
-                    <td className={`text-center tabular-nums ${dim}`}>{row.won}</td>
-                    <td className={`text-center tabular-nums ${hasActions ? "" : "pr-4"} ${dim}`}>
-                      {row.lost}
-                    </td>
+                    {started && (
+                      <>
+                        <td className={`figure text-center tabular-nums ${dim}`}>{row.won}</td>
+                        <td className={`figure text-center tabular-nums ${hasActions ? "" : "pr-4"} ${dim}`}>
+                          {row.lost}
+                        </td>
+                      </>
+                    )}
                     {hasActions && (
                       <td className="pr-4">
                         {/* Two buttons stack, so the team's name keeps its width in a narrow card. */}
@@ -223,6 +278,7 @@ export const TeamsPanel = ({
             </tbody>
           </table>
         </div>
+        </>
       )}
     </Card>
   );

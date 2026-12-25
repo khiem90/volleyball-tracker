@@ -2,17 +2,18 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { ScoringScreen } from "@/components/match";
-import { PageLoadingSpinner } from "@/components/shared";
+import { CannotConnect, PageLoadingSpinner } from "@/components/shared";
 import { useMatchPage } from "@/hooks/useMatchPage";
+import { useServerReach } from "@/hooks/useServerReach";
 import { STALE_SCORER_LINK } from "@/lib/shareLinks";
 
 /**
- * The page behind the spinner and the two dead ends. It is white, because
- * the grey Home button is the ground's color and has no edge there.
+ * The page behind the spinner and the two dead ends: the bare table.
  */
 const Frame = ({ children }: { children: ReactNode }) => (
-  <div className="flex min-h-dvh flex-col items-center justify-center bg-surface px-4 text-center">
+  <div className="flex min-h-dvh flex-col items-center justify-center px-4 text-center">
     {children}
   </div>
 );
@@ -20,13 +21,31 @@ const Frame = ({ children }: { children: ReactNode }) => (
 /** A match that cannot be scored from here: what happened, why, and the way home. */
 const DeadEnd = ({ title, children }: { title: string; children: ReactNode }) => (
   <Frame>
-    <h1 className="text-page-title font-bold">{title}</h1>
-    <p className="mt-2 max-w-sm text-body text-ink-soft">{children}</p>
-    <Link href="/" className="btn btn-fill mt-5">
+    <h1 className="text-page-title font-extrabold">{title}</h1>
+    <p className="mt-2 max-w-sm text-body text-on-ground-soft">{children}</p>
+    <Link href="/" className="btn btn-action mt-5">
       Home
     </Link>
   </Frame>
 );
+
+/** No match came. That is only true once the server has answered, so a phone with no signal hears that instead. */
+const NoMatch = () => {
+  const reach = useServerReach(`matches/${useParams().id}`);
+  if (reach === "asking") {
+    return (
+      <Frame>
+        <PageLoadingSpinner />
+      </Frame>
+    );
+  }
+  if (reach === "unreachable") return <CannotConnect what="This match" />;
+  return (
+    <DeadEnd title="Match not found">
+      This match does not exist or belongs to another account.
+    </DeadEnd>
+  );
+};
 
 export default function MatchPage() {
   const page = useMatchPage();
@@ -45,11 +64,7 @@ export default function MatchPage() {
 
   const { match, homeTeam, awayTeam, series } = page;
   if (!match || !homeTeam || !awayTeam || !series) {
-    return (
-      <DeadEnd title="Match not found">
-        This match does not exist or belongs to another account.
-      </DeadEnd>
-    );
+    return <NoMatch />;
   }
 
   return (

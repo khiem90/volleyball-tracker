@@ -119,7 +119,7 @@ describe("scoringAccess", () => {
 describe("blockMessage", () => {
   it("says a tournament match is over and where its result can be corrected", () => {
     expect(blockMessage("match_completed", "tournament")).toBe(
-      "This match is over, so taps here do nothing. The owner can correct its result from the console's Schedule tab.",
+      "This match is over, so taps here do nothing. The owner can put its result right in the tournament, under Schedule.",
     );
   });
 

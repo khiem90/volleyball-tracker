@@ -304,7 +304,7 @@ const completeMatch = (
 };
 
 /** The score an instant win records for the winner. The loser gets zero. */
-const INSTANT_WIN_SCORE = 25;
+export const INSTANT_WIN_SCORE = 25;
 
 /**
  * Instant win: the scorer taps the winner instead of entering points. The

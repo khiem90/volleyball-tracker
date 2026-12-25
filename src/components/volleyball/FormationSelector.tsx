@@ -184,7 +184,7 @@ const EnhancedFormationSelector = memo((props: EnhancedModeProps) => {
         <div className="flex items-center gap-2">
           <span className="text-caption text-ink-soft">Rotation {rotation}</span>
           {isAuthenticated && onCreateFormation && (
-            <button type="button" onClick={onCreateFormation} className="btn btn-ink px-4">
+            <button type="button" onClick={onCreateFormation} className="btn btn-fill px-4">
               + Create
             </button>
           )}
@@ -222,7 +222,7 @@ const EnhancedFormationSelector = memo((props: EnhancedModeProps) => {
           </div>
         )}
 
-        {/* Template Formations */}
+        {/* Template formations */}
         {activeCategory === "template" && (
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {templateFormations.map((t) => (
@@ -237,7 +237,7 @@ const EnhancedFormationSelector = memo((props: EnhancedModeProps) => {
           </div>
         )}
 
-        {/* Custom Formations */}
+        {/* Custom formations */}
         {activeCategory === "custom" && (
           <>
             {!isAuthenticated ? (
@@ -246,8 +246,8 @@ const EnhancedFormationSelector = memo((props: EnhancedModeProps) => {
                   Sign in to create and save your own formations
                 </p>
                 {onSignInClick && (
-                  <button type="button" onClick={onSignInClick} className="btn btn-ink">
-                    Sign In
+                  <button type="button" onClick={onSignInClick} className="btn btn-fill">
+                    Sign in
                   </button>
                 )}
               </div>
@@ -257,8 +257,8 @@ const EnhancedFormationSelector = memo((props: EnhancedModeProps) => {
                   You haven&apos;t created any formations yet
                 </p>
                 {onCreateFormation && (
-                  <button type="button" onClick={onCreateFormation} className="btn btn-ink">
-                    Create Your First Formation
+                  <button type="button" onClick={onCreateFormation} className="btn btn-fill">
+                    Create your first formation
                   </button>
                 )}
               </div>
@@ -282,7 +282,7 @@ const EnhancedFormationSelector = memo((props: EnhancedModeProps) => {
           </>
         )}
 
-        {/* Shared Formation */}
+        {/* Shared formation */}
         {activeCategory === "shared" && sharedFormation && (
           <div className="flex flex-col gap-2">
             <FormationCard

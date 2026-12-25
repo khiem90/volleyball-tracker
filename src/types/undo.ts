@@ -1,3 +1,4 @@
+import type { ResultNews } from "@/lib/resultNews";
 import { UNDO_DEPTH } from "@/lib/engine/rotation";
 
 /** How many entries the toast keeps: as many as the engine keeps undoable per court. */
@@ -21,6 +22,8 @@ export interface UndoEntry {
   actionType: UndoActionType;
   /** Human-readable description of the action */
   description: string;
+  /** What it led to: the winner made champion, and who plays on that court next. */
+  news?: ResultNews;
   tournamentId: string;
   /** The match whose result is undone */
   matchId: string;
@@ -34,6 +37,8 @@ export interface UndoEntry {
  * Props for UndoToast component
  */
 export interface UndoToastProps {
+  /** Standing in the page and not floating over it. */
+  inPage?: boolean;
   /** The most recent undo entry to display */
   entry: UndoEntry | null;
   /** Number of additional undos available after the current one */
@@ -65,4 +70,6 @@ export interface UndoContextValue {
   undoStack: UndoEntry[];
   /** Number of available undos in the stack */
   stackSize: number;
+  /** The place on the page the message stands in, or null to float it at the foot. */
+  setSlot: (slot: HTMLElement | null) => void;
 }

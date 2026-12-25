@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useHomeLists } from "@/context/useHomeLists";
 import { useOwnLists } from "@/context/useOwnLists";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { deviceZone } from "@/lib/rsvp";
@@ -15,6 +16,7 @@ import { ownListsInOrder } from "@/lib/rsvpList";
 export const useListsPage = () => {
   const { user, isLoading: isAuthLoading } = useRequireAuth();
   const { lists, error } = useOwnLists(user?.uid ?? null);
+  const answered = useHomeLists(user?.uid ?? null);
   const [now] = useState(() => Date.now());
   const [zone] = useState(deviceZone);
   const ordered = useMemo(() => (lists ? ownListsInOrder(lists, now) : null), [lists, now]);
@@ -22,8 +24,11 @@ export const useListsPage = () => {
   return {
     /** True until the account and its lists are known. */
     isLoading: isAuthLoading || !user || (lists === null && error === null),
+    uid: user?.uid ?? null,
     /** The lists in the tab's order, or null when they could not be loaded. */
     lists: ordered,
+    /** The lists the account has answered, its own included. */
+    answered,
     hasError: error !== null,
     /** This phone's zone, which the scheduled times are shown in. */
     zone,

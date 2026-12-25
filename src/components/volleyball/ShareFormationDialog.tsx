@@ -108,7 +108,7 @@ export const ShareFormationDialog = memo(
           <DialogHeader>
             <DialogTitle>
               <Icon id="share" size={18} className="shrink-0" />
-              Share Formation
+              Share formation
             </DialogTitle>
           </DialogHeader>
 
@@ -147,7 +147,7 @@ export const ShareFormationDialog = memo(
                   <button
                     type="button"
                     onClick={handleCopyLink}
-                    className="btn btn-ink shrink-0 px-4"
+                    className="btn btn-fill shrink-0 px-4"
                   >
                     {copied && <Icon id="check" size={14} />}
                     {copied ? "Copied!" : "Copy"}
@@ -167,7 +167,7 @@ export const ShareFormationDialog = memo(
                   type="button"
                   onClick={handleEnableSharing}
                   disabled={pending !== null}
-                  className="btn btn-ink"
+                  className="btn btn-action"
                 >
                   {pending === "enable" ? "Enabling..." : "Enable Sharing"}
                 </button>

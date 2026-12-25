@@ -8,6 +8,7 @@ import {
   enteredTeams,
   firstProblem,
   isEnteringMixedTeam,
+  isJoiningTeam,
   setupInput,
   setupProblems,
   tickedTeams,
@@ -137,6 +138,12 @@ export const useCreation = () => {
     change,
     ticked,
     enteredCount,
+    /** Why the tournament cannot start yet, or null when it can. */
+    missing: firstProblem(problems) ?? importBlock,
+    /** The teams going in, as the pad draws them. */
+    entering: entering.map((team) =>
+      isJoiningTeam(team) ? { name: team.newName } : { name: team.name, color: team.color },
+    ),
     toggleTeam,
     setAllTeams,
     addTeamsFromText,

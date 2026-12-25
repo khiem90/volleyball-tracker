@@ -1,6 +1,6 @@
 /**
  * A status chip: a small pill beside the thing it describes. Grey with ink
- * text by default, green for what is live or confirmed. `live` makes it green
+ * text by default, teal for what is live or confirmed. `live` makes it teal
  * and puts the live dot before its words.
  */
 export const Chip = ({

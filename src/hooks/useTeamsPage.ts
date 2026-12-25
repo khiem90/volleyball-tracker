@@ -9,6 +9,7 @@ export const useTeamsPage = () => {
     roster,
     tournaments,
     isRosterLoading,
+    isUnread,
     rosterError,
     addTeamsFromText,
     updateTeam,
@@ -47,6 +48,7 @@ export const useTeamsPage = () => {
   return {
     teams: roster,
     isRosterLoading,
+    isUnread,
     rosterError,
     formOpen,
     setFormOpen,

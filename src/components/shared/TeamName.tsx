@@ -9,7 +9,7 @@ import { TeamMark } from "./TeamMark";
  */
 export const TeamName = ({
   team,
-  size = 24,
+  size = 28,
   reverse = false,
   className,
 }: {

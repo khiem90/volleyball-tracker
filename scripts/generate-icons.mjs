@@ -9,7 +9,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // is three new files there and one run of this script: node scripts/generate-icons.mjs
 //   crest.svg           the full mark, for the install icons
 //   crest-small.svg     the cut without fine detail, for 32px and under
-//   crest-maskable.svg  the crest in white on a full green square, kept inside
+//   crest-maskable.svg  the crest on a full teal square, kept inside
 //                       the safe zone, the centered circle 80% of the icon's
 //                       width across that every launcher's mask leaves visible
 const brandDir = path.join(__dirname, '../public/brand');
@@ -19,7 +19,7 @@ const art = {
   maskable: fs.readFileSync(path.join(brandDir, 'crest-maskable.svg')),
 };
 const CREST_SIZE = 100; // each drawing's viewBox, a square
-const SURFACE = '#ffffff'; // the surface token in src/app/globals.css
+const GROUND = '#0d6466'; // the ground token in src/app/globals.css
 const CLEAR = { r: 0, g: 0, b: 0, alpha: 0 };
 
 const iconsDir = path.join(__dirname, '../public/icons');
@@ -27,14 +27,14 @@ const appDir = path.join(__dirname, '../src/app');
 
 // `share` is the drawing's width as a share of the icon's.
 const icons = [
-  { name: 'icon-192x192.png', dir: iconsDir, size: 192, art: 'full', share: 0.72, background: SURFACE },
-  { name: 'icon-512x512.png', dir: iconsDir, size: 512, art: 'full', share: 0.72, background: SURFACE },
-  // The maskable drawing brings its own green ground, so it fills the icon.
+  { name: 'icon-192x192.png', dir: iconsDir, size: 192, art: 'full', share: 0.72, background: GROUND },
+  { name: 'icon-512x512.png', dir: iconsDir, size: 512, art: 'full', share: 0.72, background: GROUND },
+  // The maskable drawing brings its own teal ground, so it fills the icon.
   { name: 'icon-maskable-192x192.png', dir: iconsDir, size: 192, art: 'maskable', share: 1, background: CLEAR },
   { name: 'icon-maskable-512x512.png', dir: iconsDir, size: 512, art: 'maskable', share: 1, background: CLEAR },
   // iOS rounds the corners of these itself and fills transparency with black.
-  { name: 'apple-touch-icon.png', dir: iconsDir, size: 180, art: 'full', share: 0.72, background: SURFACE },
-  { name: 'apple-icon.png', dir: appDir, size: 180, art: 'full', share: 0.72, background: SURFACE },
+  { name: 'apple-touch-icon.png', dir: iconsDir, size: 180, art: 'full', share: 0.72, background: GROUND },
+  { name: 'apple-icon.png', dir: appDir, size: 180, art: 'full', share: 0.72, background: GROUND },
   // The favicon is the small cut alone, as large as it fits.
   { name: 'icon.png', dir: appDir, size: 32, art: 'small', share: 1, background: CLEAR },
 ];

@@ -1,11 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree } from "next/font/google";
+import { Sofia_Sans, Sofia_Sans_Extra_Condensed } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import "./globals.css";
 
-// The one typeface, as a variable font, so every weight from 300 to 900 is one file.
-const figtree = Figtree({
-  variable: "--font-figtree",
+// The text face, and its extra condensed cut for the numerals on the cards.
+// Both are variable fonts, so every weight is one file.
+const sofia = Sofia_Sans({
+  variable: "--font-sofia",
+  subsets: ["latin"],
+});
+const sofiaCondensed = Sofia_Sans_Extra_Condensed({
+  variable: "--font-sofia-condensed",
   subsets: ["latin"],
 });
 
@@ -16,8 +21,8 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
-    // Dark status bar text, because the top bar is white and white text would vanish on it.
-    statusBarStyle: "default",
+    // White status bar text over the page, which is dark teal behind it.
+    statusBarStyle: "black-translucent",
     title: "Tournaments",
   },
   icons: {
@@ -29,15 +34,15 @@ export const metadata: Metadata = {
 
 // Cover fit lets the page run under the notch and the home indicator; the
 // shell and the scoring page pad themselves clear of both with the
-// safe-area insets. The theme color is the surface token's value, the white
-// of the top bar, and public/manifest.json says the same.
+// safe-area insets. The theme color is the ground token's value, the table the
+// top bar stands on, and public/manifest.json says the same.
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
-  themeColor: "#ffffff",
+  themeColor: "#0d6466",
   colorScheme: "light",
 };
 
@@ -46,10 +51,10 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // The font's variable goes on <html> because the stylesheet's theme reads it
-  // on :root. On <body> it is one element too low and no screen gets the face.
+  // The fonts' variables go on <html> because the stylesheet's theme reads them
+  // on :root. On <body> they are one element too low and no screen gets the faces.
   return (
-    <html lang="en" className={figtree.variable}>
+    <html lang="en" className={`${sofia.variable} ${sofiaCondensed.variable}`}>
       <body className="font-sans antialiased">
         <Providers>{children}</Providers>
       </body>

@@ -79,7 +79,7 @@ export const RotationNavigator = memo(function RotationNavigator({
           onChange={(e) => onLiberoChange(e.target.checked)}
           className="field-check"
         />
-        Show Libero
+        Show libero
       </label>
     </div>
   );

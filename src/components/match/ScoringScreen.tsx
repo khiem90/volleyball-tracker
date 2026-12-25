@@ -1,21 +1,28 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import Link from "next/link";
+import { Chip } from "@/components/shared/Chip";
+import { Icon } from "@/components/shared/Icon";
 import { useFullscreen } from "@/hooks/useFullscreen";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import {
   canComplete as resultCanBeConfirmed,
   keepsScreenAwake,
+  gameWonBy,
+  looksFinished,
+  standingLine,
+  statusLabel,
   type ScoringAccess,
   type SeriesInfo,
   type Side,
 } from "@/lib/scoring";
 import type { MatchStatus } from "@/types/game";
 import { UpdateBanner } from "@/components/shell/UpdateBanner";
-import { FullscreenControls } from "./FullscreenControls";
+import { cn } from "@/lib/utils";
+import { finishWords } from "./finishWords";
+import { FlipCard } from "./FlipCard";
 import { MatchCompleteDialog } from "./MatchCompleteDialog";
-import { ScoringHeader } from "./ScoringHeader";
-import { TeamScorePanel, type Crowned } from "./TeamScorePanel";
 
 export interface ScoringSide {
   name: string;
@@ -43,7 +50,7 @@ export interface ScoringScreenProps {
   /** Who won, once the match is over. */
   winner: Side | null;
   access: ScoringAccess;
-  /** Why taps do nothing, shown under the header. */
+  /** Why taps do nothing, shown under the cards. */
   notice: string | null;
   /** A button beside the notice, such as the guest's Play again. */
   noticeAction?: { label: string; onClick: () => void };
@@ -61,18 +68,13 @@ export interface ScoringScreenProps {
   children?: ReactNode;
 }
 
-const crownFor = (side: Side, status: MatchStatus, winner: Side | null, leading: Side | null): Crowned => {
-  if (status === "completed") return winner === side ? "winner" : null;
-  return leading === side ? "leading" : null;
-};
-
 /**
- * The scoring page: two full-bleed team panels, stacked in portrait and
- * side by side in landscape, under a header with Back, the status, and the
- * scorer's controls. It keeps the screen awake while the match is still to
- * be played, offers fullscreen only where the device has it, and says
- * Completed, with why taps do nothing, once the match is over. The
- * tournament page and the guest page both render it.
+ * The scoring page: the scorer filling the screen. Two cards stand on the
+ * table, stacked in portrait and side by side in landscape, each one big
+ * button that adds a point. Under them are how the match stands, a point to
+ * take back, and the finish. It keeps the screen awake while the match is
+ * still to be played, and offers fullscreen only where the device has it.
+ * The tournament page and the guest page both render it.
  */
 export const ScoringScreen = ({
   home,
@@ -97,99 +99,135 @@ export const ScoringScreen = ({
   const { isSupported: fullscreenSupported, isFullscreen, toggleFullscreen } = useFullscreen();
   useWakeLock(keepsScreenAwake({ status }));
 
+  const [asking, setAsking] = useState(false);
   const canScore = access.canScore;
-  const canComplete = resultCanBeConfirmed({ home: home.score, away: away.score }, access);
+  const score = { home: home.score, away: away.score };
+  const canComplete = resultCanBeConfirmed(score, access);
   const homeColor = home.color ?? STOCK_COLOR.home;
   const awayColor = away.color ?? STOCK_COLOR.away;
-  const leading: Side | null =
-    home.score > away.score ? "home" : away.score > home.score ? "away" : null;
+  const words = finishWords(series.isSeries);
+  const winnerName = winner && (winner === "home" ? home.name : away.name);
 
-  const endLabel = series.isSeries ? "End game" : "End match";
-  const dialogTitle = series.isSeries ? "End the game?" : "End the match?";
-  const dialogDescription = series.isSeries
-    ? "Confirm the score of this game."
-    : "Confirm the final score and the winner.";
-  const confirmLabel = series.isSeries ? "Confirm game" : "Confirm result";
+  const side = (which: Side, team: ScoringSide, color: string) => (
+    <FlipCard
+      name={team.name}
+      color={color}
+      score={team.score}
+      ahead={status !== "completed" && gameWonBy(score) === which}
+      onAdd={canScore ? () => onAddPoint(which) : undefined}
+      onTakeOff={canScore ? () => onDeductPoint(which) : undefined}
+      result={status !== "completed" || !winner ? null : winner === which ? "won" : "lost"}
+      className="min-h-0 flex-1 [--ring-inset:16%] [--ring-width:16px]"
+    />
+  );
 
-  // A panel's color thins toward one corner and lets what is behind it
-  // through: the page's ground, or black in fullscreen. Both are part of
-  // how the panels look, so fullscreen keeps its black.
   return (
-    <div className={`flex min-h-dvh flex-col ${isFullscreen ? "bg-black" : ""}`}>
-      {!isFullscreen && (
-        <ScoringHeader
-          backHref={backHref}
-          backLabel={backLabel}
-          status={status}
-          series={series}
-          homeName={home.name}
-          awayName={away.name}
-          tag={tag}
-          fullscreenSupported={fullscreenSupported}
-          canScore={canScore}
-          canUndo={canUndo}
-          canComplete={canComplete}
-          endLabel={endLabel}
-          onFullscreen={toggleFullscreen}
-          onUndo={onUndo}
-          onOpenCompleteDialog={onOpenCompleteDialog}
-        />
-      )}
-      {!isFullscreen && <UpdateBanner />}
-
-      {notice && (
-        <div className="z-20 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 border-b border-line bg-surface px-4 py-2 text-center">
-          <p role="status" className="text-label text-ink">
-            {notice}
-          </p>
-          {noticeAction && (
+    <div className="flex h-dvh min-h-[22rem] flex-col pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
+      <header className="flex min-h-14 items-center justify-between gap-3 px-3 sm:px-5">
+        <Link
+          href={backHref}
+          className="-ml-1 flex min-h-11 min-w-0 items-center gap-1 pr-2 font-bold"
+        >
+          <Icon id="chevron-left" size={20} className="shrink-0" />
+          <span className="truncate">{backLabel}</span>
+        </Link>
+        <div className="flex min-w-0 items-center gap-2.5">
+          {series.isSeries && (
+            <p className="truncate text-caption font-medium text-on-ground-soft">
+              Game {series.gameNumber} of {series.seriesLength}, games {series.homeWins} to{" "}
+              {series.awayWins}
+            </p>
+          )}
+          {tag && <Chip>{tag}</Chip>}
+          <Chip live={status === "in_progress"}>{statusLabel({ status })}</Chip>
+          {fullscreenSupported && (
             <button
               type="button"
-              onClick={noticeAction.onClick}
-              className="btn btn-action min-h-11 px-4 text-label"
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? "Leave full screen" : "Fill the screen"}
+              className="grid size-11 cursor-pointer place-items-center rounded-tile hover:bg-ground-deep"
             >
-              {noticeAction.label}
+              <Icon id={isFullscreen ? "minimize" : "maximize"} size={20} />
             </button>
           )}
         </div>
-      )}
+      </header>
+      {!isFullscreen && <UpdateBanner />}
 
-      <div className="flex flex-1 flex-col landscape:flex-row">
-        <TeamScorePanel
-          side="home"
-          teamName={home.name}
-          teamColor={homeColor}
-          score={home.score}
-          crowned={crownFor("home", status, winner, leading)}
-          isFullscreen={isFullscreen}
-          canScore={canScore}
-          onAddPoint={() => onAddPoint("home")}
-          onDeductPoint={() => onDeductPoint("home")}
-        />
-        <div aria-hidden className="h-1 bg-ink/35 landscape:h-auto landscape:w-1" />
-        <TeamScorePanel
-          side="away"
-          teamName={away.name}
-          teamColor={awayColor}
-          score={away.score}
-          crowned={crownFor("away", status, winner, leading)}
-          isFullscreen={isFullscreen}
-          canScore={canScore}
-          onAddPoint={() => onAddPoint("away")}
-          onDeductPoint={() => onDeductPoint("away")}
-        />
+      <div className="flex min-h-0 flex-1 flex-col gap-9 px-4 pb-5 pt-5 sm:px-6 landscape:flex-row landscape:gap-5">
+        {side("home", home, homeColor)}
+        {side("away", away, awayColor)}
       </div>
 
-      <FullscreenControls
-        isFullscreen={isFullscreen}
-        canScore={canScore}
-        canUndo={canUndo}
-        canComplete={canComplete}
-        endLabel={endLabel}
-        onUndo={onUndo}
-        onOpenCompleteDialog={onOpenCompleteDialog}
-        onExit={toggleFullscreen}
-      />
+      <footer className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-4 pb-4 sm:px-6 [@media(orientation:landscape)_and_(max-height:480px)]:flex-row [@media(orientation:landscape)_and_(max-height:480px)]:items-center [@media(orientation:landscape)_and_(max-height:480px)]:pb-2">
+        <div className="min-w-0 flex-1 text-center">
+          <p aria-live="polite" className="text-section font-extrabold">
+            {winnerName
+              ? `${winnerName} won`
+              : canScore && score.home + score.away === 0
+                ? "Tap a card to add a point"
+                : standingLine(score, { home: home.name, away: away.name })}
+          </p>
+          {notice && (
+            <p role="status" className="mt-1 text-caption text-on-ground-soft">
+              {notice}
+            </p>
+          )}
+        </div>
+        {canScore && asking && !canUndo ? (
+          // Scored on another phone, so this one cannot know whose point was last.
+          <div role="group" aria-label="Whose point to take back" className="flex flex-1 gap-3">
+            {(["home", "away"] as const).map((which) => (
+              <button
+                key={which}
+                type="button"
+                onClick={() => {
+                  onDeductPoint(which);
+                  setAsking(false);
+                }}
+                disabled={score[which] === 0}
+                className="btn btn-fill min-h-12 min-w-0 flex-1 px-2"
+              >
+                <span className="truncate">From {which === "home" ? home.name : away.name}</span>
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setAsking(false)}
+              aria-label="Keep the score"
+              className="btn btn-fill size-12 shrink-0 p-0"
+            >
+              <Icon id="close" size={20} />
+            </button>
+          </div>
+        ) : canScore ? (
+          <div className="flex flex-1 gap-3 *:flex-1">
+            {/* Both keep their place from the first point on, so nothing moves under a thumb. */}
+            <button
+              type="button"
+              onClick={canUndo ? onUndo : () => setAsking(true)}
+              disabled={!canUndo && score.home + score.away === 0}
+              className="btn btn-fill min-h-12 px-2"
+            >
+              Take back point
+            </button>
+            <button
+              type="button"
+              onClick={onOpenCompleteDialog}
+              disabled={!canComplete}
+              className={cn("btn min-h-12 px-2", looksFinished(score) ? "btn-action" : "btn-ground")}
+            >
+              {words.button}
+            </button>
+          </div>
+        ) : (
+          noticeAction && (
+            <button type="button" onClick={noticeAction.onClick} className="btn btn-action">
+              {noticeAction.label}
+            </button>
+          )
+        )}
+      </footer>
 
       <MatchCompleteDialog
         open={complete.open}
@@ -200,9 +238,9 @@ export const ScoringScreen = ({
         awayScore={away.score}
         homeColor={homeColor}
         awayColor={awayColor}
-        title={dialogTitle}
-        description={dialogDescription}
-        confirmLabel={confirmLabel}
+        title={words.title}
+        description={words.description}
+        confirmLabel={words.confirm}
         isBusy={complete.isBusy}
         error={complete.error}
         onConfirm={complete.onConfirm}

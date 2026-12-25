@@ -7,7 +7,6 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
-import { Icon } from "./Icon";
 import type { AddedTeams } from "@/lib/roster";
 
 /** The one line the form shows after an add. */
@@ -86,16 +85,15 @@ export const AddTeamsForm = ({ onAdd }: AddTeamsFormProps) => {
 
   return (
     <div className="border-b border-line">
-      <form onSubmit={submitName} className="flex flex-wrap items-center gap-2 px-4 py-3">
-        <label className="field min-w-[12rem] flex-1">
-          <Icon id="plus" size={14} className="shrink-0 text-ink-soft" />
+      <form onSubmit={submitName} className="flex items-center gap-2 px-4 py-3">
+        <label className="field min-w-0 flex-1">
           <input
             ref={nameInput}
             type="text"
             value={name}
             onChange={(event) => setName(event.target.value)}
             onPaste={onNamePaste}
-            placeholder="New team name, then Enter"
+            placeholder="New team"
             aria-label="New team name"
             autoComplete="off"
             enterKeyHint="done"
@@ -103,7 +101,7 @@ export const AddTeamsForm = ({ onAdd }: AddTeamsFormProps) => {
         </label>
         <button
           type="submit"
-          className="btn btn-ink"
+          className="btn btn-fill"
           disabled={name.trim().length === 0}
         >
           Add
@@ -111,12 +109,13 @@ export const AddTeamsForm = ({ onAdd }: AddTeamsFormProps) => {
         <button
           type="button"
           onClick={() => (pasteOpen ? closePaste() : setPasteOpen(true))}
-          className="btn btn-fill"
+          className="btn btn-fill max-sm:px-3"
           aria-expanded={pasteOpen}
           aria-controls="paste-team-names"
         >
-          <Icon id="clipboard" size={14} />
-          Paste a list
+          <span>
+            Paste<span className="max-sm:sr-only"> a list</span>
+          </span>
         </button>
       </form>
 
@@ -142,10 +141,9 @@ export const AddTeamsForm = ({ onAdd }: AddTeamsFormProps) => {
             <button
               type="button"
               onClick={submitPasted}
-              className="btn btn-ink"
+              className="btn btn-fill"
               disabled={pasted.trim().length === 0}
             >
-              <Icon id="plus" size={14} />
               Add teams
             </button>
             <button type="button" onClick={closePaste} className="btn btn-fill">

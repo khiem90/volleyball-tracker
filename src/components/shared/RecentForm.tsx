@@ -1,39 +1,33 @@
 import type { FormResult } from "@/lib/teamShapes";
 
-/*
- * A win is green. A loss is soft ink, never red, because red is for
- * destructive actions. Every result keeps its own color however the run
- * went, so a win reads as a win on a losing team too.
- */
-const DOT: Record<FormResult, string> = {
-  W: "bg-action",
-  L: "bg-ink-soft",
-};
-
-/* The letter of a loss is soft ink on fill. */
+/** One result as a square letter. A win is a white card and a loss is an empty slot. */
 const LETTER: Record<FormResult, string> = {
-  W: "bg-action text-white",
+  W: "bg-ink text-white",
   L: "bg-fill text-ink-soft",
 };
+/* The same two on the table itself, where ink and fill would vanish. */
+const LETTER_ON_GROUND: Record<FormResult, string> = {
+  W: "bg-surface text-ink",
+  L: "bg-ground-deep text-on-ground-soft",
+};
 
-/** A team's recent form as a run of dots, a win in green and a loss in soft ink, padded with faint empty slots. */
-export const FormDots = ({ form, slots = 8 }: { form: FormResult[]; slots?: number }) => (
-  <span className="inline-flex items-center gap-[3px]">
-    {Array.from({ length: slots }, (_, i) => {
-      const result = form[i];
-      return <span key={i} className={`form-dot ${result ? DOT[result] : "bg-ink-soft/20"}`} />;
-    })}
-  </span>
-);
-
-/** A team's recent form as W and L in small circles. */
-export const FormLetters = ({ form }: { form: FormResult[] }) => (
-  <span className="inline-flex items-center gap-[2px]">
-    {form.length === 0 && <span className="text-caption text-ink-soft">—</span>}
+/** A team's recent form as W and L, oldest first. */
+export const FormLetters = ({
+  form,
+  onGround = false,
+}: {
+  form: FormResult[];
+  /** Drawn straight on the table, off any card. */
+  onGround?: boolean;
+}) => (
+  <span className="inline-flex items-center gap-1">
+    {form.length === 0 && <span className="text-caption text-ink-soft">No matches yet</span>}
     {form.map((result, i) => (
       <span
         key={i}
-        className={`inline-flex size-4 items-center justify-center rounded-full text-[0.625rem] font-bold ${LETTER[result]}`}
+        className={`inline-flex size-6 items-center justify-center rounded-chip text-caption font-extrabold ${
+          (onGround ? LETTER_ON_GROUND : LETTER)[result]
+        }`}
       >
         {result}
       </span>

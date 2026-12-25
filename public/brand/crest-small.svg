@@ -1,11 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="title">
   <title id="title">Tournament Tracker crest, small</title>
-  <defs>
-    <clipPath id="shield"><path d="M28 0H72A28 28 0 0 1 100 28V56A44 44 0 0 1 56 100H44A44 44 0 0 1 0 56V28A28 28 0 0 1 28 0Z"/></clipPath>
-  </defs>
-  <path d="M28 0H72A28 28 0 0 1 100 28V56A44 44 0 0 1 56 100H44A44 44 0 0 1 0 56V28A28 28 0 0 1 28 0Z" fill="#087a4d"/>
-  <g clip-path="url(#shield)">
-    <path d="M0 43.75H100V56.25H56.25V100H43.75V56.25H0Z" fill="#fff"/>
-  </g>
-  <circle cx="68.75" cy="25" r="12.5" fill="#fff"/>
+  <rect x="4" y="14" width="92" height="86" rx="8" fill="#0d6466"/>
+  <rect x="10" y="20" width="80" height="74" rx="4" fill="#fdfdf9"/>
+  <path d="M10 74H90V90A4 4 0 0 1 86 94H14A4 4 0 0 1 10 90Z" fill="#ffcf3f"/>
+  <path d="M36 40L52 30H62V68H49V46L36 51Z" fill="#141a1a"/>
+  <path d="M28 4V26M72 4V26" stroke="#141a1a" stroke-width="10" stroke-linecap="round"/>
 </svg>

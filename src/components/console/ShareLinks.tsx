@@ -42,7 +42,7 @@ export const ShareLinks = ({
           type="button"
           onClick={onToggleSpectator}
           aria-pressed={links.spectatorEnabled}
-          className={`btn ${links.spectatorEnabled ? "btn-fill" : "btn-ink"}`}
+          className="btn btn-fill"
         >
           <Icon id="share" size={16} />
           {links.spectatorEnabled ? "Turn off" : "Turn on"}

@@ -330,6 +330,13 @@ export const scheduleView = (tournament: Tournament, matches: Match[]): Schedule
   return ordered.map((match) => ({ match, label: matchLabel(tournament, match) }));
 };
 
+/** The last results of a schedule, the latest first. A forfeit was not played, so it is left out. */
+export const latestResults = (rows: ScheduleRow[], limit = 3): ScheduleRow[] =>
+  rows
+    .filter(({ match }) => match.status === "completed" && !match.isBye && !match.forfeitedBy)
+    .sort((a, b) => (b.match.completedAt ?? 0) - (a.match.completedAt ?? 0))
+    .slice(0, limit);
+
 // ============================================
 // Teams
 // ============================================
@@ -402,6 +409,8 @@ export interface Win2OutRow extends Whereabouts {
   championCount: number;
   /** Wins in a row on its current court; one more makes it champion. */
   winStreak: number;
+  /** Matches won, whether or not they made it champion. */
+  won: number;
   matchesPlayed: number;
 }
 
@@ -431,7 +440,7 @@ const whereabouts = (
 
 /**
  * The Standings tab. Round Robin ranks by standings points; Win 2 & Out by
- * times champion, then matches played; Two Match Rotation by wins, then win
+ * times champion, then wins, then matches played; Two Match Rotation by wins, then win
  * rate. Every entered team is listed, including ones that have not played.
  */
 export const standingsView = (tournament: Tournament, matches: Match[]): StandingsView => {
@@ -445,10 +454,14 @@ export const standingsView = (tournament: Tournament, matches: Match[]): Standin
         teamId: status.teamId,
         championCount: getChampionCount(state, status.teamId),
         winStreak: status.winStreak,
+        won: matches.filter((m) => m.status === "completed" && m.winnerId === status.teamId).length,
         matchesPlayed: status.matchesPlayed,
         ...whereabouts(state, status.teamId),
       }))
-      .sort((a, b) => b.championCount - a.championCount || b.matchesPlayed - a.matchesPlayed);
+      .sort(
+        (a, b) =>
+          b.championCount - a.championCount || b.won - a.won || b.matchesPlayed - a.matchesPlayed,
+      );
     return { kind: "win2out", rows };
   }
 
